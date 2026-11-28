@@ -150,7 +150,7 @@ except kantor.NotionError as e:
     check("budi tidak bisa ambil tugas Rina", e.code == "bukan_tugasmu")
 
 # ── keputusan PM: done / hold / lanjut / revisi ──
-ALLOWED |= {("request to check internal", "hold"), ("request to check internal", "revision"),
+ALLOWED |= {("request to check internal", "hold"), ("hold", "in progress"), ("request to check internal", "revision"),
             ("revision", "in progress")}
 def pm(isi, konteks="", bot=False):
     r = rina.record_pm_message("rina", "c1", "laporan", f"m{len(isi)}{konteks[:3]}{bot}", "Calvin", isi, konteks, [], "",
