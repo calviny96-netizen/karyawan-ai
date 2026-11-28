@@ -1,0 +1,112 @@
+{
+  "name": "separator",
+  "title": "Separator",
+  "description": "Horizontal or vertical dividing line, decorative by default, with an optional label in the middle such as \"or\".",
+  "category": "data",
+  "tags": [
+    "separator",
+    "divider",
+    "hr",
+    "line",
+    "rule"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "separator.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/separator.blade.php",
+      "code": "@props([\n    'orientation' => 'horizontal',\n    'decorative' => true,\n    'label' => null,\n])\n\n@php\n    $roots = [\n        'horizontal' => 'h-px w-full shrink-0 bg-line',\n        'vertical' => 'w-px shrink-0 self-stretch bg-line',\n    ];\n    $labeledRoots = [\n        'horizontal' => 'flex w-full items-center gap-3 text-xs text-muted',\n        'vertical' => 'flex shrink-0 flex-col items-center gap-2 self-stretch text-xs text-muted',\n    ];\n    $lines = [\n        'horizontal' => 'h-px flex-1 bg-line',\n        'vertical' => 'w-px flex-1 bg-line',\n    ];\n    $hasLabel = filled($label);\n    $semantics = $decorative\n        ? ['role' => 'none']\n        : array_filter([\n            'role' => 'separator',\n            'aria-orientation' => $orientation,\n            'aria-label' => $hasLabel ? $label : null,\n        ]);\n@endphp\n\n@if ($hasLabel)\n    <div {{ $attributes->merge($semantics)->class([$labeledRoots[$orientation]]) }}><span class=\"{{ $lines[$orientation] }}\"></span><span>{{ $label }}</span><span class=\"{{ $lines[$orientation] }}\"></span></div>\n@else\n    <div {{ $attributes->merge($semantics)->class([$roots[$orientation]]) }}></div>\n@endif\n"
+    },
+    "react": {
+      "file": "Separator.tsx",
+      "deps": [],
+      "target": "src/components/markas/Separator.tsx",
+      "code": "import type { ComponentProps } from \"react\";\n\nconst roots = {\n  horizontal: \"h-px w-full shrink-0 bg-line\",\n  vertical: \"w-px shrink-0 self-stretch bg-line\",\n};\nconst labeledRoots = {\n  horizontal: \"flex w-full items-center gap-3 text-xs text-muted\",\n  vertical:\n    \"flex shrink-0 flex-col items-center gap-2 self-stretch text-xs text-muted\",\n};\nconst lines = {\n  horizontal: \"h-px flex-1 bg-line\",\n  vertical: \"w-px flex-1 bg-line\",\n};\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\ntype Orientation = keyof typeof roots;\n\nexport type SeparatorProps = Omit<ComponentProps<\"div\">, \"children\"> & {\n  orientation?: Orientation;\n  /** Hanya hiasan visual (role=\"none\"). Matikan bila garis memisahkan bagian yang bermakna. */\n  decorative?: boolean;\n  /** Teks di tengah garis, misalnya \"or\". */\n  label?: string;\n};\n\nexport function Separator({\n  orientation = \"horizontal\",\n  decorative = true,\n  label,\n  className,\n  ...props\n}: SeparatorProps) {\n  const semantics = decorative\n    ? { role: \"none\" }\n    : {\n        role: \"separator\",\n        \"aria-orientation\": orientation,\n        \"aria-label\": label || undefined,\n      };\n\n  if (!label)\n    return (\n      <div\n        {...semantics}\n        className={cx(roots[orientation], className)}\n        {...props}\n      />\n    );\n\n  return (\n    <div\n      {...semantics}\n      className={cx(labeledRoots[orientation], className)}\n      {...props}\n    >\n      <span className={lines[orientation]} />\n      <span>{label}</span>\n      <span className={lines[orientation]} />\n    </div>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Separator.vue",
+      "deps": [],
+      "target": "src/components/markas/Separator.vue",
+      "code": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\n\ntype Orientation = \"horizontal\" | \"vertical\";\n\nconst props = withDefaults(\n  defineProps<{\n    orientation?: Orientation;\n    decorative?: boolean;\n    label?: string;\n  }>(),\n  { orientation: \"horizontal\", decorative: true, label: undefined },\n);\n\nconst roots = {\n  horizontal: \"h-px w-full shrink-0 bg-line\",\n  vertical: \"w-px shrink-0 self-stretch bg-line\",\n};\nconst labeledRoots = {\n  horizontal: \"flex w-full items-center gap-3 text-xs text-muted\",\n  vertical:\n    \"flex shrink-0 flex-col items-center gap-2 self-stretch text-xs text-muted\",\n};\nconst lines = {\n  horizontal: \"h-px flex-1 bg-line\",\n  vertical: \"w-px flex-1 bg-line\",\n};\n\nconst semantics = computed(() =>\n  props.decorative\n    ? { role: \"none\" }\n    : {\n        role: \"separator\",\n        \"aria-orientation\": props.orientation,\n        \"aria-label\": props.label || undefined,\n      },\n);\n</script>\n\n<template>\n  <div\n    v-if=\"props.label\"\n    v-bind=\"semantics\"\n    :class=\"labeledRoots[props.orientation]\"\n  >\n    <span :class=\"lines[props.orientation]\" />\n    <span>{{ props.label }}</span>\n    <span :class=\"lines[props.orientation]\" />\n  </div>\n  <div v-else v-bind=\"semantics\" :class=\"roots[props.orientation]\" />\n</template>\n"
+    },
+    "svelte": {
+      "file": "Separator.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Separator.svelte",
+      "code": "<script lang=\"ts\">\n  import type { HTMLAttributes } from \"svelte/elements\";\n\n  const roots = {\n    horizontal: \"h-px w-full shrink-0 bg-line\",\n    vertical: \"w-px shrink-0 self-stretch bg-line\",\n  };\n  const labeledRoots = {\n    horizontal: \"flex w-full items-center gap-3 text-xs text-muted\",\n    vertical:\n      \"flex shrink-0 flex-col items-center gap-2 self-stretch text-xs text-muted\",\n  };\n  const lines = {\n    horizontal: \"h-px flex-1 bg-line\",\n    vertical: \"w-px flex-1 bg-line\",\n  };\n\n  type Orientation = keyof typeof roots;\n\n  type Props = Omit<HTMLAttributes<HTMLDivElement>, \"children\"> & {\n    orientation?: Orientation;\n    /** Visual only (role=\"none\"). Turn off when the line separates meaningful sections. */\n    decorative?: boolean;\n    /** Text in the middle of the line, for example \"or\". */\n    label?: string;\n  };\n\n  let {\n    orientation = \"horizontal\",\n    decorative = true,\n    label,\n    class: className,\n    ...rest\n  }: Props = $props();\n\n  const semantics = $derived(\n    decorative\n      ? { role: \"none\" as const }\n      : {\n          role: \"separator\" as const,\n          \"aria-orientation\": orientation,\n          \"aria-label\": label || undefined,\n        },\n  );\n</script>\n\n{#if label}\n  <div {...semantics} class={[labeledRoots[orientation], className]} {...rest}>\n    <span class={lines[orientation]}></span>\n    <span>{label}</span>\n    <span class={lines[orientation]}></span>\n  </div>\n{:else}\n  <div {...semantics} class={[roots[orientation], className]} {...rest}></div>\n{/if}\n"
+    },
+    "astro": {
+      "file": "Separator.astro",
+      "deps": [],
+      "target": "src/components/markas/Separator.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst roots = {\n  horizontal: \"h-px w-full shrink-0 bg-line\",\n  vertical: \"w-px shrink-0 self-stretch bg-line\",\n};\nconst labeledRoots = {\n  horizontal: \"flex w-full items-center gap-3 text-xs text-muted\",\n  vertical:\n    \"flex shrink-0 flex-col items-center gap-2 self-stretch text-xs text-muted\",\n};\nconst lines = {\n  horizontal: \"h-px flex-1 bg-line\",\n  vertical: \"w-px flex-1 bg-line\",\n};\n\ntype Orientation = keyof typeof roots;\n\ntype Props = HTMLAttributes<\"div\"> & {\n  orientation?: Orientation;\n  /** Visual only (role=\"none\"). Turn off when the line separates meaningful sections. */\n  decorative?: boolean;\n  /** Text in the middle of the line, for example \"or\". */\n  label?: string;\n};\n\nconst {\n  orientation = \"horizontal\",\n  decorative = true,\n  label,\n  class: className,\n  ...rest\n} = Astro.props;\n\nconst semantics: HTMLAttributes<\"div\"> = decorative\n  ? { role: \"none\" }\n  : {\n      role: \"separator\",\n      \"aria-orientation\": orientation,\n      \"aria-label\": label || undefined,\n    };\n---\n\n{\n  label ? (\n    <div\n      {...semantics}\n      class:list={[labeledRoots[orientation], className]}\n      {...rest}\n    >\n      <span class={lines[orientation]} />\n      <span>{label}</span>\n      <span class={lines[orientation]} />\n    </div>\n  ) : (\n    <div {...semantics} class:list={[roots[orientation], className]} {...rest} />\n  )\n}\n"
+    },
+    "angular": {
+      "file": "separator.component.ts",
+      "deps": [],
+      "target": "src/app/markas/separator.component.ts",
+      "code": "import {\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n} from \"@angular/core\";\n\nconst roots = {\n  horizontal: \"h-px w-full shrink-0 bg-line\",\n  vertical: \"w-px shrink-0 self-stretch bg-line\",\n};\nconst labeledRoots = {\n  horizontal: \"flex w-full items-center gap-3 text-xs text-muted\",\n  vertical:\n    \"flex shrink-0 flex-col items-center gap-2 self-stretch text-xs text-muted\",\n};\nconst lines = {\n  horizontal: \"h-px flex-1 bg-line\",\n  vertical: \"w-px flex-1 bg-line\",\n};\n\nexport type SeparatorOrientation = keyof typeof roots;\n\n/**\n * Attribute selector on a native div: the user's class and attributes stay on the line itself.\n * Usage: `<div markas-separator orientation=\"vertical\"></div>`.\n */\n@Component({\n  selector: \"div[markas-separator]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: {\n    \"[class]\": \"classes()\",\n    \"[attr.role]\": \"decorative() ? 'none' : 'separator'\",\n    \"[attr.aria-orientation]\": \"decorative() ? null : orientation()\",\n    \"[attr.aria-label]\": \"decorative() ? null : label() || null\",\n  },\n  template: `\n    @if (label()) {\n      <span [class]=\"line()\"></span>\n      <span>{{ label() }}</span>\n      <span [class]=\"line()\"></span>\n    }\n  `,\n})\nexport class Separator {\n  readonly orientation = input<SeparatorOrientation>(\"horizontal\");\n  /** Visual only (role=\"none\"). Turn off when the line separates meaningful sections. */\n  readonly decorative = input(true, { transform: booleanAttribute });\n  /** Text in the middle of the line, for example \"or\". */\n  readonly label = input<string>();\n\n  protected readonly line = computed(() => lines[this.orientation()]);\n  protected readonly classes = computed(() =>\n    this.label() ? labeledRoots[this.orientation()] : roots[this.orientation()],\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "orientation",
+      "type": "'horizontal' | 'vertical'",
+      "default": "horizontal",
+      "description": "Direction of the line. A vertical separator stretches to the height of its flex parent."
+    },
+    {
+      "name": "decorative",
+      "type": "boolean",
+      "default": "true",
+      "description": "Purely visual line with role=none. Set to false when the line separates meaningful sections, which adds role=separator and aria-orientation."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "-",
+      "description": "Short text in the middle of the line, such as \"or\"."
+    }
+  ],
+  "a11y": [
+    "Decorative separators use role=none so screen readers skip them.",
+    "With decorative=false the element gets role=separator and aria-orientation; a label also becomes its aria-label.",
+    "The label text uses muted, which meets AA contrast in light and dark mode."
+  ],
+  "ai": {
+    "whenToUse": "Dividing groups of content in a card, menu, toolbar, or form, such as the \"or\" between social sign-in and email sign-in.",
+    "rules": [
+      "Keep it decorative unless the line marks a real boundary between sections",
+      "Use a vertical separator only inside a flex row so it can stretch",
+      "Keep the label to one or two words"
+    ]
+  },
+  "addedAt": "2026-11-05",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Garis pemisah horizontal atau vertikal, dekoratif secara default, dengan label opsional di tengah garis seperti \"atau\".",
+      "props": {
+        "orientation": "Arah garis. Separator vertikal merentang setinggi induk flex-nya.",
+        "decorative": "Garis visual saja dengan role=none. Isi false bila garis memisahkan bagian yang bermakna, sehingga memakai role=separator dan aria-orientation.",
+        "label": "Teks singkat di tengah garis, misalnya \"atau\"."
+      },
+      "a11y": [
+        "Separator dekoratif memakai role=none sehingga dilewati pembaca layar.",
+        "Dengan decorative=false elemen memakai role=separator dan aria-orientation; label juga menjadi aria-label-nya.",
+        "Teks label memakai muted yang memenuhi kontras AA di mode terang dan gelap."
+      ],
+      "ai": {
+        "whenToUse": "Memisahkan kelompok konten di kartu, menu, toolbar, atau form, misalnya \"atau\" di antara login sosial dan login email.",
+        "rules": [
+          "Biarkan dekoratif kecuali garis menandai batas nyata antarbagian",
+          "Pakai separator vertikal hanya di dalam baris flex agar bisa merentang",
+          "Label cukup satu atau dua kata"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.separator />\n\n<div class=\"flex h-5 items-center gap-3\">\n    <span>Dokumentasi</span>\n    <x-markas.separator orientation=\"vertical\" />\n    <span>Blog</span>\n</div>\n\n<x-markas.separator label=\"atau\" />\n<x-markas.separator :decorative=\"false\" />\n```\n\n## React\n\n```tsx\nimport { Separator } from \"@/components/markas/Separator\";\n\n<Separator />\n<div className=\"flex h-5 items-center gap-3\">\n  <span>Dokumentasi</span>\n  <Separator orientation=\"vertical\" />\n  <span>Blog</span>\n</div>\n<Separator label=\"atau\" />\n<Separator decorative={false} />\n```\n\n## Vue\n\n```vue\n<template>\n  <Separator />\n  <div class=\"flex h-5 items-center gap-3\">\n    <span>Dokumentasi</span>\n    <Separator orientation=\"vertical\" />\n    <span>Blog</span>\n  </div>\n  <Separator label=\"atau\" />\n  <Separator :decorative=\"false\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Separator from \"$lib/components/markas/Separator.svelte\";\n</script>\n\n<Separator class=\"my-4\" />\n<Separator orientation=\"vertical\" />\n<Separator decorative={false} label=\"Danger zone\" />\n```\n\n## Astro\n\n```astro\n---\nimport Separator from \"@/components/markas/Separator.astro\";\n---\n\n<Separator class=\"my-4\" />\n<Separator orientation=\"vertical\" />\n<Separator decorative={false} label=\"Danger zone\" />\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Separator } from \"./markas/separator.component\";\n\n@Component({\n  selector: \"app-example\",\n  imports: [Separator],\n  template: `\n    <div markas-separator class=\"my-4\"></div>\n    <div markas-separator orientation=\"vertical\"></div>\n    <div markas-separator [decorative]=\"false\" label=\"Danger zone\"></div>\n  `,\n})\nexport class Example {}\n```\n\nAngular memakai attribute selector pada `div` native.\n\n## Catatan\n\n- Tanpa JavaScript. Versi Blade tidak butuh Alpine.js.\n- Separator vertikal memakai `self-stretch`, jadi letakkan di dalam baris flex yang punya tinggi.\n- Atur jarak lewat class, misalnya `class=\"my-4\"`.\n- Komponen tidak punya teks bawaan. Isi `label` dalam Bahasa Indonesia, misalnya \"atau\".\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.separator />\n\n<div class=\"flex h-5 items-center gap-3\">\n    <span>Docs</span>\n    <x-markas.separator orientation=\"vertical\" />\n    <span>Blog</span>\n</div>\n\n<x-markas.separator label=\"or\" />\n<x-markas.separator :decorative=\"false\" />\n```\n\n## React\n\n```tsx\nimport { Separator } from \"@/components/markas/Separator\";\n\n<Separator />\n<div className=\"flex h-5 items-center gap-3\">\n  <span>Docs</span>\n  <Separator orientation=\"vertical\" />\n  <span>Blog</span>\n</div>\n<Separator label=\"or\" />\n<Separator decorative={false} />\n```\n\n## Vue\n\n```vue\n<template>\n  <Separator />\n  <div class=\"flex h-5 items-center gap-3\">\n    <span>Docs</span>\n    <Separator orientation=\"vertical\" />\n    <span>Blog</span>\n  </div>\n  <Separator label=\"or\" />\n  <Separator :decorative=\"false\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Separator from \"$lib/components/markas/Separator.svelte\";\n</script>\n\n<Separator class=\"my-4\" />\n<Separator orientation=\"vertical\" />\n<Separator decorative={false} label=\"Danger zone\" />\n```\n\n## Astro\n\n```astro\n---\nimport Separator from \"@/components/markas/Separator.astro\";\n---\n\n<Separator class=\"my-4\" />\n<Separator orientation=\"vertical\" />\n<Separator decorative={false} label=\"Danger zone\" />\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Separator } from \"./markas/separator.component\";\n\n@Component({\n  selector: \"app-example\",\n  imports: [Separator],\n  template: `\n    <div markas-separator class=\"my-4\"></div>\n    <div markas-separator orientation=\"vertical\"></div>\n    <div markas-separator [decorative]=\"false\" label=\"Danger zone\"></div>\n  `,\n})\nexport class Example {}\n```\n\nAngular uses an attribute selector on a native `div`.\n\n## Notes\n\n- No JavaScript needed. The Blade version does not need Alpine.js.\n- A vertical separator uses `self-stretch`, so place it inside a flex row with a height.\n- Add spacing with a class, such as `class=\"my-4\"`.\n- The component has no built-in text. Pass `label` in the language of your site.\n"
+}

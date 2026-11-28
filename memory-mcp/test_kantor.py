@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Uji Tahap 3 dengan server Notion TIRUAN + folder lokal pengganti Drive (tidak menyentuh produksi)."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+TMP = Path(tempfile.mkdtemp(prefix="kantor-test-"))
+os.environ.update(KANTOR_INSTANSI=str(TMP / "tanpa-kunci.json"), KARYAWAN_DISCORD="0", KARYAWAN_DB=str(TMP / "t.db"), KANTOR_DRIVE_DIR=str(TMP / "drive"),
+                  NOTION_TOKEN="tok")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kantor  # noqa: E402
+from memory_core import Memory  # noqa: E402
+
+TOKENS = {"tok": True}
+PID = {"Rina": "0d48fe90-c23e-4433-b84c-461ea38715eb", "Budi": "5b89490d-e375-4f56-b79b-bf12c3a914d3"}
+NAME = {"Rina-Karyawan AI": PID["Rina"], "Budi-Karyawan AI": PID["Budi"]}
+# Seperti server asli (27 Nov 2026): To Do → In progress → Hold / Request to Check Internal → Done.
+ALLOWED = {("to do", "in progress"), ("in progress", "hold"), ("in progress", "request to check internal"),
+           ("request to check internal", "done")}
+RECS = {}
+
+
+def rec(rid, ref, judul, assignee, prio, status="To Do", due=None, upd="2026-11-27T01:00:00Z"):
+    RECS[rid] = {"id": rid, "task_ref": ref, "url": f"https://x/r/{rid}", "updated_at": upd,
+                 "fields": {"Prompt Name": judul, "Handled By": [PID[assignee]], "Priority": prio, "Status": status,
+                            "Due Date": {"start": due} if due else None, "Pengumpulan Hasil": None},
+                 "briefing": {"format": "plain_text", "text": f"Brief {ref}: Kerjakan {judul}."},
+                 "description": {"format": "plain_text", "text": ""}}
+
+
+rec("a1", "PR-1", "Landing page", "Rina", "Low")
+rec("a2", "PR-2", "Fix login bug", "Rina", "High", due="2026-12-05")
+rec("a3", "PR-3", "Export CSV", "Rina", "High", due="2026-12-01")
+rec("a4", "PR-4", "Riset payment gateway", "Budi", "Medium")
+rec("a6", "PR-6", "Catatan saja", "Rina", "High", status="Notes")
+rec("a5", "PR-5", "Sudah selesai", "Rina", "High", status="Done")
+
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def send(self, code, obj):
+        b = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(b)
+
+    def err(self, code, c, m):
+        self.send(code, {"ok": False, "error": {"code": c, "message": m}})
+
+    def do_POST(self):
+        who = TOKENS.get(self.headers.get("Authorization", "").removeprefix("Bearer "))
+        if not who:
+            return self.err(401, "invalid_token", "token")
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        m = self.path.rsplit("/", 1)[-1]
+        if m == "records.list":
+            st = [s.lower() for s in body["filter"]["status"]]
+            hb = {NAME[x] for x in body["filter"]["handled_by"]}
+            out = [{k: v for k, v in r.items() if k not in ("description", "briefing")} for r in RECS.values()
+                   if hb & set(r["fields"]["Handled By"]) and r["fields"]["Status"].lower() in st]
+            return self.send(200, {"ok": True, "data": {"records": out, "next_cursor": None}})
+        r = RECS.get(body.get("id"))
+        if not r:
+            return self.err(404, "not_found", "record")
+        if m == "records.get":
+            return self.send(200, {"ok": True, "data": r})
+        if m == "records.update":
+            f = body["fields"]
+            if "Status" in f and (r["fields"]["Status"].lower(), f["Status"].lower()) not in ALLOWED:
+                return self.err(409, "invalid_transition", f"{r['fields']['Status']} → {f['Status']}")
+            r["fields"].update(f)
+            r["updated_at"] = "2026-11-27T02:00:00Z"
+            return self.send(200, {"ok": True, "data": {"id": r["id"], "updated_at": r["updated_at"]}})
+        self.err(404, "NOT_FOUND", "Method tidak dikenal")
+
+
+srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+os.environ["KANTOR_NOTION_URL"] = f"http://127.0.0.1:{srv.server_port}"
+
+ok = fail = 0
+
+
+def check(name, cond, info=""):
+    global ok, fail
+    ok, fail = ok + bool(cond), fail + (not cond)
+    print(("✅" if cond else "❌"), name, "" if cond else info)
+
+
+rina, budi = Memory(agent="rina"), Memory(agent="budi")
+
+q = kantor.antrean("rina")
+check("antrean: High dulu, deadline terdekat dulu, Done tidak ikut",
+      [t["task_ref"] for t in q["to_do_urut_prioritas"]] == ["PR-3", "PR-2", "PR-1"], q)
+check("budi hanya lihat tugas Budi", [t["task_ref"] for t in kantor.antrean("budi")["to_do_urut_prioritas"]] == ["PR-4"])
+
+t = kantor.ambil(rina, "rina")
+check("ambil otomatis PR-3", t["task_ref"] == "PR-3", t)
+check("status → In progress", RECS["a3"]["fields"]["Status"] == "In progress")
+check("folder Drive bernama ID tugas", (TMP / "drive" / "rina" / "PR-3").is_dir())
+check("Pengumpulan Hasil diisi link folder", RECS["a3"]["fields"]["Pengumpulan Hasil"] == t["folder_drive"])
+check("brief markdown terbaca", "Brief PR-3" in t["brief"])
+check("tugas tercatat di ingatan", "PR-3" in json.dumps(rina.recall("Export CSV"), ensure_ascii=False))
+
+t2 = kantor.ambil(rina, "rina", "a3")
+check("ambil dengan record_id → lanjutkan PR-3", t2["task_ref"] == "PR-3", t2)
+t2b = kantor.ambil(rina, "rina")
+check("PR-3 sedang dipegang sesi (lock) → sesi lain ambil PR-2", t2b["task_ref"] == "PR-2", t2b)
+(Path(t2b["folder_kerja_lokal"]) / ".lock").unlink()
+check("tugas Done ditolak", kantor.ambil(rina, "rina", "a5")["status"] == "DILEWATI")
+check("tugas Notes ditolak", kantor.ambil(rina, "rina", "a6")["status"] == "DILEWATI")
+
+hasil = Path(t["folder_kerja_lokal"]) / "export.py"
+hasil.write_text("print('csv')\n")
+k = kantor.kumpulkan(rina, "rina", "a3", [str(hasil)], "- Export CSV selesai\n- Pakai ISO 8601")
+check("file terupload ke folder Drive", (TMP / "drive" / "rina" / "PR-3" / "export.py").exists())
+check("ringkasan ikut terupload", (TMP / "drive" / "rina" / "PR-3" / "RINGKASAN.md").exists())
+check("status → Request to Check Internal", RECS["a3"]["fields"]["Status"] == "Request to Check Internal", k)
+try:
+    kantor.Notion("rina").update("a3", {"Status": "Done"})
+    check("agen tidak boleh memindah ke Done", False)
+except kantor.NotionError as e:
+    check("agen tidak boleh memindah ke Done", e.code == "khusus_pm")
+
+t3 = kantor.ambil(rina, "rina")
+check("PR-3 sudah dikumpulkan (status tertahan) tidak dikerjakan ulang → PR-2", t3["task_ref"] == "PR-2", t3)
+b = kantor.butuh_info(rina, "rina", "a2", "Bug login terjadi di browser apa saja?", "perlu reproduksi")
+check("pertanyaan memblokir → Hold", b["status"] == "PERLU_DITANYAKAN"
+      and RECS["a2"]["fields"]["Status"] == "Hold", b)
+t4 = kantor.ambil(rina, "rina")
+check("tugas yang menunggu PM dilewati → ambil PR-1", t4["task_ref"] == "PR-1", t4)
+rina.record_answer(b["question_id"], "Safari dan Chrome iOS")
+b2 = kantor.butuh_info(rina, "rina", "a1", "Bug login terjadi di browser apa saja?")
+check("pertanyaan sama tidak ditanya ulang", b2["status"] == "SUDAH_DIJAWAB", b2)
+
+try:
+    kantor.ambil(budi, "budi", "a1")
+    check("budi tidak bisa ambil tugas Rina", False)
+except kantor.NotionError as e:
+    check("budi tidak bisa ambil tugas Rina", e.code == "bukan_tugasmu")
+
+import shutil  # noqa: E402
+for ref in ("PR-1", "PR-2", "PR-3"):
+    shutil.rmtree(kantor.ROOT / "karyawan" / "rina" / "workspace" / ref, ignore_errors=True)
+srv.shutdown()
+print(f"\n{ok} lulus, {fail} gagal")
+sys.exit(1 if fail else 0)

@@ -1,0 +1,34 @@
+# Kantor AI — layanan pendukung (jalan di Colima).
+#   docker compose up -d      → nyalakan
+#   docker compose down       → matikan
+# n8n: http://localhost:5678
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.49.7
+    container_name: kantor-n8n
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"     # hanya bisa diakses dari Mac ini
+    environment:
+      - TZ=Asia/Jakarta
+      - GENERIC_TIMEZONE=Asia/Jakarta
+      - N8N_SECURE_COOKIE=false   # akses lokal lewat http
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_PERSONALIZATION_ENABLED=false
+      - N8N_RUNNERS_ENABLED=true
+      - NODE_OPTIONS=--max-old-space-size=512
+      # Workflow "Antrean Notion" membaca $env di node.
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - NOTION_BASE_URL=https://notion.dbautoaudit.stream
+      - NOTION_DATABASE=26c81375-adc2-4dfd-8e34-b016c4722c50
+    # Rahasia & daftar bot PER LAPTOP (token bot, token Notion, webhook T3, KANTOR_*):
+    # dibuat oleh `python3 tools/n8n_kantor.py` dari instansi.json + .env. Tidak di-commit.
+    env_file:
+      - path: ./data/n8n.env
+        required: false
+    volumes:
+      - ./data/n8n:/home/node/.n8n
+      - ./shared-deliverables:/files/shared-deliverables:ro
+    mem_limit: 768m
+    cpus: 1.0

@@ -1,0 +1,126 @@
+{
+  "name": "ripple-background",
+  "title": "Ripple Background",
+  "description": "Concentric circles that pulse outward from the center, great behind a logo, avatar, or status icon.",
+  "category": "background",
+  "tags": [
+    "background",
+    "ripple",
+    "circles",
+    "pulse",
+    "animated"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "ripple-background.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/ripple-background.blade.php",
+      "code": "@props([\n    'rings' => 6,\n    'size' => 120,\n    'gap' => 64,\n    'color' => 'muted',\n])\n\n@php\n    $base = 'relative isolate overflow-hidden';\n    $layer = 'pointer-events-none absolute inset-0 [mask-image:radial-gradient(circle_at_center,black_30%,transparent_80%)]';\n    $ring = 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-[markas-ripple_3.4s_ease-in-out_infinite] rounded-full border border-current bg-current/5 motion-reduce:animate-none';\n    $content = 'relative';\n    $colors = [\n        'muted' => 'text-muted',\n        'primary' => 'text-primary',\n        'success' => 'text-success',\n        'warning' => 'text-warning',\n        'danger' => 'text-danger',\n    ];\n    $keyframes = '@keyframes markas-ripple{0%,100%{transform:scale(1)}50%{transform:scale(.92)}}';\n    $ringDelayMs = 120;\n    $maxRings = 12;\n\n    // Lingkaran ke-i: makin luar makin besar dan makin pudar, dengan jeda supaya denyut merambat dari tengah.\n    $ringStyles = [];\n    $total = max(0, min((int) $rings, $maxRings));\n    for ($i = 0; $i < $total; $i++) {\n        $diameter = (float) $size + $i * (float) $gap;\n        $ringStyles[] = 'width: '.$diameter.'px; height: '.$diameter.'px; opacity: '.(max(1, 6 - $i) / 10).'; animation-delay: '.($i * $ringDelayMs).'ms';\n    }\n@endphp\n\n<div {{ $attributes->class([$base]) }}>\n    <style>{!! $keyframes !!}</style>\n    <div aria-hidden=\"true\" @class([$layer, $colors[$color] ?? $colors['muted']])>\n        @foreach ($ringStyles as $style)\n            <span class=\"{{ $ring }}\" style=\"{{ $style }}\"></span>\n        @endforeach\n    </div>\n    <div class=\"{{ $content }}\">{{ $slot }}</div>\n</div>\n"
+    },
+    "react": {
+      "file": "RippleBackground.tsx",
+      "deps": [],
+      "target": "src/components/markas/RippleBackground.tsx",
+      "code": "import type { ComponentProps } from \"react\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 [mask-image:radial-gradient(circle_at_center,black_30%,transparent_80%)]\";\nconst ring =\n  \"absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-[markas-ripple_3.4s_ease-in-out_infinite] rounded-full border border-current bg-current/5 motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted\",\n  primary: \"text-primary\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  danger: \"text-danger\",\n};\nconst keyframes =\n  \"@keyframes markas-ripple{0%,100%{transform:scale(1)}50%{transform:scale(.92)}}\";\nconst RING_DELAY_MS = 120;\nconst MAX_RINGS = 12;\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\n/** Lingkaran ke-i: makin luar makin besar dan makin pudar, dengan jeda supaya denyut merambat dari tengah. */\nfunction makeRings(rings: number, size: number, gap: number) {\n  const total = Math.max(0, Math.min(Math.trunc(rings), MAX_RINGS));\n  return Array.from({ length: total }, (_, index) => ({\n    width: `${size + index * gap}px`,\n    height: `${size + index * gap}px`,\n    opacity: Math.max(1, 6 - index) / 10,\n    animationDelay: `${index * RING_DELAY_MS}ms`,\n  }));\n}\n\nexport type RippleBackgroundProps = ComponentProps<\"div\"> & {\n  rings?: number;\n  size?: number;\n  gap?: number;\n  color?: keyof typeof colors;\n};\n\nexport function RippleBackground({\n  rings = 6,\n  size = 120,\n  gap = 64,\n  color = \"muted\",\n  className,\n  children,\n  ...props\n}: RippleBackgroundProps) {\n  return (\n    <div {...props} className={cx(base, className)}>\n      <style>{keyframes}</style>\n      <div aria-hidden=\"true\" className={cx(layer, colors[color])}>\n        {makeRings(rings, size, gap).map((style, index) => (\n          <span key={index} className={ring} style={style} />\n        ))}\n      </div>\n      <div className={content}>{children}</div>\n    </div>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "RippleBackground.vue",
+      "deps": [],
+      "target": "src/components/markas/RippleBackground.vue",
+      "code": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 [mask-image:radial-gradient(circle_at_center,black_30%,transparent_80%)]\";\nconst ring =\n  \"absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-[markas-ripple_3.4s_ease-in-out_infinite] rounded-full border border-current bg-current/5 motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted\",\n  primary: \"text-primary\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  danger: \"text-danger\",\n};\nconst keyframes =\n  \"@keyframes markas-ripple{0%,100%{transform:scale(1)}50%{transform:scale(.92)}}\";\nconst RING_DELAY_MS = 120;\nconst MAX_RINGS = 12;\n\n/** Lingkaran ke-i: makin luar makin besar dan makin pudar, dengan jeda supaya denyut merambat dari tengah. */\nfunction makeRings(rings: number, size: number, gap: number) {\n  const total = Math.max(0, Math.min(Math.trunc(rings), MAX_RINGS));\n  return Array.from({ length: total }, (_, index) => ({\n    width: `${size + index * gap}px`,\n    height: `${size + index * gap}px`,\n    opacity: Math.max(1, 6 - index) / 10,\n    animationDelay: `${index * RING_DELAY_MS}ms`,\n  }));\n}\n\nconst props = withDefaults(\n  defineProps<{\n    rings?: number;\n    size?: number;\n    gap?: number;\n    color?: keyof typeof colors;\n  }>(),\n  { rings: 6, size: 120, gap: 64, color: \"muted\" },\n);\n\nconst ringStyles = computed(() =>\n  makeRings(props.rings, props.size, props.gap),\n);\n</script>\n\n<template>\n  <div :class=\"base\">\n    <component :is=\"'style'\">{{ keyframes }}</component>\n    <div aria-hidden=\"true\" :class=\"[layer, colors[props.color]]\">\n      <span\n        v-for=\"(style, index) in ringStyles\"\n        :key=\"index\"\n        :class=\"ring\"\n        :style=\"style\"\n      />\n    </div>\n    <div :class=\"content\"><slot /></div>\n  </div>\n</template>\n"
+    },
+    "svelte": {
+      "file": "RippleBackground.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/RippleBackground.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLAttributes } from \"svelte/elements\";\n\n  const base = \"relative isolate overflow-hidden\";\n  const layer =\n    \"pointer-events-none absolute inset-0 [mask-image:radial-gradient(circle_at_center,black_30%,transparent_80%)]\";\n  const ring =\n    \"absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-[markas-ripple_3.4s_ease-in-out_infinite] rounded-full border border-current bg-current/5 motion-reduce:animate-none\";\n  const content = \"relative\";\n  const colors = {\n    muted: \"text-muted\",\n    primary: \"text-primary\",\n    success: \"text-success\",\n    warning: \"text-warning\",\n    danger: \"text-danger\",\n  };\n  const keyframes =\n    \"@keyframes markas-ripple{0%,100%{transform:scale(1)}50%{transform:scale(.92)}}\";\n  const RING_DELAY_MS = 120;\n  const MAX_RINGS = 12;\n\n  /** Ring i: the further out, the larger and fainter, with a delay so the pulse travels from the center. */\n  function makeRings(rings: number, size: number, gap: number) {\n    const total = Math.max(0, Math.min(Math.trunc(rings), MAX_RINGS));\n    return Array.from({ length: total }, (_, index) => {\n      const diameter = size + index * gap;\n      const opacity = Math.max(1, 6 - index) / 10;\n      return `width: ${diameter}px; height: ${diameter}px; opacity: ${opacity}; animation-delay: ${index * RING_DELAY_MS}ms`;\n    });\n  }\n\n  type Props = HTMLAttributes<HTMLDivElement> & {\n    rings?: number;\n    size?: number;\n    gap?: number;\n    color?: keyof typeof colors;\n    children?: Snippet;\n  };\n\n  let {\n    rings = 6,\n    size = 120,\n    gap = 64,\n    color = \"muted\",\n    class: className,\n    children,\n    ...rest\n  }: Props = $props();\n\n  const items = $derived(makeRings(rings, size, gap));\n</script>\n\n<div {...rest} class={[base, className]}>\n  {@html `<style>${keyframes}</style>`}\n  <div aria-hidden=\"true\" class={[layer, colors[color]]}>\n    {#each items as style, index (index)}\n      <span class={ring} {style}></span>\n    {/each}\n  </div>\n  <div class={content}>{@render children?.()}</div>\n</div>\n"
+    },
+    "astro": {
+      "file": "RippleBackground.astro",
+      "deps": [],
+      "target": "src/components/markas/RippleBackground.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 [mask-image:radial-gradient(circle_at_center,black_30%,transparent_80%)]\";\nconst ring =\n  \"absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-[markas-ripple_3.4s_ease-in-out_infinite] rounded-full border border-current bg-current/5 motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted\",\n  primary: \"text-primary\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  danger: \"text-danger\",\n};\nconst keyframes =\n  \"@keyframes markas-ripple{0%,100%{transform:scale(1)}50%{transform:scale(.92)}}\";\nconst RING_DELAY_MS = 120;\nconst MAX_RINGS = 12;\n\n/** Ring i: the further out, the larger and fainter, with a delay so the pulse travels from the center. */\nfunction makeRings(rings: number, size: number, gap: number) {\n  const total = Math.max(0, Math.min(Math.trunc(rings), MAX_RINGS));\n  return Array.from({ length: total }, (_, index) => ({\n    width: `${size + index * gap}px`,\n    height: `${size + index * gap}px`,\n    opacity: Math.max(1, 6 - index) / 10,\n    animationDelay: `${index * RING_DELAY_MS}ms`,\n  }));\n}\n\ntype Props = HTMLAttributes<\"div\"> & {\n  rings?: number;\n  size?: number;\n  gap?: number;\n  color?: keyof typeof colors;\n};\n\nconst {\n  rings = 6,\n  size = 120,\n  gap = 64,\n  color = \"muted\",\n  class: className,\n  ...rest\n} = Astro.props;\n---\n\n<div {...rest} class:list={[base, className]}>\n  <style is:inline set:html={keyframes} />\n  <div aria-hidden=\"true\" class:list={[layer, colors[color]]}>\n    {makeRings(rings, size, gap).map((style) => <span class={ring} style={style} />)}\n  </div>\n  <div class={content}><slot /></div>\n</div>\n"
+    },
+    "angular": {
+      "file": "ripple-background.component.ts",
+      "deps": [],
+      "target": "src/app/markas/ripple-background.component.ts",
+      "code": "import {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n  numberAttribute,\n  ViewEncapsulation,\n} from \"@angular/core\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 [mask-image:radial-gradient(circle_at_center,black_30%,transparent_80%)]\";\nconst ring =\n  \"absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-[markas-ripple_3.4s_ease-in-out_infinite] rounded-full border border-current bg-current/5 motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted\",\n  primary: \"text-primary\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  danger: \"text-danger\",\n};\nconst keyframes =\n  \"@keyframes markas-ripple{0%,100%{transform:scale(1)}50%{transform:scale(.92)}}\";\nconst RING_DELAY_MS = 120;\nconst MAX_RINGS = 12;\n\nexport type RippleBackgroundColor = keyof typeof colors;\n\n/** Ring i: the further out, the larger and fainter, with a delay so the pulse travels from the center. */\nfunction makeRings(rings: number, size: number, gap: number) {\n  const total = Math.max(0, Math.min(Math.trunc(rings), MAX_RINGS));\n  return Array.from({ length: total }, (_, index) => {\n    const diameter = size + index * gap;\n    const opacity = Math.max(1, 6 - index) / 10;\n    return `width: ${diameter}px; height: ${diameter}px; opacity: ${opacity}; animation-delay: ${index * RING_DELAY_MS}ms`;\n  });\n}\n\n/**\n * Attribute selector on the native root div: the user's class and attributes stay on it.\n * The keyframes are a global style, so encapsulation is off.\n */\n@Component({\n  selector: \"div[markas-ripple-background]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  encapsulation: ViewEncapsulation.None,\n  styles: [keyframes],\n  host: { \"[class]\": \"base\" },\n  template: `\n    <div aria-hidden=\"true\" [class]=\"layerClasses()\">\n      @for (style of items(); track $index) {\n        <span [class]=\"ring\" [style]=\"style\"></span>\n      }\n    </div>\n    <div [class]=\"content\"><ng-content /></div>\n  `,\n})\nexport class RippleBackground {\n  readonly rings = input(6, { transform: numberAttribute });\n  readonly size = input(120, { transform: numberAttribute });\n  readonly gap = input(64, { transform: numberAttribute });\n  readonly color = input<RippleBackgroundColor>(\"muted\");\n\n  protected readonly base = base;\n  protected readonly ring = ring;\n  protected readonly content = content;\n  protected readonly layerClasses = computed(\n    () => `${layer} ${colors[this.color()]}`,\n  );\n  protected readonly items = computed(() =>\n    makeRings(this.rings(), this.size(), this.gap()),\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "rings",
+      "type": "number",
+      "default": "6",
+      "description": "Number of circles, up to 12."
+    },
+    {
+      "name": "size",
+      "type": "number",
+      "default": "120",
+      "description": "Diameter of the innermost circle in pixels."
+    },
+    {
+      "name": "gap",
+      "type": "number",
+      "default": "64",
+      "description": "How much each circle grows over the previous one, in pixels."
+    },
+    {
+      "name": "color",
+      "type": "muted | primary | success | warning | danger",
+      "default": "muted",
+      "description": "Token color of the circles. Outer circles fade automatically."
+    },
+    {
+      "name": "children / slot",
+      "type": "slot / ReactNode",
+      "default": "-",
+      "description": "Content shown on top of the circles, usually centered."
+    }
+  ],
+  "a11y": [
+    "The circle layer is aria-hidden and ignores pointer events.",
+    "With reduced motion, the circles stop pulsing.",
+    "If the pulse means something (for example searching), also say so in text."
+  ],
+  "ai": {
+    "whenToUse": "A centered focal point: connecting devices, a live call, an integration hub, or a waiting state.",
+    "rules": [
+      "Set the background color, padding, and radius with class on the component",
+      "Center the content so it sits in the middle of the circles",
+      "Match size to the centered element, a little larger than the icon or avatar"
+    ]
+  },
+  "addedAt": "2026-11-05",
+  "updatedAt": "2026-11-11",
+  "i18n": {
+    "id": {
+      "description": "Lingkaran konsentris yang berdenyut dari tengah, cocok di belakang logo, avatar, atau ikon status.",
+      "props": {
+        "rings": "Jumlah lingkaran, maksimal 12.",
+        "size": "Diameter lingkaran paling dalam dalam piksel.",
+        "gap": "Pertambahan diameter tiap lingkaran dari lingkaran sebelumnya, dalam piksel.",
+        "color": "Warna token lingkaran. Lingkaran luar memudar otomatis.",
+        "children / slot": "Konten yang tampil di atas lingkaran, biasanya di tengah."
+      },
+      "a11y": [
+        "Lapisan lingkaran memakai aria-hidden dan mengabaikan pointer.",
+        "Dengan reduced motion, lingkaran berhenti berdenyut.",
+        "Kalau denyut punya arti (misalnya sedang mencari), sampaikan juga lewat teks."
+      ],
+      "ai": {
+        "whenToUse": "Titik fokus di tengah: menghubungkan perangkat, panggilan aktif, hub integrasi, atau keadaan menunggu.",
+        "rules": [
+          "Atur warna latar, padding, dan radius lewat class pada komponen",
+          "Letakkan konten di tengah supaya berada di pusat lingkaran",
+          "Sesuaikan size dengan elemen tengah, sedikit lebih besar dari ikon atau avatar"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.ripple-background :size=\"88\" :gap=\"56\" class=\"grid h-48 place-items-center rounded-xl bg-canvas\">\n    <span class=\"grid size-14 place-items-center rounded-full border border-line bg-surface\">MC</span>\n</x-markas.ripple-background>\n```\n\nTidak butuh JavaScript atau Alpine.js.\n\n## React\n\n```tsx\nimport { RippleBackground } from \"@/components/markas/RippleBackground\";\n\n<RippleBackground\n  size={88}\n  gap={56}\n  className=\"grid h-48 place-items-center rounded-xl bg-canvas\"\n>\n  <span className=\"grid size-14 place-items-center rounded-full border border-line bg-surface\">\n    MC\n  </span>\n</RippleBackground>;\n```\n\n## Vue\n\n```vue\n<template>\n  <RippleBackground\n    :size=\"88\"\n    :gap=\"56\"\n    class=\"grid h-48 place-items-center rounded-xl bg-canvas\"\n  >\n    <span\n      class=\"grid size-14 place-items-center rounded-full border border-line bg-surface\"\n      >MC</span\n    >\n  </RippleBackground>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import RippleBackground from \"$lib/components/markas/RippleBackground.svelte\";\n</script>\n\n<RippleBackground\n  size={88}\n  gap={56}\n  class=\"grid h-48 place-items-center rounded-xl bg-canvas\"\n>\n  <span\n    class=\"grid size-14 place-items-center rounded-full border border-line bg-surface\"\n  >\n    MC\n  </span>\n</RippleBackground>\n```\n\n## Astro\n\n```astro\n---\nimport RippleBackground from \"@/components/markas/RippleBackground.astro\";\n---\n\n<RippleBackground\n  size={88}\n  gap={56}\n  class=\"grid h-48 place-items-center rounded-xl bg-canvas\"\n>\n  <span class=\"grid size-14 place-items-center rounded-full border border-line bg-surface\">\n    MC\n  </span>\n</RippleBackground>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { RippleBackground } from \"./markas/ripple-background.component\";\n\n@Component({\n  selector: \"app-call\",\n  imports: [RippleBackground],\n  template: `\n    <div\n      markas-ripple-background\n      size=\"88\"\n      gap=\"56\"\n      class=\"grid h-48 place-items-center rounded-xl bg-canvas\"\n    >\n      <span\n        class=\"grid size-14 place-items-center rounded-full border border-line bg-surface\"\n      >\n        MC\n      </span>\n    </div>\n  `,\n})\nexport class Call {}\n```\n\nAngular memakai attribute selector pada div native, jadi `class`, `aria-*`, dan atribut lain tetap di elemen akar.\n\n## Catatan\n\n- Lingkaran berada di tengah komponen. Letakkan ikon atau avatar di tengah dengan `grid place-items-center`.\n- Kalau denyut punya arti, misalnya sedang mencari, sampaikan juga lewat teks (misalnya dengan `role=\"status\"`).\n- Komponen ini tidak punya teks bawaan, jadi tidak ada prop label yang perlu diterjemahkan.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.ripple-background :size=\"88\" :gap=\"56\" class=\"grid h-48 place-items-center rounded-xl bg-canvas\">\n    <span class=\"grid size-14 place-items-center rounded-full border border-line bg-surface\">MC</span>\n</x-markas.ripple-background>\n```\n\nNo JavaScript or Alpine.js needed.\n\n## React\n\n```tsx\nimport { RippleBackground } from \"@/components/markas/RippleBackground\";\n\n<RippleBackground\n  size={88}\n  gap={56}\n  className=\"grid h-48 place-items-center rounded-xl bg-canvas\"\n>\n  <span className=\"grid size-14 place-items-center rounded-full border border-line bg-surface\">\n    MC\n  </span>\n</RippleBackground>;\n```\n\n## Vue\n\n```vue\n<template>\n  <RippleBackground\n    :size=\"88\"\n    :gap=\"56\"\n    class=\"grid h-48 place-items-center rounded-xl bg-canvas\"\n  >\n    <span\n      class=\"grid size-14 place-items-center rounded-full border border-line bg-surface\"\n      >MC</span\n    >\n  </RippleBackground>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import RippleBackground from \"$lib/components/markas/RippleBackground.svelte\";\n</script>\n\n<RippleBackground\n  size={88}\n  gap={56}\n  class=\"grid h-48 place-items-center rounded-xl bg-canvas\"\n>\n  <span\n    class=\"grid size-14 place-items-center rounded-full border border-line bg-surface\"\n  >\n    MC\n  </span>\n</RippleBackground>\n```\n\n## Astro\n\n```astro\n---\nimport RippleBackground from \"@/components/markas/RippleBackground.astro\";\n---\n\n<RippleBackground\n  size={88}\n  gap={56}\n  class=\"grid h-48 place-items-center rounded-xl bg-canvas\"\n>\n  <span class=\"grid size-14 place-items-center rounded-full border border-line bg-surface\">\n    MC\n  </span>\n</RippleBackground>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { RippleBackground } from \"./markas/ripple-background.component\";\n\n@Component({\n  selector: \"app-call\",\n  imports: [RippleBackground],\n  template: `\n    <div\n      markas-ripple-background\n      size=\"88\"\n      gap=\"56\"\n      class=\"grid h-48 place-items-center rounded-xl bg-canvas\"\n    >\n      <span\n        class=\"grid size-14 place-items-center rounded-full border border-line bg-surface\"\n      >\n        MC\n      </span>\n    </div>\n  `,\n})\nexport class Call {}\n```\n\nAngular uses an attribute selector on the native div, so `class`, `aria-*`, and other attributes stay on the root element.\n\n## Notes\n\n- The circles are centered in the component. Center your icon or avatar with `grid place-items-center`.\n- If the pulse means something, such as searching, also say it in text (for example with `role=\"status\"`).\n- The component has no built-in text, so there are no label props to translate.\n"
+}

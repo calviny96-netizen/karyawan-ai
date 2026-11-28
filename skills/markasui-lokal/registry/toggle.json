@@ -1,0 +1,134 @@
+{
+  "name": "toggle",
+  "title": "Toggle",
+  "description": "Two-state button with aria-pressed for options like bold or bookmark, in default and outline variants and three sizes.",
+  "category": "form",
+  "tags": [
+    "toggle",
+    "button",
+    "pressed",
+    "toolbar"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "toggle.blade.php",
+      "deps": [
+        "alpinejs"
+      ],
+      "target": "resources/views/components/markas/toggle.blade.php",
+      "code": "@props([\n    'variant' => 'default',\n    'size' => 'md',\n    'pressed' => false,\n])\n\n@php\n    $base = 'inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap text-muted transition-colors duration-150 ease-out hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-subtle data-[state=on]:text-ink motion-reduce:transition-none [&_svg]:size-4 [&_svg]:shrink-0';\n    $variants = [\n        'default' => 'bg-transparent',\n        'outline' => 'border border-line bg-surface',\n    ];\n    $sizes = [\n        'sm' => 'h-8 min-w-8 px-2',\n        'md' => 'h-9 min-w-9 px-2.5',\n        'lg' => 'h-10 min-w-10 px-3',\n    ];\n@endphp\n\n{{-- wire:model and x-model bind to the pressed state (x-modelable). --}}\n<button\n    x-data=\"{ pressed: @js((bool) $pressed) }\"\n    x-modelable=\"pressed\"\n    x-on:click=\"pressed = !pressed\"\n    x-bind:aria-pressed=\"pressed ? 'true' : 'false'\"\n    x-bind:data-state=\"pressed ? 'on' : 'off'\"\n    aria-pressed=\"{{ $pressed ? 'true' : 'false' }}\"\n    data-state=\"{{ $pressed ? 'on' : 'off' }}\"\n    {{ $attributes->merge(['type' => 'button'])->class([$base, $variants[$variant], $sizes[$size]]) }}\n>\n    {{ $slot }}\n</button>\n"
+    },
+    "react": {
+      "file": "Toggle.tsx",
+      "deps": [],
+      "target": "src/components/markas/Toggle.tsx",
+      "code": "\"use client\";\n\nimport { useState, type ComponentProps, type MouseEvent } from \"react\";\n\nconst base =\n  \"inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap text-muted transition-colors duration-150 ease-out hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-subtle data-[state=on]:text-ink motion-reduce:transition-none [&_svg]:size-4 [&_svg]:shrink-0\";\nconst variants = {\n  default: \"bg-transparent\",\n  outline: \"border border-line bg-surface\",\n};\nconst sizes = {\n  sm: \"h-8 min-w-8 px-2\",\n  md: \"h-9 min-w-9 px-2.5\",\n  lg: \"h-10 min-w-10 px-3\",\n};\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type ToggleProps = ComponentProps<\"button\"> & {\n  variant?: keyof typeof variants;\n  size?: keyof typeof sizes;\n  pressed?: boolean;\n  defaultPressed?: boolean;\n  onPressedChange?: (pressed: boolean) => void;\n};\n\nexport function Toggle({\n  variant = \"default\",\n  size = \"md\",\n  pressed,\n  defaultPressed = false,\n  onPressedChange,\n  onClick,\n  className,\n  type = \"button\",\n  ...props\n}: ToggleProps) {\n  const [internal, setInternal] = useState(defaultPressed);\n  const isPressed = pressed ?? internal;\n\n  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {\n    onClick?.(event);\n    if (event.defaultPrevented) return;\n    setInternal(!isPressed);\n    onPressedChange?.(!isPressed);\n  };\n\n  return (\n    <button\n      type={type}\n      aria-pressed={isPressed}\n      data-state={isPressed ? \"on\" : \"off\"}\n      onClick={handleClick}\n      className={cx(base, variants[variant], sizes[size], className)}\n      {...props}\n    />\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Toggle.vue",
+      "deps": [],
+      "target": "src/components/markas/Toggle.vue",
+      "code": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\n\nconst variants = {\n  default: \"bg-transparent\",\n  outline: \"border border-line bg-surface\",\n};\nconst sizes = {\n  sm: \"h-8 min-w-8 px-2\",\n  md: \"h-9 min-w-9 px-2.5\",\n  lg: \"h-10 min-w-10 px-3\",\n};\n\nconst props = withDefaults(\n  defineProps<{\n    variant?: keyof typeof variants;\n    size?: keyof typeof sizes;\n    defaultPressed?: boolean;\n  }>(),\n  { variant: \"default\", size: \"md\", defaultPressed: false },\n);\nconst model = defineModel<boolean | undefined>({ default: undefined });\n\nconst base =\n  \"inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap text-muted transition-colors duration-150 ease-out hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-subtle data-[state=on]:text-ink motion-reduce:transition-none [&_svg]:size-4 [&_svg]:shrink-0\";\n\nconst isPressed = computed(() => model.value ?? props.defaultPressed);\n</script>\n\n<template>\n  <button\n    type=\"button\"\n    :aria-pressed=\"isPressed ? 'true' : 'false'\"\n    :data-state=\"isPressed ? 'on' : 'off'\"\n    :class=\"[base, variants[props.variant], sizes[props.size]]\"\n    @click=\"model = !isPressed\"\n  >\n    <slot />\n  </button>\n</template>\n"
+    },
+    "svelte": {
+      "file": "Toggle.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Toggle.svelte",
+      "code": "<script lang=\"ts\">\n  import type { HTMLButtonAttributes } from \"svelte/elements\";\n\n  const base =\n    \"inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap text-muted transition-colors duration-150 ease-out hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-subtle data-[state=on]:text-ink motion-reduce:transition-none [&_svg]:size-4 [&_svg]:shrink-0\";\n  const variants = {\n    default: \"bg-transparent\",\n    outline: \"border border-line bg-surface\",\n  };\n  const sizes = {\n    sm: \"h-8 min-w-8 px-2\",\n    md: \"h-9 min-w-9 px-2.5\",\n    lg: \"h-10 min-w-10 px-3\",\n  };\n\n  type Props = HTMLButtonAttributes & {\n    variant?: keyof typeof variants;\n    size?: keyof typeof sizes;\n    /** Pressed state, bindable with bind:pressed. */\n    pressed?: boolean;\n  };\n\n  let {\n    variant = \"default\",\n    size = \"md\",\n    pressed = $bindable(false),\n    type = \"button\",\n    class: className,\n    onclick,\n    children,\n    ...rest\n  }: Props = $props();\n\n  function handleClick(\n    event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement },\n  ) {\n    onclick?.(event);\n    if (event.defaultPrevented) return;\n    pressed = !pressed;\n  }\n</script>\n\n<button\n  {type}\n  aria-pressed={pressed ? \"true\" : \"false\"}\n  data-state={pressed ? \"on\" : \"off\"}\n  onclick={handleClick}\n  class={[base, variants[variant], sizes[size], className]}\n  {...rest}\n>\n  {@render children?.()}\n</button>\n"
+    },
+    "astro": {
+      "file": "Toggle.astro",
+      "deps": [],
+      "target": "src/components/markas/Toggle.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base =\n  \"inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap text-muted transition-colors duration-150 ease-out hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-subtle data-[state=on]:text-ink motion-reduce:transition-none [&_svg]:size-4 [&_svg]:shrink-0\";\nconst variants = {\n  default: \"bg-transparent\",\n  outline: \"border border-line bg-surface\",\n};\nconst sizes = {\n  sm: \"h-8 min-w-8 px-2\",\n  md: \"h-9 min-w-9 px-2.5\",\n  lg: \"h-10 min-w-10 px-3\",\n};\n\ntype Props = HTMLAttributes<\"button\"> & {\n  variant?: keyof typeof variants;\n  size?: keyof typeof sizes;\n  pressed?: boolean;\n};\n\nconst {\n  variant = \"default\",\n  size = \"md\",\n  pressed = false,\n  type = \"button\",\n  class: className,\n  ...rest\n} = Astro.props;\n---\n\n<button\n  type={type}\n  aria-pressed={pressed ? \"true\" : \"false\"}\n  data-state={pressed ? \"on\" : \"off\"}\n  data-markas-toggle\n  class:list={[base, variants[variant], sizes[size], className]}\n  {...rest}\n>\n  <slot />\n</button>\n\n<script>\n  // One listener per page serves every toggle, including markup added later.\n  document.addEventListener(\"click\", (event) => {\n    if (event.defaultPrevented || !(event.target instanceof Element)) return;\n    const toggle = event.target.closest<HTMLElement>(\"[data-markas-toggle]\");\n    if (!toggle) return;\n    const pressed = toggle.getAttribute(\"aria-pressed\") !== \"true\";\n    toggle.setAttribute(\"aria-pressed\", String(pressed));\n    toggle.dataset.state = pressed ? \"on\" : \"off\";\n  });\n</script>\n"
+    },
+    "angular": {
+      "file": "toggle.component.ts",
+      "deps": [],
+      "target": "src/app/markas/toggle.component.ts",
+      "code": "import {\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n  linkedSignal,\n  output,\n} from \"@angular/core\";\n\nconst base =\n  \"inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap text-muted transition-colors duration-150 ease-out hover:bg-subtle hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-subtle data-[state=on]:text-ink motion-reduce:transition-none [&_svg]:size-4 [&_svg]:shrink-0\";\nconst variants = {\n  default: \"bg-transparent\",\n  outline: \"border border-line bg-surface\",\n};\nconst sizes = {\n  sm: \"h-8 min-w-8 px-2\",\n  md: \"h-9 min-w-9 px-2.5\",\n  lg: \"h-10 min-w-10 px-3\",\n};\n\nexport type ToggleVariant = keyof typeof variants;\nexport type ToggleSize = keyof typeof sizes;\n\n/**\n * Attribute selector on the native button: disabled, aria-label, and the user's class stay on\n * the button itself.\n */\n@Component({\n  selector: \"button[markas-toggle]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: {\n    \"[attr.type]\": \"type()\",\n    \"[attr.aria-pressed]\": \"on() ? 'true' : 'false'\",\n    \"[attr.data-state]\": \"on() ? 'on' : 'off'\",\n    \"[class]\": \"classes()\",\n    \"(click)\": \"toggle($event)\",\n  },\n  template: `<ng-content />`,\n})\nexport class Toggle {\n  readonly variant = input<ToggleVariant>(\"default\");\n  readonly size = input<ToggleSize>(\"md\");\n  readonly type = input<\"button\" | \"submit\" | \"reset\">(\"button\");\n  readonly pressed = input(false, { transform: booleanAttribute });\n  /** Emits the new state; together with `pressed` this enables `[(pressed)]`. */\n  readonly pressedChange = output<boolean>();\n\n  protected readonly on = linkedSignal(() => this.pressed());\n  protected readonly classes = computed(\n    () => `${base} ${variants[this.variant()]} ${sizes[this.size()]}`,\n  );\n\n  protected toggle(event: MouseEvent) {\n    if (event.defaultPrevented) return;\n    const next = !this.on();\n    this.on.set(next);\n    this.pressedChange.emit(next);\n  }\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "variant",
+      "type": "'default' | 'outline'",
+      "default": "'default'",
+      "description": "Look of the toggle. Outline adds a border and a surface background."
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md' | 'lg'",
+      "default": "'md'",
+      "description": "Height 32, 36, or 40px. The minimum width matches the height for icon-only toggles."
+    },
+    {
+      "name": "pressed / defaultPressed / v-model / bind:pressed",
+      "type": "boolean",
+      "default": "false",
+      "description": "Pressed state. Blade and Astro use pressed, React pressed or defaultPressed, Vue v-model or defaultPressed, Svelte bind:pressed, Angular pressed or [(pressed)]."
+    },
+    {
+      "name": "onPressedChange",
+      "type": "(pressed: boolean) => void",
+      "default": "-",
+      "description": "React only. Called with the new state on every click."
+    },
+    {
+      "name": "pressedChange",
+      "type": "output<boolean>",
+      "default": "-",
+      "description": "Angular only. Emits the new state on every click."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "Disables the toggle."
+    }
+  ],
+  "a11y": [
+    "A native button with aria-pressed, so screen readers announce it as a toggle button that is pressed or not pressed.",
+    "Space and Enter toggle the state natively.",
+    "An icon-only toggle needs aria-label, and the icon gets aria-hidden."
+  ],
+  "ai": {
+    "whenToUse": "A single on/off option that acts like a button, such as bold in a toolbar, mute, or bookmark.",
+    "rules": [
+      "Use Switch for settings in a form and Checkbox for values that are submitted",
+      "Keep the label the same in both states, the pressed style shows the state",
+      "Use Toggle group for a set of related toggles"
+    ]
+  },
+  "addedAt": "2026-11-05",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Tombol dua keadaan dengan aria-pressed untuk opsi seperti tebal atau tandai, dalam varian default dan outline serta tiga ukuran.",
+      "props": {
+        "variant": "Tampilan toggle. Outline menambahkan border dan latar surface.",
+        "size": "Tinggi 32, 36, atau 40px. Lebar minimum sama dengan tinggi untuk toggle berisi ikon saja.",
+        "onPressedChange": "Khusus React. Dipanggil dengan keadaan baru setiap kali diklik.",
+        "disabled": "Menonaktifkan toggle.",
+        "pressed / defaultPressed / v-model / bind:pressed": "Keadaan ditekan. Blade dan Astro memakai pressed, React pressed atau defaultPressed, Vue v-model atau defaultPressed, Svelte bind:pressed, Angular pressed atau [(pressed)].",
+        "pressedChange": "Khusus Angular. Memancarkan keadaan baru setiap kali diklik."
+      },
+      "a11y": [
+        "Button native dengan aria-pressed, sehingga screen reader membacakannya sebagai tombol toggle yang ditekan atau tidak.",
+        "Spasi dan Enter mengubah keadaan secara native.",
+        "Toggle yang hanya berisi ikon wajib diberi aria-label, dan ikonnya aria-hidden."
+      ],
+      "ai": {
+        "whenToUse": "Satu opsi nyala/mati yang berperilaku seperti tombol, misalnya tebal di toolbar, bisukan, atau tandai.",
+        "rules": [
+          "Pakai Switch untuk pengaturan di form dan Checkbox untuk nilai yang dikirim",
+          "Label tetap sama di kedua keadaan, gaya ditekan yang menunjukkan keadaan",
+          "Pakai Toggle group untuk sekumpulan toggle yang saling terkait"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.toggle aria-label=\"Tebal\" pressed>\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 5h6a3.5 3.5 0 0 1 0 7H7zm0 7h7a3.5 3.5 0 0 1 0 7H7z\" /></svg>\n</x-markas.toggle>\n<x-markas.toggle variant=\"outline\">Tandai</x-markas.toggle>\n```\n\nButuh Alpine.js.\n\n### Livewire\n\n```blade\n<x-markas.toggle wire:model.live=\"bold\" aria-label=\"Bold\">B</x-markas.toggle>\n```\n\n`wire:model` terhubung ke status ditekan sebagai boolean.\n\n## React\n\n```tsx\nimport { Toggle } from \"@/components/markas/Toggle\";\n\n<Toggle aria-label=\"Tebal\" defaultPressed onPressedChange={setTebal}>\n  <BoldIcon aria-hidden=\"true\" />\n</Toggle>;\n<Toggle variant=\"outline\">Tandai</Toggle>;\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Toggle from \"@/components/markas/Toggle.vue\";\n\nconst tebal = ref(true);\n</script>\n\n<template>\n  <Toggle v-model=\"tebal\" aria-label=\"Tebal\">\n    <BoldIcon aria-hidden=\"true\" />\n  </Toggle>\n  <Toggle variant=\"outline\">Tandai</Toggle>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Toggle from \"$lib/components/markas/Toggle.svelte\";\n\n  let tebal = $state(true);\n</script>\n\n<Toggle bind:pressed={tebal} aria-label=\"Tebal\">\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    stroke-width=\"1.5\"\n    aria-hidden=\"true\"\n    ><path d=\"M7 5h6a3.5 3.5 0 0 1 0 7H7zm0 7h7a3.5 3.5 0 0 1 0 7H7z\" /></svg\n  >\n</Toggle>\n<Toggle variant=\"outline\">Tandai</Toggle>\n```\n\n## Astro\n\n```astro\n---\nimport Toggle from \"@/components/markas/Toggle.astro\";\n---\n\n<Toggle variant=\"outline\" pressed>Tandai</Toggle>\n```\n\nScript kecil di halaman membalik `aria-pressed` dan `data-state` saat diklik.\n\n## Angular\n\n```ts\nimport { Component, signal } from \"@angular/core\";\nimport { Toggle } from \"./markas/toggle.component\";\n\n@Component({\n  selector: \"app-penyunting\",\n  imports: [Toggle],\n  template: `\n    <button markas-toggle [(pressed)]=\"tebal\" aria-label=\"Tebal\">B</button>\n    <button markas-toggle variant=\"outline\">Tandai</button>\n  `,\n})\nexport class Penyunting {\n  readonly tebal = signal(true);\n}\n```\n\n## Catatan\n\n- Toggle adalah `<button aria-pressed>`. Tampilannya mengikuti `data-state=\"on\"` atau `\"off\"`.\n- Ikon di dalamnya otomatis berukuran `size-4`. Toggle yang hanya berisi ikon wajib diberi `aria-label`.\n- Komponen ini tidak punya teks bawaan. Cukup isi konten dan `aria-label` dalam Bahasa Indonesia.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.toggle aria-label=\"Bold\" pressed>\n    <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 5h6a3.5 3.5 0 0 1 0 7H7zm0 7h7a3.5 3.5 0 0 1 0 7H7z\" /></svg>\n</x-markas.toggle>\n<x-markas.toggle variant=\"outline\">Bookmark</x-markas.toggle>\n```\n\nNeeds Alpine.js.\n\n### Livewire\n\n```blade\n<x-markas.toggle wire:model.live=\"bold\" aria-label=\"Bold\">B</x-markas.toggle>\n```\n\n`wire:model` binds the pressed state as a boolean.\n\n## React\n\n```tsx\nimport { Toggle } from \"@/components/markas/Toggle\";\n\n<Toggle aria-label=\"Bold\" defaultPressed onPressedChange={setBold}>\n  <BoldIcon aria-hidden=\"true\" />\n</Toggle>;\n<Toggle variant=\"outline\">Bookmark</Toggle>;\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Toggle from \"@/components/markas/Toggle.vue\";\n\nconst bold = ref(true);\n</script>\n\n<template>\n  <Toggle v-model=\"bold\" aria-label=\"Bold\">\n    <BoldIcon aria-hidden=\"true\" />\n  </Toggle>\n  <Toggle variant=\"outline\">Bookmark</Toggle>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Toggle from \"$lib/components/markas/Toggle.svelte\";\n\n  let bold = $state(true);\n</script>\n\n<Toggle bind:pressed={bold} aria-label=\"Bold\">\n  <svg\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    stroke-width=\"1.5\"\n    aria-hidden=\"true\"\n    ><path d=\"M7 5h6a3.5 3.5 0 0 1 0 7H7zm0 7h7a3.5 3.5 0 0 1 0 7H7z\" /></svg\n  >\n</Toggle>\n<Toggle variant=\"outline\">Bookmark</Toggle>\n```\n\n## Astro\n\n```astro\n---\nimport Toggle from \"@/components/markas/Toggle.astro\";\n---\n\n<Toggle variant=\"outline\" pressed>Bookmark</Toggle>\n```\n\nA small page script flips `aria-pressed` and `data-state` on click.\n\n## Angular\n\n```ts\nimport { Component, signal } from \"@angular/core\";\nimport { Toggle } from \"./markas/toggle.component\";\n\n@Component({\n  selector: \"app-editor\",\n  imports: [Toggle],\n  template: `\n    <button markas-toggle [(pressed)]=\"bold\" aria-label=\"Bold\">B</button>\n    <button markas-toggle variant=\"outline\">Bookmark</button>\n  `,\n})\nexport class Editor {\n  readonly bold = signal(true);\n}\n```\n\n## Notes\n\n- Toggle is a `<button aria-pressed>`. The look follows `data-state=\"on\"` or `\"off\"`.\n- Icons inside get `size-4` automatically. An icon-only toggle must have `aria-label`.\n- The component has no built-in text. Translate the content and `aria-label` directly.\n"
+}

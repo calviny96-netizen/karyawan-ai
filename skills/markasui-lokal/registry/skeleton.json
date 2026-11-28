@@ -1,0 +1,104 @@
+{
+  "name": "skeleton",
+  "title": "Skeleton",
+  "description": "Pulsing placeholder for content that is loading, sized through classes.",
+  "category": "feedback",
+  "tags": [
+    "skeleton",
+    "loading",
+    "placeholder",
+    "shimmer"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "skeleton.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/skeleton.blade.php",
+      "code": "@props([\n    'shape' => 'rect',\n])\n\n@php\n    $base = 'animate-pulse bg-subtle motion-reduce:animate-none';\n    $shapes = [\n        'rect' => 'rounded-md',\n        'circle' => 'rounded-full',\n    ];\n@endphp\n\n<div {{ $attributes->merge(['aria-hidden' => 'true'])->class([$base, $shapes[$shape]]) }}></div>\n"
+    },
+    "react": {
+      "file": "Skeleton.tsx",
+      "deps": [],
+      "target": "src/components/markas/Skeleton.tsx",
+      "code": "import type { ComponentProps } from \"react\";\n\nconst base = \"animate-pulse bg-subtle motion-reduce:animate-none\";\nconst shapes = {\n  rect: \"rounded-md\",\n  circle: \"rounded-full\",\n};\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type SkeletonProps = ComponentProps<\"div\"> & {\n  shape?: keyof typeof shapes;\n};\n\nexport function Skeleton({\n  shape = \"rect\",\n  className,\n  ...props\n}: SkeletonProps) {\n  return (\n    <div\n      aria-hidden=\"true\"\n      className={cx(base, shapes[shape], className)}\n      {...props}\n    />\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Skeleton.vue",
+      "deps": [],
+      "target": "src/components/markas/Skeleton.vue",
+      "code": "<script setup lang=\"ts\">\nconst props = withDefaults(\n  defineProps<{\n    shape?: \"rect\" | \"circle\";\n  }>(),\n  { shape: \"rect\" },\n);\n\nconst base = \"animate-pulse bg-subtle motion-reduce:animate-none\";\nconst shapes = {\n  rect: \"rounded-md\",\n  circle: \"rounded-full\",\n};\n</script>\n\n<template>\n  <div aria-hidden=\"true\" :class=\"[base, shapes[props.shape]]\" />\n</template>\n"
+    },
+    "svelte": {
+      "file": "Skeleton.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Skeleton.svelte",
+      "code": "<script lang=\"ts\">\n  import type { HTMLAttributes } from \"svelte/elements\";\n\n  const base = \"animate-pulse bg-subtle motion-reduce:animate-none\";\n  const shapes = {\n    rect: \"rounded-md\",\n    circle: \"rounded-full\",\n  };\n\n  type Props = HTMLAttributes<HTMLDivElement> & {\n    shape?: keyof typeof shapes;\n  };\n\n  let { shape = \"rect\", class: className, ...rest }: Props = $props();\n</script>\n\n<div\n  aria-hidden=\"true\"\n  class={[base, shapes[shape], className]}\n  {...rest}\n></div>\n"
+    },
+    "astro": {
+      "file": "Skeleton.astro",
+      "deps": [],
+      "target": "src/components/markas/Skeleton.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base = \"animate-pulse bg-subtle motion-reduce:animate-none\";\nconst shapes = {\n  rect: \"rounded-md\",\n  circle: \"rounded-full\",\n};\n\ntype Props = HTMLAttributes<\"div\"> & {\n  shape?: keyof typeof shapes;\n};\n\nconst { shape = \"rect\", class: className, ...rest } = Astro.props;\n---\n\n<div aria-hidden=\"true\" class:list={[base, shapes[shape], className]} {...rest}></div>\n"
+    },
+    "angular": {
+      "file": "skeleton.component.ts",
+      "deps": [],
+      "target": "src/app/markas/skeleton.component.ts",
+      "code": "import {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n} from \"@angular/core\";\n\nconst base = \"animate-pulse bg-subtle motion-reduce:animate-none\";\nconst shapes = {\n  rect: \"rounded-md\",\n  circle: \"rounded-full\",\n};\n\nexport type SkeletonShape = keyof typeof shapes;\n\n/**\n * Attribute selector on a native div: the user class (size, width) stays on the placeholder\n * itself. The placeholder is hidden from assistive technology.\n */\n@Component({\n  selector: \"div[markas-skeleton]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { \"aria-hidden\": \"true\", \"[class]\": \"classes()\" },\n  template: ``,\n})\nexport class Skeleton {\n  readonly shape = input<SkeletonShape>(\"rect\");\n\n  protected readonly classes = computed(\n    () => `${base} ${shapes[this.shape()]}`,\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "shape",
+      "type": "'rect' | 'circle'",
+      "default": "rect",
+      "description": "6px rounded corners, or a full circle for avatars."
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "default": "-",
+      "description": "Placeholder size, for example h-4 w-1/2 or size-12."
+    }
+  ],
+  "a11y": [
+    "Every skeleton is aria-hidden, so screen readers do not announce empty boxes.",
+    "Wrap a group of skeletons in role status with sr-only text such as Loading profile.",
+    "The pulse animation is turned off under prefers-reduced-motion."
+  ],
+  "ai": {
+    "whenToUse": "Holding the place of loading content so the layout does not shift.",
+    "rules": [
+      "Match the shape and size of the real content",
+      "Use shape circle for avatars, not the rounded-full class",
+      "Add sr-only text to the wrapper so the loading state is announced"
+    ]
+  },
+  "addedAt": "2026-11-04",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Placeholder berdenyut untuk konten yang sedang dimuat, ukurannya diatur lewat class.",
+      "props": {
+        "shape": "Sudut membulat 6px atau lingkaran penuh untuk avatar.",
+        "class": "Ukuran placeholder, misalnya h-4 w-1/2 atau size-12."
+      },
+      "a11y": [
+        "Setiap skeleton aria-hidden, jadi pembaca layar tidak membacakan kotak kosong.",
+        "Bungkus grup skeleton dengan role status dan teks sr-only seperti Memuat profil.",
+        "Animasi denyut dimatikan saat prefers-reduced-motion."
+      ],
+      "ai": {
+        "whenToUse": "Menahan tempat konten yang sedang dimuat agar layout tidak bergeser.",
+        "rules": [
+          "Bentuk dan ukuran skeleton meniru konten aslinya",
+          "Pakai shape circle untuk avatar, bukan class rounded-full",
+          "Tambahkan teks sr-only di pembungkus agar status memuat tetap terbaca"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<div class=\"flex items-center gap-4\" role=\"status\">\n    <span class=\"sr-only\">Memuat profil</span>\n    <x-markas.skeleton shape=\"circle\" class=\"size-12 shrink-0\" />\n    <div class=\"grid flex-1 gap-2\">\n        <x-markas.skeleton class=\"h-4 w-2/3\" />\n        <x-markas.skeleton class=\"h-4 w-1/2\" />\n    </div>\n</div>\n```\n\n## React\n\n```tsx\nimport { Skeleton } from \"@/components/markas/Skeleton\";\n\n<div className=\"flex items-center gap-4\" role=\"status\">\n  <span className=\"sr-only\">Memuat profil</span>\n  <Skeleton shape=\"circle\" className=\"size-12 shrink-0\" />\n  <div className=\"grid flex-1 gap-2\">\n    <Skeleton className=\"h-4 w-2/3\" />\n    <Skeleton className=\"h-4 w-1/2\" />\n  </div>\n</div>;\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport Skeleton from \"@/components/markas/Skeleton.vue\";\n</script>\n\n<template>\n  <div class=\"flex items-center gap-4\" role=\"status\">\n    <span class=\"sr-only\">Memuat profil</span>\n    <Skeleton shape=\"circle\" class=\"size-12 shrink-0\" />\n    <div class=\"grid flex-1 gap-2\">\n      <Skeleton class=\"h-4 w-2/3\" />\n      <Skeleton class=\"h-4 w-1/2\" />\n    </div>\n  </div>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Skeleton from \"$lib/components/markas/Skeleton.svelte\";\n</script>\n\n<div class=\"flex items-center gap-4\" role=\"status\">\n  <span class=\"sr-only\">Loading profile</span>\n  <Skeleton shape=\"circle\" class=\"size-12\" />\n  <Skeleton class=\"h-4 w-1/2\" />\n</div>\n```\n\n## Astro\n\n```astro\n---\nimport Skeleton from \"@/components/markas/Skeleton.astro\";\n---\n\n<div class=\"flex items-center gap-4\" role=\"status\">\n  <span class=\"sr-only\">Loading profile</span>\n  <Skeleton shape=\"circle\" class=\"size-12\" />\n  <Skeleton class=\"h-4 w-1/2\" />\n</div>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Skeleton } from \"./markas/skeleton.component\";\n\n@Component({\n  selector: \"app-profile-loading\",\n  imports: [Skeleton],\n  template: `\n    <div class=\"flex items-center gap-4\" role=\"status\">\n      <span class=\"sr-only\">Loading profile</span>\n      <div markas-skeleton shape=\"circle\" class=\"size-12\"></div>\n      <div markas-skeleton class=\"h-4 w-1/2\"></div>\n    </div>\n  `,\n})\nexport class ProfileLoading {}\n```\n\n## Catatan\n\n- Atur ukuran lewat class (`h-4 w-1/2`, `size-12`). Untuk lingkaran pakai `shape=\"circle\"`, bukan class `rounded-full`, karena tanpa `tailwind-merge` class radius yang bentrok bergantung pada urutan CSS.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<div class=\"flex items-center gap-4\" role=\"status\">\n    <span class=\"sr-only\">Loading profile</span>\n    <x-markas.skeleton shape=\"circle\" class=\"size-12 shrink-0\" />\n    <div class=\"grid flex-1 gap-2\">\n        <x-markas.skeleton class=\"h-4 w-2/3\" />\n        <x-markas.skeleton class=\"h-4 w-1/2\" />\n    </div>\n</div>\n```\n\n## React\n\n```tsx\nimport { Skeleton } from \"@/components/markas/Skeleton\";\n\n<div className=\"flex items-center gap-4\" role=\"status\">\n  <span className=\"sr-only\">Loading profile</span>\n  <Skeleton shape=\"circle\" className=\"size-12 shrink-0\" />\n  <div className=\"grid flex-1 gap-2\">\n    <Skeleton className=\"h-4 w-2/3\" />\n    <Skeleton className=\"h-4 w-1/2\" />\n  </div>\n</div>;\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport Skeleton from \"@/components/markas/Skeleton.vue\";\n</script>\n\n<template>\n  <div class=\"flex items-center gap-4\" role=\"status\">\n    <span class=\"sr-only\">Loading profile</span>\n    <Skeleton shape=\"circle\" class=\"size-12 shrink-0\" />\n    <div class=\"grid flex-1 gap-2\">\n      <Skeleton class=\"h-4 w-2/3\" />\n      <Skeleton class=\"h-4 w-1/2\" />\n    </div>\n  </div>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Skeleton from \"$lib/components/markas/Skeleton.svelte\";\n</script>\n\n<div class=\"flex items-center gap-4\" role=\"status\">\n  <span class=\"sr-only\">Loading profile</span>\n  <Skeleton shape=\"circle\" class=\"size-12\" />\n  <Skeleton class=\"h-4 w-1/2\" />\n</div>\n```\n\n## Astro\n\n```astro\n---\nimport Skeleton from \"@/components/markas/Skeleton.astro\";\n---\n\n<div class=\"flex items-center gap-4\" role=\"status\">\n  <span class=\"sr-only\">Loading profile</span>\n  <Skeleton shape=\"circle\" class=\"size-12\" />\n  <Skeleton class=\"h-4 w-1/2\" />\n</div>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Skeleton } from \"./markas/skeleton.component\";\n\n@Component({\n  selector: \"app-profile-loading\",\n  imports: [Skeleton],\n  template: `\n    <div class=\"flex items-center gap-4\" role=\"status\">\n      <span class=\"sr-only\">Loading profile</span>\n      <div markas-skeleton shape=\"circle\" class=\"size-12\"></div>\n      <div markas-skeleton class=\"h-4 w-1/2\"></div>\n    </div>\n  `,\n})\nexport class ProfileLoading {}\n```\n\n## Notes\n\n- Set the size with classes (`h-4 w-1/2`, `size-12`). For a circle use `shape=\"circle\"`, not the `rounded-full` class, because without `tailwind-merge` conflicting radius classes depend on CSS order.\n"
+}

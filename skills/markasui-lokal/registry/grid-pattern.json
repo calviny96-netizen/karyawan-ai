@@ -1,0 +1,124 @@
+{
+  "name": "grid-pattern",
+  "title": "Grid Pattern",
+  "description": "Thin grid lines behind your content, with highlighted cells that pulse softly and an optional fade.",
+  "category": "background",
+  "tags": [
+    "background",
+    "pattern",
+    "grid",
+    "hero",
+    "decorative"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "grid-pattern.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/grid-pattern.blade.php",
+      "code": "@props([\n    'cellSize' => 32,\n    'cells' => [],\n    'color' => 'muted',\n    'mask' => 'none',\n])\n\n@php\n    $base = 'relative isolate overflow-hidden';\n    $layer = 'pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:var(--markas-grid-size)_var(--markas-grid-size)]';\n    $cell = 'absolute bg-current animate-[markas-grid-cell_4s_ease-in-out_infinite] motion-reduce:animate-none';\n    $content = 'relative';\n    $colors = [\n        'muted' => 'text-muted/20',\n        'primary' => 'text-primary/15',\n        'success' => 'text-success/30',\n        'warning' => 'text-warning/30',\n        'danger' => 'text-danger/30',\n    ];\n    $masks = [\n        'none' => '',\n        'radial' => '[mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]',\n        'linear' => '[mask-image:linear-gradient(to_bottom,black_10%,transparent_90%)]',\n    ];\n    $keyframes = '@keyframes markas-grid-cell{50%{opacity:.4}}';\n    $cellDelayMs = 800;\n\n    $size = (float) $cellSize;\n    $vars = '--markas-grid-size: '.$size.'px';\n@endphp\n\n<div {{ $attributes->merge(['style' => $vars])->class([$base]) }}>\n    <style>{!! $keyframes !!}</style>\n    <div aria-hidden=\"true\" @class([$layer, $colors[$color] ?? $colors['muted'], $masks[$mask] ?? ''])>\n        @foreach (array_values($cells) as $index => [$col, $row])\n            {{-- Posisi satu sel sorotan di dalam garis grid (kolom, baris mulai dari 0). --}}\n            <span class=\"{{ $cell }}\" style=\"left: {{ $col * $size + 1 }}px; top: {{ $row * $size + 1 }}px; width: {{ $size - 1 }}px; height: {{ $size - 1 }}px; animation-delay: {{ $index * $cellDelayMs }}ms\"></span>\n        @endforeach\n    </div>\n    <div class=\"{{ $content }}\">{{ $slot }}</div>\n</div>\n"
+    },
+    "react": {
+      "file": "GridPattern.tsx",
+      "deps": [],
+      "target": "src/components/markas/GridPattern.tsx",
+      "code": "import type { ComponentProps, CSSProperties } from \"react\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:var(--markas-grid-size)_var(--markas-grid-size)]\";\nconst cell =\n  \"absolute bg-current animate-[markas-grid-cell_4s_ease-in-out_infinite] motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted/20\",\n  primary: \"text-primary/15\",\n  success: \"text-success/30\",\n  warning: \"text-warning/30\",\n  danger: \"text-danger/30\",\n};\nconst masks = {\n  none: \"\",\n  radial:\n    \"[mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]\",\n  linear: \"[mask-image:linear-gradient(to_bottom,black_10%,transparent_90%)]\",\n};\nconst keyframes = \"@keyframes markas-grid-cell{50%{opacity:.4}}\";\nconst CELL_DELAY_MS = 800;\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\n/** Posisi satu sel sorotan di dalam garis grid (kolom, baris mulai dari 0). */\nconst cellStyle = (\n  [col, row]: [number, number],\n  size: number,\n  index: number,\n) => ({\n  left: `${col * size + 1}px`,\n  top: `${row * size + 1}px`,\n  width: `${size - 1}px`,\n  height: `${size - 1}px`,\n  animationDelay: `${index * CELL_DELAY_MS}ms`,\n});\n\nexport type GridPatternProps = ComponentProps<\"div\"> & {\n  cellSize?: number;\n  cells?: [number, number][];\n  color?: keyof typeof colors;\n  mask?: keyof typeof masks;\n};\n\nexport function GridPattern({\n  cellSize = 32,\n  cells = [],\n  color = \"muted\",\n  mask = \"none\",\n  className,\n  style,\n  children,\n  ...props\n}: GridPatternProps) {\n  const vars = { \"--markas-grid-size\": `${cellSize}px` } as CSSProperties;\n\n  return (\n    <div\n      {...props}\n      className={cx(base, className)}\n      style={{ ...vars, ...style }}\n    >\n      <style>{keyframes}</style>\n      <div aria-hidden=\"true\" className={cx(layer, colors[color], masks[mask])}>\n        {cells.map((position, index) => (\n          <span\n            key={position.join(\"-\")}\n            className={cell}\n            style={cellStyle(position, cellSize, index)}\n          />\n        ))}\n      </div>\n      <div className={content}>{children}</div>\n    </div>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "GridPattern.vue",
+      "deps": [],
+      "target": "src/components/markas/GridPattern.vue",
+      "code": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:var(--markas-grid-size)_var(--markas-grid-size)]\";\nconst cell =\n  \"absolute bg-current animate-[markas-grid-cell_4s_ease-in-out_infinite] motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted/20\",\n  primary: \"text-primary/15\",\n  success: \"text-success/30\",\n  warning: \"text-warning/30\",\n  danger: \"text-danger/30\",\n};\nconst masks = {\n  none: \"\",\n  radial:\n    \"[mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]\",\n  linear: \"[mask-image:linear-gradient(to_bottom,black_10%,transparent_90%)]\",\n};\nconst keyframes = \"@keyframes markas-grid-cell{50%{opacity:.4}}\";\nconst CELL_DELAY_MS = 800;\n\n/** Posisi satu sel sorotan di dalam garis grid (kolom, baris mulai dari 0). */\nconst cellStyle = (\n  [col, row]: [number, number],\n  size: number,\n  index: number,\n) => ({\n  left: `${col * size + 1}px`,\n  top: `${row * size + 1}px`,\n  width: `${size - 1}px`,\n  height: `${size - 1}px`,\n  animationDelay: `${index * CELL_DELAY_MS}ms`,\n});\n\nconst props = withDefaults(\n  defineProps<{\n    cellSize?: number;\n    cells?: [number, number][];\n    color?: keyof typeof colors;\n    mask?: keyof typeof masks;\n  }>(),\n  { cellSize: 32, cells: () => [], color: \"muted\", mask: \"none\" },\n);\n\nconst vars = computed(() => ({ \"--markas-grid-size\": `${props.cellSize}px` }));\n</script>\n\n<template>\n  <div :class=\"base\" :style=\"vars\">\n    <component :is=\"'style'\">{{ keyframes }}</component>\n    <div\n      aria-hidden=\"true\"\n      :class=\"[layer, colors[props.color], masks[props.mask]]\"\n    >\n      <span\n        v-for=\"(position, index) in props.cells\"\n        :key=\"position.join('-')\"\n        :class=\"cell\"\n        :style=\"cellStyle(position, props.cellSize, index)\"\n      />\n    </div>\n    <div :class=\"content\"><slot /></div>\n  </div>\n</template>\n"
+    },
+    "svelte": {
+      "file": "GridPattern.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/GridPattern.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLAttributes } from \"svelte/elements\";\n\n  const base = \"relative isolate overflow-hidden\";\n  const layer =\n    \"pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:var(--markas-grid-size)_var(--markas-grid-size)]\";\n  const cell =\n    \"absolute bg-current animate-[markas-grid-cell_4s_ease-in-out_infinite] motion-reduce:animate-none\";\n  const content = \"relative\";\n  const colors = {\n    muted: \"text-muted/20\",\n    primary: \"text-primary/15\",\n    success: \"text-success/30\",\n    warning: \"text-warning/30\",\n    danger: \"text-danger/30\",\n  };\n  const masks = {\n    none: \"\",\n    radial:\n      \"[mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]\",\n    linear: \"[mask-image:linear-gradient(to_bottom,black_10%,transparent_90%)]\",\n  };\n  const keyframes = \"@keyframes markas-grid-cell{50%{opacity:.4}}\";\n  const CELL_DELAY_MS = 800;\n\n  /** Posisi satu sel sorotan di dalam garis grid (kolom, baris mulai dari 0). */\n  const cellStyle = (\n    [col, row]: [number, number],\n    size: number,\n    index: number,\n  ) =>\n    `left:${col * size + 1}px;top:${row * size + 1}px;width:${size - 1}px;height:${size - 1}px;animation-delay:${index * CELL_DELAY_MS}ms`;\n\n  type Props = HTMLAttributes<HTMLDivElement> & {\n    cellSize?: number;\n    cells?: [number, number][];\n    color?: keyof typeof colors;\n    mask?: keyof typeof masks;\n    children?: Snippet;\n  };\n\n  let {\n    cellSize = 32,\n    cells = [],\n    color = \"muted\",\n    mask = \"none\",\n    class: className,\n    style,\n    children,\n    ...rest\n  }: Props = $props();\n</script>\n\n<div\n  {...rest}\n  class={[base, className]}\n  style=\"--markas-grid-size:{cellSize}px;{style ?? ''}\"\n>\n  {@html `<style>${keyframes}</style>`}\n  <div aria-hidden=\"true\" class={[layer, colors[color], masks[mask]]}>\n    {#each cells as position, index (position.join(\"-\"))}\n      <span class={cell} style={cellStyle(position, cellSize, index)}></span>\n    {/each}\n  </div>\n  <div class={content}>{@render children?.()}</div>\n</div>\n"
+    },
+    "astro": {
+      "file": "GridPattern.astro",
+      "deps": [],
+      "target": "src/components/markas/GridPattern.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:var(--markas-grid-size)_var(--markas-grid-size)]\";\nconst cell =\n  \"absolute bg-current animate-[markas-grid-cell_4s_ease-in-out_infinite] motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted/20\",\n  primary: \"text-primary/15\",\n  success: \"text-success/30\",\n  warning: \"text-warning/30\",\n  danger: \"text-danger/30\",\n};\nconst masks = {\n  none: \"\",\n  radial:\n    \"[mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]\",\n  linear: \"[mask-image:linear-gradient(to_bottom,black_10%,transparent_90%)]\",\n};\nconst keyframes = \"@keyframes markas-grid-cell{50%{opacity:.4}}\";\nconst CELL_DELAY_MS = 800;\n\n/** Posisi satu sel sorotan di dalam garis grid (kolom, baris mulai dari 0). */\nconst cellStyle = ([col, row]: [number, number], size: number, index: number) =>\n  `left:${col * size + 1}px;top:${row * size + 1}px;width:${size - 1}px;height:${size - 1}px;animation-delay:${index * CELL_DELAY_MS}ms`;\n\ntype Props = Omit<HTMLAttributes<\"div\">, \"style\"> & {\n  cellSize?: number;\n  cells?: [number, number][];\n  color?: keyof typeof colors;\n  mask?: keyof typeof masks;\n  style?: string;\n};\n\nconst {\n  cellSize = 32,\n  cells = [],\n  color = \"muted\",\n  mask = \"none\",\n  class: className,\n  style,\n  ...rest\n} = Astro.props;\n---\n\n<div\n  {...rest}\n  class:list={[base, className]}\n  style={`--markas-grid-size:${cellSize}px;${style ?? \"\"}`}\n>\n  <style is:inline set:html={keyframes} />\n  <div aria-hidden=\"true\" class:list={[layer, colors[color], masks[mask]]}>\n    {\n      cells.map((position, index) => (\n        <span class={cell} style={cellStyle(position, cellSize, index)} />\n      ))\n    }\n  </div>\n  <div class={content}><slot /></div>\n</div>\n"
+    },
+    "angular": {
+      "file": "grid-pattern.component.ts",
+      "deps": [],
+      "target": "src/app/markas/grid-pattern.component.ts",
+      "code": "import {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n  numberAttribute,\n  ViewEncapsulation,\n} from \"@angular/core\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:var(--markas-grid-size)_var(--markas-grid-size)]\";\nconst cell =\n  \"absolute bg-current animate-[markas-grid-cell_4s_ease-in-out_infinite] motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted/20\",\n  primary: \"text-primary/15\",\n  success: \"text-success/30\",\n  warning: \"text-warning/30\",\n  danger: \"text-danger/30\",\n};\nconst masks = {\n  none: \"\",\n  radial:\n    \"[mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]\",\n  linear: \"[mask-image:linear-gradient(to_bottom,black_10%,transparent_90%)]\",\n};\nconst keyframes = \"@keyframes markas-grid-cell{50%{opacity:.4}}\";\nconst CELL_DELAY_MS = 800;\n\nexport type GridPatternColor = keyof typeof colors;\nexport type GridPatternMask = keyof typeof masks;\n\n/** Posisi satu sel sorotan di dalam garis grid (kolom, baris mulai dari 0). */\nconst cellStyle = ([col, row]: [number, number], size: number, index: number) =>\n  `left:${col * size + 1}px;top:${row * size + 1}px;width:${size - 1}px;height:${size - 1}px;animation-delay:${index * CELL_DELAY_MS}ms`;\n\n/**\n * Attribute selector on a native div: the user's class, style, and attributes stay on the\n * root. The keyframes are a global style, so encapsulation is off.\n */\n@Component({\n  selector: \"div[markas-grid-pattern]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  encapsulation: ViewEncapsulation.None,\n  styles: [keyframes],\n  host: {\n    \"[class]\": \"base\",\n    \"[style.--markas-grid-size]\": \"cellSize() + 'px'\",\n  },\n  template: `\n    <div aria-hidden=\"true\" [class]=\"layerClasses()\">\n      @for (item of highlights(); track item.key) {\n        <span [class]=\"cell\" [style]=\"item.style\"></span>\n      }\n    </div>\n    <div [class]=\"content\"><ng-content /></div>\n  `,\n})\nexport class GridPattern {\n  readonly cellSize = input(32, { transform: numberAttribute });\n  /** Highlighted cells as [column, row], counted from 0. */\n  readonly cells = input<[number, number][]>([]);\n  readonly color = input<GridPatternColor>(\"muted\");\n  readonly mask = input<GridPatternMask>(\"none\");\n\n  protected readonly base = base;\n  protected readonly cell = cell;\n  protected readonly content = content;\n  protected readonly layerClasses = computed(\n    () => `${layer} ${colors[this.color()]} ${masks[this.mask()]}`,\n  );\n  protected readonly highlights = computed(() =>\n    this.cells().map((position, index) => ({\n      key: position.join(\"-\"),\n      style: cellStyle(position, this.cellSize(), index),\n    })),\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "cellSize",
+      "type": "number",
+      "default": "32",
+      "description": "Width and height of one grid cell in pixels."
+    },
+    {
+      "name": "cells",
+      "type": "[column, row][]",
+      "default": "[]",
+      "description": "Cells to highlight, counted from the top left starting at 0. Highlighted cells pulse one after another."
+    },
+    {
+      "name": "color",
+      "type": "muted | primary | success | warning | danger",
+      "default": "muted",
+      "description": "Token color of the lines and highlighted cells, already softened with opacity."
+    },
+    {
+      "name": "mask",
+      "type": "none | radial | linear",
+      "default": "none",
+      "description": "Fade the grid toward the edges (radial) or toward the bottom (linear)."
+    },
+    {
+      "name": "children / slot",
+      "type": "slot / ReactNode / snippet",
+      "default": "-",
+      "description": "Content shown on top of the grid."
+    }
+  ],
+  "a11y": [
+    "The grid layer is aria-hidden and ignores pointer events.",
+    "With reduced motion, highlighted cells stay still at full strength."
+  ],
+  "ai": {
+    "whenToUse": "A technical, blueprint-like texture behind a hero, feature section, or signup card.",
+    "rules": [
+      "Set the background color, padding, and radius with class on the component",
+      "Highlight only a few cells (2 to 6) so the pattern stays calm",
+      "Pick cellSize so the highlighted cells do not sit under the main heading"
+    ]
+  },
+  "addedAt": "2026-11-05",
+  "updatedAt": "2026-11-11",
+  "i18n": {
+    "id": {
+      "description": "Garis grid tipis di belakang konten, dengan sel sorotan yang berdenyut lembut dan pudar opsional.",
+      "props": {
+        "cellSize": "Lebar dan tinggi satu sel grid dalam piksel.",
+        "cells": "Sel yang disorot, dihitung dari kiri atas mulai 0. Sel sorotan berdenyut bergantian.",
+        "color": "Warna token garis dan sel sorotan, sudah dilembutkan dengan opacity.",
+        "mask": "Pudarkan grid ke arah tepi (radial) atau ke bawah (linear).",
+        "children / slot": "Konten yang tampil di atas grid."
+      },
+      "a11y": [
+        "Lapisan grid memakai aria-hidden dan mengabaikan pointer.",
+        "Dengan reduced motion, sel sorotan diam dengan kekuatan penuh."
+      ],
+      "ai": {
+        "whenToUse": "Tekstur teknis mirip cetak biru di belakang hero, section fitur, atau kartu pendaftaran.",
+        "rules": [
+          "Atur warna latar, padding, dan radius lewat class pada komponen",
+          "Sorot sedikit sel saja (2 sampai 6) supaya pola tetap tenang",
+          "Pilih cellSize supaya sel sorotan tidak berada di bawah judul utama"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.grid-pattern :cells=\"[[2, 1], [10, 3]]\" class=\"rounded-xl border border-line bg-surface px-6 py-12\">\n    <h2 class=\"text-2xl font-semibold text-ink\">Rencanakan, bangun, dan rilis di satu tempat</h2>\n    <x-markas.button>Mulai sekarang</x-markas.button>\n</x-markas.grid-pattern>\n```\n\nTidak butuh JavaScript atau Alpine.js.\n\n## React\n\n```tsx\nimport { Button } from \"@/components/markas/Button\";\nimport { GridPattern } from \"@/components/markas/GridPattern\";\n\n<GridPattern\n  cells={[\n    [2, 1],\n    [10, 3],\n  ]}\n  className=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 className=\"text-2xl font-semibold text-ink\">\n    Rencanakan, bangun, dan rilis di satu tempat\n  </h2>\n  <Button>Mulai sekarang</Button>\n</GridPattern>;\n```\n\n## Vue\n\n```vue\n<template>\n  <GridPattern\n    :cells=\"[\n      [2, 1],\n      [10, 3],\n    ]\"\n    class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n  >\n    <h2 class=\"text-2xl font-semibold text-ink\">\n      Rencanakan, bangun, dan rilis di satu tempat\n    </h2>\n    <Button>Mulai sekarang</Button>\n  </GridPattern>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Button from \"$lib/components/markas/Button.svelte\";\n  import GridPattern from \"$lib/components/markas/GridPattern.svelte\";\n</script>\n\n<GridPattern\n  cells={[\n    [2, 1],\n    [10, 3],\n  ]}\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">\n    Rencanakan, bangun, dan rilis di satu tempat\n  </h2>\n  <Button>Mulai sekarang</Button>\n</GridPattern>\n```\n\n## Astro\n\n```astro\n---\nimport Button from \"@/components/markas/Button.astro\";\nimport GridPattern from \"@/components/markas/GridPattern.astro\";\n---\n\n<GridPattern\n  cells={[\n    [2, 1],\n    [10, 3],\n  ]}\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">\n    Rencanakan, bangun, dan rilis di satu tempat\n  </h2>\n  <Button>Mulai sekarang</Button>\n</GridPattern>\n```\n\nTanpa JavaScript di browser; markup dirender di server.\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Button } from \"./markas/button.component\";\nimport { GridPattern } from \"./markas/grid-pattern.component\";\n\n@Component({\n  selector: \"app-hero\",\n  imports: [Button, GridPattern],\n  template: `\n    <div\n      markas-grid-pattern\n      [cells]=\"cells\"\n      class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n    >\n      <h2 class=\"text-2xl font-semibold text-ink\">\n        Rencanakan, bangun, dan rilis di satu tempat\n      </h2>\n      <button markas-button>Mulai sekarang</button>\n    </div>\n  `,\n})\nexport class Hero {\n  readonly cells: [number, number][] = [\n    [2, 1],\n    [10, 3],\n  ];\n}\n```\n\nKomponen ini berupa atribut pada div, jadi class, style, dan atribut lain tetap di elemen akar.\n\n## Catatan\n\n- `cells` menerima pasangan `[kolom, baris]` dari kiri atas, mulai 0.\n- Sel sorotan berdenyut bergantian. Dengan reduced motion sel diam.\n- Komponen ini tidak punya teks bawaan, jadi tidak ada prop label yang perlu diterjemahkan.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.grid-pattern :cells=\"[[2, 1], [10, 3]]\" class=\"rounded-xl border border-line bg-surface px-6 py-12\">\n    <h2 class=\"text-2xl font-semibold text-ink\">Plan, build, and ship in one place</h2>\n    <x-markas.button>Get started</x-markas.button>\n</x-markas.grid-pattern>\n```\n\nNo JavaScript or Alpine.js needed.\n\n## React\n\n```tsx\nimport { Button } from \"@/components/markas/Button\";\nimport { GridPattern } from \"@/components/markas/GridPattern\";\n\n<GridPattern\n  cells={[\n    [2, 1],\n    [10, 3],\n  ]}\n  className=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 className=\"text-2xl font-semibold text-ink\">\n    Plan, build, and ship in one place\n  </h2>\n  <Button>Get started</Button>\n</GridPattern>;\n```\n\n## Vue\n\n```vue\n<template>\n  <GridPattern\n    :cells=\"[\n      [2, 1],\n      [10, 3],\n    ]\"\n    class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n  >\n    <h2 class=\"text-2xl font-semibold text-ink\">\n      Plan, build, and ship in one place\n    </h2>\n    <Button>Get started</Button>\n  </GridPattern>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Button from \"$lib/components/markas/Button.svelte\";\n  import GridPattern from \"$lib/components/markas/GridPattern.svelte\";\n</script>\n\n<GridPattern\n  cells={[\n    [2, 1],\n    [10, 3],\n  ]}\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">\n    Plan, build, and ship in one place\n  </h2>\n  <Button>Get started</Button>\n</GridPattern>\n```\n\n## Astro\n\n```astro\n---\nimport Button from \"@/components/markas/Button.astro\";\nimport GridPattern from \"@/components/markas/GridPattern.astro\";\n---\n\n<GridPattern\n  cells={[\n    [2, 1],\n    [10, 3],\n  ]}\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">\n    Plan, build, and ship in one place\n  </h2>\n  <Button>Get started</Button>\n</GridPattern>\n```\n\nNo client-side JavaScript; the markup is rendered on the server.\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Button } from \"./markas/button.component\";\nimport { GridPattern } from \"./markas/grid-pattern.component\";\n\n@Component({\n  selector: \"app-hero\",\n  imports: [Button, GridPattern],\n  template: `\n    <div\n      markas-grid-pattern\n      [cells]=\"cells\"\n      class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n    >\n      <h2 class=\"text-2xl font-semibold text-ink\">\n        Plan, build, and ship in one place\n      </h2>\n      <button markas-button>Get started</button>\n    </div>\n  `,\n})\nexport class Hero {\n  readonly cells: [number, number][] = [\n    [2, 1],\n    [10, 3],\n  ];\n}\n```\n\nThe component is an attribute on a div, so class, style, and other attributes stay on the root element.\n\n## Notes\n\n- `cells` takes `[column, row]` pairs counted from the top left, starting at 0.\n- Highlighted cells pulse one after another. With reduced motion they stay still.\n- The component has no built-in text, so there are no label props to translate.\n"
+}

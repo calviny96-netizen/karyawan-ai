@@ -1,0 +1,131 @@
+{
+  "name": "select",
+  "title": "Select",
+  "description": "Dropdown built on a styled native select, with a label, hint, and error message.",
+  "category": "form",
+  "tags": [
+    "select",
+    "form",
+    "dropdown",
+    "option",
+    "field"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "select.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/select.blade.php",
+      "code": "@props([\n    'label' => null,\n    'hint' => null,\n    'error' => null,\n])\n\n@php\n    $wrapper = 'grid gap-1.5';\n    $labelClass = 'text-sm font-medium text-ink';\n    $control = 'relative';\n    $field = 'h-10 w-full cursor-pointer appearance-none rounded-md border border-line bg-surface pr-9 pl-3 text-sm text-ink transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none';\n    $icon = 'pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted';\n    $hintClass = 'text-sm text-muted';\n    $errorClass = 'text-sm text-danger';\n\n    // Same id on every render, so Livewire's morph (which matches elements by id) keeps the element. Pass `id` to set it.\n    $idKey = 'markas-select|'.(isset($this) && $this instanceof \\Livewire\\Component ? $this->getId() : '').'|'.($attributes->get('wire:key') ?? $attributes->whereStartsWith('wire:model')->first() ?? $attributes->get('name')).'|';\n    for ($idIndex = 0; $__env->hasRenderedOnce($idKey.$idIndex); $idIndex++);\n    $__env->markAsRenderedOnce($idKey.$idIndex);\n    $id = $attributes->get('id') ?? 'markas-select-'.hash('xxh32', $idKey.$idIndex);\n    $describedBy = $error ? $id.'-error' : ($hint ? $id.'-hint' : null);\n@endphp\n\n<div class=\"{{ $wrapper }}\">\n    @if ($label)\n        <label for=\"{{ $id }}\" class=\"{{ $labelClass }}\">{{ $label }}</label>\n    @endif\n    <div class=\"{{ $control }}\">\n        <select {{ $attributes->merge(['id' => $id, 'aria-invalid' => $error ? 'true' : null, 'aria-describedby' => $describedBy])->class([$field]) }}>\n            {{ $slot }}\n        </select>\n        <svg class=\"{{ $icon }}\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\" /></svg>\n    </div>\n    @if ($error)\n        <p id=\"{{ $id }}-error\" class=\"{{ $errorClass }}\">{{ $error }}</p>\n    @elseif ($hint)\n        <p id=\"{{ $id }}-hint\" class=\"{{ $hintClass }}\">{{ $hint }}</p>\n    @endif\n</div>\n"
+    },
+    "react": {
+      "file": "Select.tsx",
+      "deps": [],
+      "target": "src/components/markas/Select.tsx",
+      "code": "import { useId, type ComponentProps, type ReactNode } from \"react\";\n\nconst wrapper = \"grid gap-1.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst control = \"relative\";\nconst field =\n  \"h-10 w-full cursor-pointer appearance-none rounded-md border border-line bg-surface pr-9 pl-3 text-sm text-ink transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\nconst icon =\n  \"pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted\";\nconst hintClass = \"text-sm text-muted\";\nconst errorClass = \"text-sm text-danger\";\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type SelectProps = ComponentProps<\"select\"> & {\n  label?: ReactNode;\n  hint?: ReactNode;\n  error?: ReactNode;\n};\n\nexport function Select({\n  label,\n  hint,\n  error,\n  id,\n  className,\n  children,\n  ...props\n}: SelectProps) {\n  const generatedId = useId();\n  const selectId = id ?? generatedId;\n  const describedBy = error\n    ? `${selectId}-error`\n    : hint\n      ? `${selectId}-hint`\n      : undefined;\n\n  return (\n    <div className={wrapper}>\n      {label && (\n        <label htmlFor={selectId} className={labelClass}>\n          {label}\n        </label>\n      )}\n      <div className={control}>\n        <select\n          id={selectId}\n          aria-invalid={error ? true : undefined}\n          aria-describedby={describedBy}\n          className={cx(field, className)}\n          {...props}\n        >\n          {children}\n        </select>\n        <svg\n          className={icon}\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          strokeWidth=\"2\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          aria-hidden=\"true\"\n        >\n          <path d=\"m6 9 6 6 6-6\" />\n        </svg>\n      </div>\n      {error ? (\n        <p id={`${selectId}-error`} className={errorClass}>\n          {error}\n        </p>\n      ) : hint ? (\n        <p id={`${selectId}-hint`} className={hintClass}>\n          {hint}\n        </p>\n      ) : null}\n    </div>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Select.vue",
+      "deps": [],
+      "target": "src/components/markas/Select.vue",
+      "code": "<script setup lang=\"ts\">\nimport { computed, onMounted, useId, useTemplateRef } from \"vue\";\n\ndefineOptions({ inheritAttrs: false });\n\nconst props = defineProps<{\n  label?: string;\n  hint?: string;\n  error?: string;\n  id?: string;\n}>();\nconst model = defineModel<string>();\n\nconst wrapper = \"grid gap-1.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst control = \"relative\";\nconst field =\n  \"h-10 w-full cursor-pointer appearance-none rounded-md border border-line bg-surface pr-9 pl-3 text-sm text-ink transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\nconst icon =\n  \"pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted\";\nconst hintClass = \"text-sm text-muted\";\nconst errorClass = \"text-sm text-danger\";\n\nconst generatedId = useId();\nconst selectId = computed(() => props.id ?? generatedId);\n// Tanpa v-model, Vue mengosongkan <select>. Samakan dengan Blade dan React:\n// pakai opsi yang ditandai selected, atau opsi pertama, seperti perilaku native.\nconst select = useTemplateRef<HTMLSelectElement>(\"select\");\nonMounted(() => {\n  if (model.value !== undefined || !select.value) return;\n  const options = [...select.value.options];\n  const initial =\n    options.find((option) => option.defaultSelected) ?? options[0];\n  if (initial) model.value = initial.value;\n});\n\nconst describedBy = computed(() =>\n  props.error\n    ? `${selectId.value}-error`\n    : props.hint\n      ? `${selectId.value}-hint`\n      : undefined,\n);\n</script>\n\n<template>\n  <div :class=\"wrapper\">\n    <label v-if=\"props.label\" :for=\"selectId\" :class=\"labelClass\">{{\n      props.label\n    }}</label>\n    <div :class=\"control\">\n      <select\n        :id=\"selectId\"\n        ref=\"select\"\n        v-model=\"model\"\n        :aria-invalid=\"props.error ? 'true' : undefined\"\n        :aria-describedby=\"describedBy\"\n        :class=\"field\"\n        v-bind=\"$attrs\"\n      >\n        <slot />\n      </select>\n      <svg\n        :class=\"icon\"\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        stroke-width=\"2\"\n        stroke-linecap=\"round\"\n        stroke-linejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"m6 9 6 6 6-6\" />\n      </svg>\n    </div>\n    <p v-if=\"props.error\" :id=\"`${selectId}-error`\" :class=\"errorClass\">\n      {{ props.error }}\n    </p>\n    <p v-else-if=\"props.hint\" :id=\"`${selectId}-hint`\" :class=\"hintClass\">\n      {{ props.hint }}\n    </p>\n  </div>\n</template>\n"
+    },
+    "svelte": {
+      "file": "Select.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Select.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLSelectAttributes } from \"svelte/elements\";\n\n  const wrapper = \"grid gap-1.5\";\n  const labelClass = \"text-sm font-medium text-ink\";\n  const control = \"relative\";\n  const field =\n    \"h-10 w-full cursor-pointer appearance-none rounded-md border border-line bg-surface pr-9 pl-3 text-sm text-ink transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\n  const icon =\n    \"pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted\";\n  const hintClass = \"text-sm text-muted\";\n  const errorClass = \"text-sm text-danger\";\n\n  type Props = Omit<HTMLSelectAttributes, \"value\"> & {\n    label?: string;\n    hint?: string;\n    error?: string;\n    value?: string;\n    children?: Snippet;\n  };\n\n  let {\n    label,\n    hint,\n    error,\n    id,\n    value = $bindable(),\n    class: className,\n    children,\n    ...rest\n  }: Props = $props();\n\n  const generatedId = $props.id();\n  const selectId = $derived(id ?? generatedId);\n  const describedBy = $derived(\n    error ? `${selectId}-error` : hint ? `${selectId}-hint` : undefined,\n  );\n</script>\n\n<div class={wrapper}>\n  {#if label}\n    <label for={selectId} class={labelClass}>{label}</label>\n  {/if}\n  <div class={control}>\n    <select\n      id={selectId}\n      bind:value\n      aria-invalid={error ? \"true\" : undefined}\n      aria-describedby={describedBy}\n      class={[field, className]}\n      {...rest}\n    >\n      {@render children?.()}\n    </select>\n    <svg\n      class={icon}\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      stroke-width=\"2\"\n      stroke-linecap=\"round\"\n      stroke-linejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"m6 9 6 6 6-6\" />\n    </svg>\n  </div>\n  {#if error}\n    <p id={`${selectId}-error`} class={errorClass}>{error}</p>\n  {:else if hint}\n    <p id={`${selectId}-hint`} class={hintClass}>{hint}</p>\n  {/if}\n</div>\n"
+    },
+    "astro": {
+      "file": "Select.astro",
+      "deps": [],
+      "target": "src/components/markas/Select.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst wrapper = \"grid gap-1.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst control = \"relative\";\nconst field =\n  \"h-10 w-full cursor-pointer appearance-none rounded-md border border-line bg-surface pr-9 pl-3 text-sm text-ink transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\nconst icon =\n  \"pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted\";\nconst hintClass = \"text-sm text-muted\";\nconst errorClass = \"text-sm text-danger\";\n\ntype Props = HTMLAttributes<\"select\"> & {\n  label?: string;\n  hint?: string;\n  error?: string;\n};\n\nconst { label, hint, error, id, class: className, ...rest } = Astro.props;\nconst selectId = id ?? `markas-select-${crypto.randomUUID().slice(0, 8)}`;\nconst describedBy = error\n  ? `${selectId}-error`\n  : hint\n    ? `${selectId}-hint`\n    : undefined;\n---\n\n<div class={wrapper}>\n  {\n    label && (\n      <label for={selectId} class={labelClass}>\n        {label}\n      </label>\n    )\n  }\n  <div class={control}>\n    <select\n      id={selectId}\n      aria-invalid={error ? \"true\" : undefined}\n      aria-describedby={describedBy}\n      class:list={[field, className]}\n      {...rest}\n    >\n      <slot />\n    </select>\n    <svg\n      class={icon}\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      stroke-width=\"2\"\n      stroke-linecap=\"round\"\n      stroke-linejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"m6 9 6 6 6-6\"></path>\n    </svg>\n  </div>\n  {\n    error ? (\n      <p id={`${selectId}-error`} class={errorClass}>\n        {error}\n      </p>\n    ) : hint ? (\n      <p id={`${selectId}-hint`} class={hintClass}>\n        {hint}\n      </p>\n    ) : null\n  }\n</div>\n"
+    },
+    "angular": {
+      "file": "select.component.ts",
+      "deps": [],
+      "target": "src/app/markas/select.component.ts",
+      "code": "import {\n  afterRenderEffect,\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  type ElementRef,\n  input,\n  model,\n  viewChild,\n} from \"@angular/core\";\n\nconst wrapper = \"grid gap-1.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst control = \"relative\";\nconst field =\n  \"h-10 w-full cursor-pointer appearance-none rounded-md border border-line bg-surface pr-9 pl-3 text-sm text-ink transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\nconst icon =\n  \"pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted\";\nconst hintClass = \"text-sm text-muted\";\nconst errorClass = \"text-sm text-danger\";\n\nlet nextId = 0;\n\n/**\n * Projected option and optgroup elements fill the native select. Host stays out of layout;\n * id, name, aria-label, and class move to the select, so the host attributes are cleared.\n */\n@Component({\n  selector: \"markas-select\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: {\n    class: \"contents\",\n    \"[attr.id]\": \"null\",\n    \"[attr.name]\": \"null\",\n    \"[attr.aria-label]\": \"null\",\n  },\n  template: `\n    <div [class]=\"wrapper\">\n      @if (label()) {\n        <label [for]=\"selectId()\" [class]=\"labelClass\">{{ label() }}</label>\n      }\n      <div [class]=\"control\">\n        <select\n          #select\n          [id]=\"selectId()\"\n          [disabled]=\"disabled()\"\n          [required]=\"required()\"\n          [attr.name]=\"name() ?? null\"\n          [attr.aria-label]=\"ariaLabel() ?? null\"\n          [attr.aria-invalid]=\"error() ? 'true' : null\"\n          [attr.aria-describedby]=\"describedBy()\"\n          [class]=\"fieldClass()\"\n          (change)=\"value.set(select.value)\"\n        >\n          <ng-content />\n        </select>\n        <svg\n          [class]=\"icon\"\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          stroke-width=\"2\"\n          stroke-linecap=\"round\"\n          stroke-linejoin=\"round\"\n          aria-hidden=\"true\"\n        >\n          <path d=\"m6 9 6 6 6-6\" />\n        </svg>\n      </div>\n      @if (error()) {\n        <p [id]=\"selectId() + '-error'\" [class]=\"errorClass\">{{ error() }}</p>\n      } @else if (hint()) {\n        <p [id]=\"selectId() + '-hint'\" [class]=\"hintClass\">{{ hint() }}</p>\n      }\n    </div>\n  `,\n})\nexport class Select {\n  readonly label = input<string>();\n  readonly hint = input<string>();\n  readonly error = input<string>();\n  readonly id = input<string>();\n  readonly name = input<string>();\n  readonly disabled = input(false, { transform: booleanAttribute });\n  readonly required = input(false, { transform: booleanAttribute });\n  readonly ariaLabel = input<string | undefined>(undefined, {\n    alias: \"aria-label\",\n  });\n  readonly userClass = input(\"\", { alias: \"class\" });\n  /** Two-way bindable with [(value)]. Without it the option marked selected (or the first) wins. */\n  readonly value = model<string>();\n\n  protected readonly wrapper = wrapper;\n  protected readonly labelClass = labelClass;\n  protected readonly control = control;\n  protected readonly icon = icon;\n  protected readonly hintClass = hintClass;\n  protected readonly errorClass = errorClass;\n  private readonly generatedId = `markas-select-${nextId++}`;\n  protected readonly selectId = computed(() => this.id() ?? this.generatedId);\n  protected readonly describedBy = computed(() =>\n    this.error()\n      ? `${this.selectId()}-error`\n      : this.hint()\n        ? `${this.selectId()}-hint`\n        : null,\n  );\n  protected readonly fieldClass = computed(() =>\n    [field, this.userClass()].filter(Boolean).join(\" \"),\n  );\n  private readonly select =\n    viewChild.required<ElementRef<HTMLSelectElement>>(\"select\");\n\n  constructor() {\n    // Projected options exist only after render, so the value is applied afterwards.\n    afterRenderEffect(() => {\n      const value = this.value();\n      if (value !== undefined) this.select().nativeElement.value = value;\n    });\n  }\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "default": "-",
+      "description": "Label text linked to the select through for/id."
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "default": "-",
+      "description": "Hint text below the select. Hidden while an error is shown."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "default": "-",
+      "description": "Error message. Turns on aria-invalid and the danger border."
+    },
+    {
+      "name": "slot / children",
+      "type": "<option>",
+      "default": "-",
+      "description": "Native option (and optgroup) elements."
+    },
+    {
+      "name": "value / defaultValue / v-model / bind:value",
+      "type": "string",
+      "default": "-",
+      "description": "Selected value. Blade and Astro use the selected attribute on an option, React value or defaultValue, Vue v-model, Svelte bind:value, Angular value or [(value)]."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "default": "auto",
+      "description": "Select id. Generated when empty."
+    }
+  ],
+  "a11y": [
+    "Uses the native select element, so keyboard and screen readers work without JavaScript.",
+    "The label is linked through for and id, the hint and error through aria-describedby.",
+    "The arrow icon is hidden from screen readers and does not catch clicks."
+  ],
+  "ai": {
+    "whenToUse": "Picking one value from a short to medium list, such as a city, role, or country.",
+    "rules": [
+      "For two to five options that should all be visible, use Radio Group",
+      "Add an empty option as a placeholder when a choice is not required yet"
+    ]
+  },
+  "addedAt": "2026-11-04",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Pilihan dropdown memakai select native yang di-styling, lengkap dengan label, petunjuk, dan pesan error.",
+      "props": {
+        "label": "Teks label yang terhubung ke select lewat for/id.",
+        "hint": "Teks petunjuk di bawah select. Disembunyikan saat ada error.",
+        "error": "Pesan error. Mengaktifkan aria-invalid dan border danger.",
+        "slot / children": "Daftar elemen option (dan optgroup) native.",
+        "id": "Id select. Dibuat otomatis kalau kosong.",
+        "value / defaultValue / v-model / bind:value": "Nilai terpilih. Blade dan Astro memakai atribut selected di option, React value atau defaultValue, Vue v-model, Svelte bind:value, Angular value atau [(value)]."
+      },
+      "a11y": [
+        "Memakai elemen select native, jadi keyboard dan screen reader bekerja tanpa JavaScript.",
+        "Label terhubung lewat for dan id, petunjuk dan error lewat aria-describedby.",
+        "Ikon panah disembunyikan dari screen reader dan tidak menangkap klik."
+      ],
+      "ai": {
+        "whenToUse": "Memilih satu nilai dari daftar pendek sampai sedang, misalnya kota, peran, atau negara.",
+        "rules": [
+          "Untuk dua sampai lima pilihan yang perlu terlihat semua, pakai Radio Group",
+          "Tambahkan option kosong sebagai placeholder kalau pilihan belum wajib terisi"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.select name=\"kota\" label=\"Kota\" hint=\"Pilih kota domisili.\">\n    <option value=\"jakarta\">Jakarta</option>\n    <option value=\"bandung\" @selected(old('kota') === 'bandung')>Bandung</option>\n</x-markas.select>\n```\n\n## React\n\n```tsx\nimport { Select } from \"@/components/markas/Select\";\n\n<Select name=\"kota\" label=\"Kota\" defaultValue=\"bandung\">\n  <option value=\"jakarta\">Jakarta</option>\n  <option value=\"bandung\">Bandung</option>\n</Select>;\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Select from \"@/components/markas/Select.vue\";\n\nconst kota = ref(\"bandung\");\n</script>\n\n<template>\n  <Select v-model=\"kota\" name=\"kota\" label=\"Kota\">\n    <option value=\"jakarta\">Jakarta</option>\n    <option value=\"bandung\">Bandung</option>\n  </Select>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Select from \"$lib/components/markas/Select.svelte\";\n\n  let kota = $state(\"bandung\");\n</script>\n\n<Select bind:value={kota} name=\"kota\" label=\"Kota\">\n  <option value=\"jakarta\">Jakarta</option>\n  <option value=\"bandung\">Bandung</option>\n</Select>\n```\n\n## Astro\n\n```astro\n---\nimport Select from \"@/components/markas/Select.astro\";\n---\n\n<Select name=\"kota\" label=\"Kota\">\n  <option value=\"jakarta\">Jakarta</option>\n  <option value=\"bandung\" selected>Bandung</option>\n</Select>\n```\n\nTanpa script klien: select adalah elemen native.\n\n## Angular\n\n```ts\nimport { Component, signal } from \"@angular/core\";\nimport { Select } from \"./markas/select.component\";\n\n@Component({\n  selector: \"app-alamat\",\n  imports: [Select],\n  template: `\n    <markas-select [(value)]=\"kota\" name=\"kota\" label=\"Kota\">\n      <option value=\"jakarta\">Jakarta</option>\n      <option value=\"bandung\">Bandung</option>\n    </markas-select>\n  `,\n})\nexport class Alamat {\n  readonly kota = signal(\"bandung\");\n}\n```\n\n## Catatan\n\n- Atribut tambahan (`name`, `required`, `multiple`, `class`) diteruskan ke elemen `<select>`.\n- Tanpa `v-model`, versi Vue memilih option yang ditandai `selected`, atau option pertama, sama seperti Blade dan React.\n- Komponen ini tidak punya teks bawaan. Semua teks berasal dari prop dan option, jadi cukup tulis dalam Bahasa Indonesia.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.select name=\"city\" label=\"City\" hint=\"Choose your city.\">\n    <option value=\"jakarta\">Jakarta</option>\n    <option value=\"bandung\" @selected(old('city') === 'bandung')>Bandung</option>\n</x-markas.select>\n```\n\n## React\n\n```tsx\nimport { Select } from \"@/components/markas/Select\";\n\n<Select name=\"city\" label=\"City\" defaultValue=\"bandung\">\n  <option value=\"jakarta\">Jakarta</option>\n  <option value=\"bandung\">Bandung</option>\n</Select>;\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Select from \"@/components/markas/Select.vue\";\n\nconst city = ref(\"bandung\");\n</script>\n\n<template>\n  <Select v-model=\"city\" name=\"city\" label=\"City\">\n    <option value=\"jakarta\">Jakarta</option>\n    <option value=\"bandung\">Bandung</option>\n  </Select>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Select from \"$lib/components/markas/Select.svelte\";\n\n  let city = $state(\"bandung\");\n</script>\n\n<Select bind:value={city} name=\"city\" label=\"City\">\n  <option value=\"jakarta\">Jakarta</option>\n  <option value=\"bandung\">Bandung</option>\n</Select>\n```\n\n## Astro\n\n```astro\n---\nimport Select from \"@/components/markas/Select.astro\";\n---\n\n<Select name=\"city\" label=\"City\">\n  <option value=\"jakarta\">Jakarta</option>\n  <option value=\"bandung\" selected>Bandung</option>\n</Select>\n```\n\nNo client script: the select is a native element.\n\n## Angular\n\n```ts\nimport { Component, signal } from \"@angular/core\";\nimport { Select } from \"./markas/select.component\";\n\n@Component({\n  selector: \"app-address\",\n  imports: [Select],\n  template: `\n    <markas-select [(value)]=\"city\" name=\"city\" label=\"City\">\n      <option value=\"jakarta\">Jakarta</option>\n      <option value=\"bandung\">Bandung</option>\n    </markas-select>\n  `,\n})\nexport class Address {\n  readonly city = signal(\"bandung\");\n}\n```\n\n## Notes\n\n- Extra attributes (`name`, `required`, `multiple`, `class`) go to the `<select>` element.\n- Without `v-model`, the Vue version selects the option marked `selected`, or the first option, just like Blade and React.\n- The component has no built-in text. Every visible string comes from your props and options, so translate them directly.\n"
+}

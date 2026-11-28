@@ -1,0 +1,20 @@
+{
+  "name": "tender",
+  "accent": "sky",
+  "kind": "page",
+  "title": "Tender",
+  "headline": {
+    "en": "B2B SaaS Landing Page",
+    "id": "Landing Page SaaS B2B"
+  },
+  "description": {
+    "en": "Tender is a landing page for B2B SaaS that serves contractors, procurement teams, and government vendors: explain the path to a ready bid, show features by sector, compare plans, answer questions, and start free trials.",
+    "id": "Tender adalah landing page untuk SaaS B2B bagi kontraktor, tim pengadaan, dan vendor pemerintah: jelaskan alur menuju dokumen penawaran siap kirim, tampilkan fitur per sektor, bandingkan paket, jawab pertanyaan, dan mulai uji coba gratis."
+  },
+  "sectors": {
+    "en": ["Contractors", "Procurement", "Government vendors"],
+    "id": ["Kontraktor", "Pengadaan", "Vendor pemerintah"]
+  },
+  "components": ["input", "toast"],
+  "addedAt": "2026-11-09"
+}

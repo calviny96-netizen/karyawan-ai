@@ -1,0 +1,2598 @@
+[
+  {
+    "name": "accordion",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Accordion",
+    "description": "Collapsible sections built on native details and summary, no JavaScript needed.",
+    "category": "navigation",
+    "tags": [
+      "accordion",
+      "details",
+      "collapse",
+      "faq"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "alert",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Alert",
+    "description": "In-page message for important information, with info, success, warning, and danger variants.",
+    "category": "feedback",
+    "tags": [
+      "alert",
+      "callout",
+      "notice",
+      "message"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "alert-dialog",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Alert Dialog",
+    "description": "Modal confirmation built on the native dialog element. It needs an explicit cancel or action choice and never closes on a backdrop click.",
+    "category": "overlay",
+    "tags": [
+      "alert",
+      "dialog",
+      "confirm",
+      "modal",
+      "overlay"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "aurora-background",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Aurora Background",
+    "description": "Soft glowing color fields that drift slowly behind your content, made from primary and an accent token.",
+    "category": "background",
+    "tags": [
+      "background",
+      "aurora",
+      "gradient",
+      "hero",
+      "animated"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "avatar",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Avatar",
+    "description": "Round profile photo in three sizes, with name initials as a fallback when the image is empty or fails to load.",
+    "category": "data",
+    "tags": [
+      "avatar",
+      "profil",
+      "foto",
+      "inisial",
+      "user"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "avatar-group",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Avatar Group",
+    "description": "Overlapping stack of avatars that spreads out on hover, shows each name in a tooltip, and collapses extra people into a +N chip.",
+    "category": "animation",
+    "tags": [
+      "avatar",
+      "group",
+      "stack",
+      "team",
+      "members",
+      "tooltip"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "background-beams",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Background Beams",
+    "description": "Thin curved light beams that flow, pulse, or fall and splash behind your content. Pure SVG and CSS, no JavaScript.",
+    "category": "background",
+    "tags": [
+      "background",
+      "beams",
+      "light",
+      "svg",
+      "hero",
+      "animated"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "background-boxes",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Background Boxes",
+    "description": "A skewed, flat, or perspective grid of tiles that light up under the cursor and fade back, using only CSS hover.",
+    "category": "background",
+    "tags": [
+      "background",
+      "grid",
+      "boxes",
+      "tiles",
+      "hover",
+      "isometric"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "background-lines",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Background Lines",
+    "description": "SVG lines that draw in and fade out one after another, as waves, rays from a point, or a lattice. Made for hero sections.",
+    "category": "background",
+    "tags": [
+      "background",
+      "lines",
+      "waves",
+      "rays",
+      "svg",
+      "hero",
+      "animated"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "badge",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Badge",
+    "description": "Small pill-shaped status label with a colored dot for neutral, primary, success, warning, and danger.",
+    "category": "feedback",
+    "tags": [
+      "badge",
+      "label",
+      "status",
+      "tag",
+      "pill"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "bottom-navigation",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Bottom Navigation",
+    "description": "Mobile app style bottom bar. A pill glides to the selected item, its label rises in, and the bar can shrink to icons while content scrolls.",
+    "category": "markas",
+    "tags": [
+      "bottom navigation",
+      "tab bar",
+      "mobile",
+      "nav",
+      "app bar"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "breadcrumb",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Breadcrumb",
+    "description": "Trail of the current page's location in the site hierarchy, with the current page marked by aria-current.",
+    "category": "navigation",
+    "tags": [
+      "breadcrumb",
+      "navigation",
+      "hierarchy",
+      "link"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "button",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Button",
+    "description": "Button with primary, secondary, ghost, and danger variants.",
+    "category": "form",
+    "tags": [
+      "button",
+      "cta",
+      "action"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "card",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Card",
+    "description": "Card that groups content with an optional title, description, body, and footer.",
+    "category": "data",
+    "tags": [
+      "card",
+      "kartu",
+      "panel",
+      "container"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "card-stack",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Card Stack",
+    "description": "Layered stack of cards. Swipe, arrow keys, or buttons throw the top card away and the next one rises. Loops, with a position indicator.",
+    "category": "markas",
+    "tags": [
+      "stack",
+      "cards",
+      "swipe",
+      "testimonials",
+      "carousel",
+      "drag"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "carousel",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Carousel",
+    "description": "Row of slides built on CSS scroll snap, with previous and next buttons, optional dots, and arrow key navigation. No autoplay.",
+    "category": "data",
+    "tags": [
+      "carousel",
+      "slider",
+      "slides",
+      "gallery",
+      "scroll-snap"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "chat-message",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Chat Message",
+    "description": "Message in an AI conversation. User bubbles on the right, assistant replies with an avatar, hover actions, a typing indicator, and optional token streaming.",
+    "category": "markas",
+    "tags": [
+      "chat",
+      "message",
+      "ai",
+      "assistant",
+      "bubble",
+      "streaming",
+      "typing"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "checkbox",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Checkbox",
+    "description": "Native checkbox with an optional label and description, custom styled without JavaScript.",
+    "category": "form",
+    "tags": [
+      "checkbox",
+      "form",
+      "toggle",
+      "boolean"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "code-block",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Code Block",
+    "description": "Monospace code block with an optional file name, line numbers, and a copy button. Plain text, no syntax highlighting.",
+    "category": "data",
+    "tags": [
+      "code",
+      "snippet",
+      "pre",
+      "copy",
+      "clipboard"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "collapsible",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Collapsible",
+    "description": "A single section that opens and closes, built on native details and summary without JavaScript. Good for show more content.",
+    "category": "navigation",
+    "tags": [
+      "collapsible",
+      "details",
+      "disclosure",
+      "show more",
+      "toggle"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "combobox",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Combobox",
+    "description": "Text input with a filtered suggestion list in a popover, following the WAI-ARIA Combobox pattern with list autocomplete.",
+    "category": "form",
+    "tags": [
+      "combobox",
+      "autocomplete",
+      "search",
+      "select",
+      "listbox",
+      "form"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "command",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Command Palette",
+    "description": "Searchable list of commands in a modal dialog, filtered as you type, with arrow key navigation and an optional Ctrl+K or Cmd+K shortcut.",
+    "category": "overlay",
+    "tags": [
+      "command",
+      "command palette",
+      "search",
+      "combobox",
+      "dialog",
+      "shortcut",
+      "overlay"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "context-menu",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Context Menu",
+    "description": "Menu opened by right-clicking an area or pressing Shift+F10, shown at the pointer through the Popover API with WAI-ARIA Menu keyboard support.",
+    "category": "overlay",
+    "tags": [
+      "context menu",
+      "right click",
+      "menu",
+      "popover",
+      "actions",
+      "overlay"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "copy-button",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Copy Button",
+    "description": "Copies a string to the clipboard. The copy icon turns into an animated check mark and a live region says Copied.",
+    "category": "button",
+    "tags": [
+      "copy",
+      "clipboard",
+      "button",
+      "code"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "currency-input",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Currency Input",
+    "description": "Money field that formats as you type (Rp 12.500.000), keeps the caret in place, and posts the plain number. Optional quick amount chips.",
+    "category": "markas",
+    "tags": [
+      "currency",
+      "money",
+      "rupiah",
+      "idr",
+      "amount",
+      "input",
+      "form"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "dock",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Dock",
+    "description": "macOS style dock. Icons grow smoothly toward the pointer or focus, show a label above, mark open items with a dot, and bounce on launch.",
+    "category": "markas",
+    "tags": [
+      "dock",
+      "toolbar",
+      "launcher",
+      "magnify",
+      "macos"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "dot-pattern",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Dot Pattern",
+    "description": "A grid of small dots behind your content, with an optional radial or linear fade. Pure CSS, no JavaScript.",
+    "category": "background",
+    "tags": [
+      "background",
+      "pattern",
+      "dots",
+      "hero",
+      "decorative"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "drag-elements",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Drag Elements",
+    "description": "Area of cards or stickers you can drag around with light momentum, kept inside its bounds. Arrow keys move a focused item, Escape puts it back.",
+    "category": "markas",
+    "tags": [
+      "drag",
+      "draggable",
+      "moodboard",
+      "stickers",
+      "momentum",
+      "pointer",
+      "playful"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "drawer",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Drawer",
+    "description": "Full-height side panel built on the native dialog element, sliding in from the right or left.",
+    "category": "overlay",
+    "tags": [
+      "drawer",
+      "sheet",
+      "dialog",
+      "panel",
+      "overlay"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "dropdown-menu",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Dropdown Menu",
+    "description": "Action menu built on the Popover API, with keyboard navigation following the WAI-ARIA Menu Button pattern.",
+    "category": "overlay",
+    "tags": [
+      "dropdown",
+      "menu",
+      "popover",
+      "actions",
+      "overlay"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "dynamic-island",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Dynamic Island",
+    "description": "Black pill inspired by the iPhone Dynamic Island. It morphs smoothly between idle, compact, and expanded states while its content crossfades.",
+    "category": "markas",
+    "tags": [
+      "dynamic island",
+      "live activity",
+      "notification",
+      "morph",
+      "pill",
+      "ios"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "elastic-line",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Elastic Line",
+    "description": "SVG line that bends toward, away from, or with the pointer when it comes close, then springs back. Works as a divider or a heading underline.",
+    "category": "markas",
+    "tags": [
+      "line",
+      "divider",
+      "separator",
+      "svg",
+      "spring",
+      "pointer"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "expandable-card",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Expandable Card",
+    "description": "Compact card that grows into a centered detail view built on a native dialog, then shrinks back into place on close.",
+    "category": "markas",
+    "tags": [
+      "card",
+      "expand",
+      "dialog",
+      "flip",
+      "product",
+      "detail"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "faq",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "FAQ",
+    "description": "Ready made FAQ section on native details and summary, with six layouts, optional search, category tabs, and FAQPage JSON-LD.",
+    "category": "section",
+    "tags": [
+      "faq",
+      "section",
+      "landing",
+      "details",
+      "accordion",
+      "seo"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "file-dropzone",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "File Dropzone",
+    "description": "Drag and drop upload area on a native file input. Checks type, size, and count per file, lists files with icons, sizes, progress, and remove.",
+    "category": "markas",
+    "tags": [
+      "upload",
+      "file",
+      "dropzone",
+      "drag and drop",
+      "attachment",
+      "form",
+      "progress"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "flip-button",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Flip Button",
+    "description": "Button that flips like a card on hover and keyboard focus to reveal a second line on the back.",
+    "category": "button",
+    "tags": [
+      "flip",
+      "3d",
+      "hover",
+      "button",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "float",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Float",
+    "description": "Wrapper that makes its children drift, bob, orbit, or breathe on their own loops, with optional pointer parallax and a staggered entrance.",
+    "category": "markas",
+    "tags": [
+      "float",
+      "floating",
+      "parallax",
+      "hero",
+      "icons",
+      "ambient",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "footer",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Footer",
+    "description": "Site footer with six layouts: link columns, centered glow, newsletter pill card, giant cropped wordmark, dark glowing call to action, and a floating pill.",
+    "category": "navigation",
+    "tags": [
+      "footer",
+      "navigation",
+      "links",
+      "newsletter",
+      "social",
+      "landing",
+      "layout"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "github-stars-button",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "GitHub Stars Button",
+    "description": "Link to a GitHub repository with the GitHub mark and a star count that counts up when it scrolls into view. No fetch.",
+    "category": "button",
+    "tags": [
+      "github",
+      "stars",
+      "social",
+      "link",
+      "button"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "gradient-border",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Gradient Border",
+    "description": "Wraps a card, button, or field in a moving gradient border that spins, shines, or pulses, with an optional soft glow.",
+    "category": "background",
+    "tags": [
+      "border",
+      "gradient",
+      "conic",
+      "glow",
+      "card",
+      "button",
+      "animated"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "grid-pattern",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Grid Pattern",
+    "description": "Thin grid lines behind your content, with highlighted cells that pulse softly and an optional fade.",
+    "category": "background",
+    "tags": [
+      "background",
+      "pattern",
+      "grid",
+      "hero",
+      "decorative"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "hero-highlight",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Hero Highlight",
+    "description": "Dot or line grid that lights up around the pointer, plus mark text whose highlight draws from left to right when it scrolls into view.",
+    "category": "background",
+    "tags": [
+      "background",
+      "highlight",
+      "mark",
+      "dots",
+      "grid",
+      "pointer",
+      "hero"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-08",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "hold-button",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Hold Button",
+    "description": "Press-and-hold button for risky actions. A fill tracks progress, releasing early cancels, and a complete event fires.",
+    "category": "button",
+    "tags": [
+      "hold",
+      "confirm",
+      "press",
+      "destructive",
+      "button"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "hover-card",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Hover Card",
+    "description": "Preview card built on the Popover API, shown when a link is hovered or focused, for profiles, repositories, and other previews.",
+    "category": "overlay",
+    "tags": [
+      "hover card",
+      "preview",
+      "popover",
+      "overlay"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "image-compare",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Image Compare",
+    "description": "Before and after view with a divider you drag, click, or move with the keyboard. Horizontal or vertical, and it takes any content, including img.",
+    "category": "markas",
+    "tags": [
+      "compare",
+      "before after",
+      "image",
+      "slider",
+      "photo",
+      "redesign"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-13"
+  },
+  {
+    "name": "image-trail",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Image Trail",
+    "description": "Area where images, cards, or emoji pop up along the pointer path and fade, scale, spin, or pile up. Can draw its own trail while on screen.",
+    "category": "markas",
+    "tags": [
+      "trail",
+      "cursor",
+      "pointer",
+      "hero",
+      "images",
+      "playful"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-13"
+  },
+  {
+    "name": "input",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Input",
+    "description": "Text field with a label, hint, and error message wired up through ARIA.",
+    "category": "form",
+    "tags": [
+      "input",
+      "form",
+      "text",
+      "field"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "input-otp",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Input OTP",
+    "description": "One-time code input split into single-digit boxes, with auto advance, paste support, and one hidden field for form submit.",
+    "category": "form",
+    "tags": [
+      "otp",
+      "verification",
+      "code",
+      "pin",
+      "2fa",
+      "form"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "kbd",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Kbd",
+    "description": "Keycap for keyboard shortcuts using the native kbd element, in two sizes, with key combinations rendered as separate keys.",
+    "category": "data",
+    "tags": [
+      "kbd",
+      "keyboard",
+      "shortcut",
+      "hotkey",
+      "keycap"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "label",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Label",
+    "description": "Form label with consistent styling and optional required or optional markers that screen readers announce correctly.",
+    "category": "form",
+    "tags": [
+      "label",
+      "form",
+      "required",
+      "optional",
+      "field"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "lamp-effect",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Lamp Effect",
+    "description": "Spotlight that shines down on your content: two cones of light widen from a bright line when the section scrolls into view.",
+    "category": "background",
+    "tags": [
+      "background",
+      "lamp",
+      "spotlight",
+      "light",
+      "hero",
+      "dark",
+      "animated"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-08",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "letter-swap",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Letter Swap",
+    "description": "Text whose letters slide out and back in with a stagger when its link or button is hovered or focused. Forward, ping-pong, or shuffled order.",
+    "category": "animation",
+    "tags": [
+      "text",
+      "hover",
+      "link",
+      "navbar",
+      "button",
+      "stagger",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "logo-cloud",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Logo cloud",
+    "description": "\"Trusted by\" section with customer logos in five layouts: row, grid, CSS marquee, quote cards, and stats.",
+    "category": "section",
+    "tags": [
+      "logos",
+      "brands",
+      "trusted by",
+      "social proof",
+      "section",
+      "landing",
+      "marquee"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "magnet",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Magnet",
+    "description": "Wrapper that pulls its content toward a nearby mouse, or pushes it away, then springs back. Inner layers can travel further for depth.",
+    "category": "markas",
+    "tags": [
+      "magnet",
+      "magnetic",
+      "button",
+      "cta",
+      "hover",
+      "pointer",
+      "spring"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-13"
+  },
+  {
+    "name": "marquee",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Marquee",
+    "description": "Endless horizontal or vertical scroll of any content, with faded edges, reverse direction, and a pause on hover or focus.",
+    "category": "animation",
+    "tags": [
+      "marquee",
+      "ticker",
+      "logos",
+      "testimonials",
+      "loop",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "menubar",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Menubar",
+    "description": "Horizontal bar of menus like a desktop app, built on the Popover API, with keyboard support following the WAI-ARIA Menubar pattern.",
+    "category": "navigation",
+    "tags": [
+      "menubar",
+      "menu",
+      "popover",
+      "toolbar",
+      "navigation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "meteors",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Meteors",
+    "description": "Diagonal meteors with fading gradient tails that streak across a card or section, placed from a fixed seed.",
+    "category": "background",
+    "tags": [
+      "background",
+      "meteors",
+      "space",
+      "card",
+      "animated"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "modal",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Modal",
+    "description": "Modal dialog built on the native dialog element, with focus trapping and a close button.",
+    "category": "overlay",
+    "tags": [
+      "modal",
+      "dialog",
+      "overlay",
+      "popup"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "navbar",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Navbar",
+    "description": "Site header with a brand, links, dropdown menus, a sliding hover pill, an actions area, and a mobile menu with collapsible groups.",
+    "category": "navigation",
+    "tags": [
+      "navbar",
+      "header",
+      "menu",
+      "navigation",
+      "dropdown",
+      "mobile",
+      "sticky"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "navigation-menu",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Navigation Menu",
+    "description": "Desktop site navigation with mega menu panels on the Popover API, a sliding active indicator, hover intent, and WAI-ARIA disclosure keyboard support.",
+    "category": "navigation",
+    "tags": [
+      "navigation",
+      "mega menu",
+      "header",
+      "popover",
+      "disclosure",
+      "menu"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "noise-background",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Noise Background",
+    "description": "A static grain, film, or paper texture over a soft token gradient that drifts slowly. Pure CSS with one inline SVG noise tile.",
+    "category": "background",
+    "tags": [
+      "background",
+      "noise",
+      "grain",
+      "texture",
+      "film",
+      "paper",
+      "gradient"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-08",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "not-found",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Not Found",
+    "description": "Ready-made 404 and error page block with six layouts: minimal, split, search with filterable links, glitch, illustrated, and terminal.",
+    "category": "section",
+    "tags": [
+      "404",
+      "error",
+      "not found",
+      "page",
+      "section",
+      "empty state"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "number-ticker",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Number Ticker",
+    "description": "Number that counts up to its value when it scrolls into view, with thousands separators, decimals, and a prefix or suffix.",
+    "category": "animation",
+    "tags": [
+      "number",
+      "counter",
+      "count up",
+      "stat",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "pagination",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Pagination",
+    "description": "Link-based page navigation with Previous and Next links and an ellipsis for skipped pages.",
+    "category": "navigation",
+    "tags": [
+      "pagination",
+      "pages",
+      "navigation",
+      "link"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "pinned-list",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Pinned List",
+    "description": "List where any row can be pinned. Pinned rows glide into a Pinned group at the top with a FLIP animation and glide back when unpinned.",
+    "category": "markas",
+    "tags": [
+      "pin",
+      "favorites",
+      "list",
+      "reorder",
+      "flip"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-13"
+  },
+  {
+    "name": "pixel-trail",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Pixel Trail",
+    "description": "Grid of small cells that light up under the pointer and fade out, drawn on one canvas. Keyboard focus lights the cells around the focused element.",
+    "category": "markas",
+    "tags": [
+      "pixel",
+      "grid",
+      "trail",
+      "canvas",
+      "hero",
+      "background",
+      "pointer"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-13"
+  },
+  {
+    "name": "popover",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Popover",
+    "description": "Non-modal floating panel built on the Popover API for small forms and extra details, anchored to a trigger button.",
+    "category": "overlay",
+    "tags": [
+      "popover",
+      "floating",
+      "panel",
+      "overlay"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "progress",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Progress",
+    "description": "Progress bar built on the native progress element, with a label, percentage, and indeterminate mode.",
+    "category": "feedback",
+    "tags": [
+      "progress",
+      "loading",
+      "upload",
+      "bar"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "prompt-input",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Prompt Input",
+    "description": "AI chat composer. The field grows as you type, files attach as chips, Enter sends and Shift+Enter breaks a line, and the send button turns into stop.",
+    "category": "markas",
+    "tags": [
+      "prompt",
+      "ai",
+      "chat",
+      "composer",
+      "textarea",
+      "attachments",
+      "llm"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-13"
+  },
+  {
+    "name": "radio-group",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Radio Group",
+    "description": "Group of native radios inside a fieldset and legend for picking one of several options.",
+    "category": "form",
+    "tags": [
+      "radio",
+      "radio-group",
+      "form",
+      "fieldset",
+      "option"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "retro-grid",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Retro Grid",
+    "description": "A 3D perspective grid floor that scrolls toward the viewer, for bold hero and launch sections.",
+    "category": "background",
+    "tags": [
+      "background",
+      "grid",
+      "perspective",
+      "retro",
+      "animated"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "ripple-background",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Ripple Background",
+    "description": "Concentric circles that pulse outward from the center, great behind a logo, avatar, or status icon.",
+    "category": "background",
+    "tags": [
+      "background",
+      "ripple",
+      "circles",
+      "pulse",
+      "animated"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "ripple-button",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Ripple Button",
+    "description": "Button that sends a ripple out from the click point, or from the center when pressed with the keyboard.",
+    "category": "button",
+    "tags": [
+      "ripple",
+      "material",
+      "click",
+      "button",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "screensaver",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Screensaver",
+    "description": "Area where one or more elements bounce off the walls like an old DVD screensaver, switching color tokens or squashing on each hit.",
+    "category": "markas",
+    "tags": [
+      "screensaver",
+      "bounce",
+      "dvd",
+      "404",
+      "empty state",
+      "playful",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-13"
+  },
+  {
+    "name": "scroll-area",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Scroll Area",
+    "description": "Scrollable container with a thin token-styled scrollbar that keyboard users can focus and scroll. No JavaScript.",
+    "category": "data",
+    "tags": [
+      "scroll",
+      "overflow",
+      "scrollbar",
+      "container"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "scroll-progress",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Scroll Progress",
+    "description": "Thin bar at the top of the page or a scrolling container that fills as the reader scrolls.",
+    "category": "animation",
+    "tags": [
+      "scroll",
+      "progress",
+      "reading",
+      "indicator",
+      "bar"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "select",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Select",
+    "description": "Dropdown built on a styled native select, with a label, hint, and error message.",
+    "category": "form",
+    "tags": [
+      "select",
+      "form",
+      "dropdown",
+      "option",
+      "field"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "separator",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Separator",
+    "description": "Horizontal or vertical dividing line, decorative by default, with an optional label in the middle such as \"or\".",
+    "category": "data",
+    "tags": [
+      "separator",
+      "divider",
+      "hr",
+      "line",
+      "rule"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "shimmer-button",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Shimmer Button",
+    "description": "Button with a soft sheen that sweeps across it on a loop. The loop pauses off screen and stops with reduced motion.",
+    "category": "button",
+    "tags": [
+      "shimmer",
+      "shine",
+      "cta",
+      "button",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "shooting-stars",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Shooting Stars",
+    "description": "A twinkling star field with a shooting star streaking across every few seconds. Night or warm dawn sky, all from token colors.",
+    "category": "background",
+    "tags": [
+      "background",
+      "stars",
+      "shooting star",
+      "night",
+      "animated"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "sidebar",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Sidebar",
+    "description": "App sidebar with grouped links, a sliding active indicator, collapsible sub-items, an icon rail mode, and an off-canvas dialog on narrow layouts.",
+    "category": "navigation",
+    "tags": [
+      "sidebar",
+      "navigation",
+      "dashboard",
+      "app shell",
+      "rail",
+      "drawer"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "skeleton",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Skeleton",
+    "description": "Pulsing placeholder for content that is loading, sized through classes.",
+    "category": "feedback",
+    "tags": [
+      "skeleton",
+      "loading",
+      "placeholder",
+      "shimmer"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "slider",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Slider",
+    "description": "Range slider built on a native input type range, with a primary fill, a round thumb, and the current value shown next to the label.",
+    "category": "form",
+    "tags": [
+      "slider",
+      "range",
+      "form",
+      "number"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "sparkles",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Sparkles",
+    "description": "Small four point stars and dots that glint in and out across an area, around a heading, or burst from the center on hover.",
+    "category": "background",
+    "tags": [
+      "background",
+      "sparkles",
+      "particles",
+      "celebration",
+      "animated"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "spotlight-beam",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Spotlight Beam",
+    "description": "A large, tilted beam of light that sweeps in once when the section scrolls into view, and can lean toward the pointer.",
+    "category": "background",
+    "tags": [
+      "background",
+      "spotlight",
+      "beam",
+      "light",
+      "hero",
+      "pointer",
+      "animated"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-08",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "spotlight-card",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Spotlight Card",
+    "description": "Card with a soft radial light that follows the pointer and a border that glows near it. Lights up on keyboard focus too.",
+    "category": "animation",
+    "tags": [
+      "card",
+      "spotlight",
+      "glow",
+      "hover",
+      "pointer",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "stacking-cards",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Stacking Cards",
+    "description": "Cards that stick and pile up as you scroll, while the covered ones shrink, fan out, or blur. A card with keyboard focus comes back to the front.",
+    "category": "markas",
+    "tags": [
+      "cards",
+      "scroll",
+      "sticky",
+      "stack",
+      "features",
+      "onboarding"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-13"
+  },
+  {
+    "name": "stars-background",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Stars Background",
+    "description": "A field of twinkling stars placed from a fixed seed, so every render looks the same. Best in dark mode.",
+    "category": "background",
+    "tags": [
+      "background",
+      "stars",
+      "space",
+      "dark",
+      "animated"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "switch",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Switch",
+    "description": "On/off toggle built on a native checkbox with role switch, no JavaScript needed in Blade.",
+    "category": "form",
+    "tags": [
+      "switch",
+      "toggle",
+      "form",
+      "boolean"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "table",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Table",
+    "description": "Data table built from columns and rows, with optional cell borders, striped rows, compact size, and a footer row. Scrolls horizontally on narrow screens.",
+    "category": "data",
+    "tags": [
+      "table",
+      "tabel",
+      "data",
+      "grid",
+      "daftar",
+      "bordered",
+      "striped"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "tabs",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Tabs",
+    "description": "Tabs for switching between content panels, with WAI-ARIA keyboard navigation.",
+    "category": "navigation",
+    "tags": [
+      "tabs",
+      "tablist",
+      "navigation",
+      "panel"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "text-highlighter",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Text Highlighter",
+    "description": "A highlight that draws behind inline text from four directions: in view, on hover or focus, on mount, or on command. Solid, marker, underline, or gradient.",
+    "category": "animation",
+    "tags": [
+      "text",
+      "highlight",
+      "marker",
+      "article",
+      "hero",
+      "scroll",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-09",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "text-rotate",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Text Rotate",
+    "description": "Words or phrases that take turns, animating out and in per letter or per word with a stagger from the first, last, center, or a shuffled unit.",
+    "category": "animation",
+    "tags": [
+      "text",
+      "rotate",
+      "words",
+      "headline",
+      "hero",
+      "stagger",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "text-scramble",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Text Scramble",
+    "description": "Text that scrambles into random characters, then decodes letter by letter. Runs on hover, when it scrolls into view, or on mount.",
+    "category": "animation",
+    "tags": [
+      "text",
+      "scramble",
+      "decrypt",
+      "hover",
+      "stats",
+      "headline",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "textarea",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Textarea",
+    "description": "Multi-line text field with a label, hint, and error message linked through ARIA.",
+    "category": "form",
+    "tags": [
+      "textarea",
+      "form",
+      "text",
+      "field",
+      "multiline"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "theme-toggle",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Theme Toggle",
+    "description": "Light and dark theme switch with six distinct icon animations: rotate, morph, flip, slide, eclipse, and spring.",
+    "category": "markas",
+    "tags": [
+      "theme",
+      "dark mode",
+      "toggle",
+      "icon",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-13"
+  },
+  {
+    "name": "tilt-card",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Tilt Card",
+    "description": "Card that tilts in 3D toward the pointer with a moving glare and optional parallax layers, then eases back. Lifts on keyboard focus.",
+    "category": "markas",
+    "tags": [
+      "card",
+      "tilt",
+      "3d",
+      "parallax",
+      "glare",
+      "hover",
+      "pointer"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-13"
+  },
+  {
+    "name": "toast",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Toast",
+    "description": "Short notification in the bottom right corner that dismisses itself, triggered with the toast() function or an event.",
+    "category": "feedback",
+    "tags": [
+      "toast",
+      "notification",
+      "snackbar",
+      "aria-live"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "toggle",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Toggle",
+    "description": "Two-state button with aria-pressed for options like bold or bookmark, in default and outline variants and three sizes.",
+    "category": "form",
+    "tags": [
+      "toggle",
+      "button",
+      "pressed",
+      "toolbar"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "toggle-group",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Toggle Group",
+    "description": "Segmented group of toggle buttons with single or multiple selection and arrow key navigation between items.",
+    "category": "form",
+    "tags": [
+      "toggle",
+      "group",
+      "segmented",
+      "toolbar"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "tooltip",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Tooltip",
+    "description": "Short helper text built on the Popover API, shown when the trigger is hovered or focused.",
+    "category": "overlay",
+    "tags": [
+      "tooltip",
+      "popover",
+      "hint",
+      "overlay"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-04",
+    "updatedAt": "2026-11-09"
+  },
+  {
+    "name": "typing-text",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Typing Text",
+    "description": "Text that types, pauses, and deletes words from a list in turn, with a blinking cursor. Pauses when off screen.",
+    "category": "animation",
+    "tags": [
+      "typing",
+      "typewriter",
+      "text",
+      "headline",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "underline-link",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Underline Link",
+    "description": "A link with an animated underline in five styles, including a hand drawn scribble. Shows on hover, on keyboard focus, and for the current page.",
+    "category": "animation",
+    "tags": [
+      "link",
+      "underline",
+      "hover",
+      "navbar",
+      "footer",
+      "svg",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "variable-weight-text",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Variable Weight Text",
+    "description": "Text whose letters get bolder as the cursor gets closer, using the wght axis of a variable font. Optional wave that breathes when idle.",
+    "category": "animation",
+    "tags": [
+      "text",
+      "variable font",
+      "cursor",
+      "hover",
+      "typography",
+      "wave",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "vertical-cut-reveal",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Vertical Cut Reveal",
+    "description": "Text that rises from behind a cut line per letter, word, or line when it scrolls into view. Made for hero headings.",
+    "category": "animation",
+    "tags": [
+      "text",
+      "reveal",
+      "headline",
+      "hero",
+      "scroll",
+      "stagger",
+      "animation"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  },
+  {
+    "name": "wavy-background",
+    "frameworks": [
+      "blade",
+      "react",
+      "vue",
+      "svelte",
+      "astro",
+      "angular"
+    ],
+    "title": "Wavy Background",
+    "description": "Layers of soft token-colored waves that drift sideways behind your content, as filled ocean waves, thin silk lines, or stacked bands.",
+    "category": "background",
+    "tags": [
+      "background",
+      "waves",
+      "svg",
+      "hero",
+      "animated"
+    ],
+    "status": "stable",
+    "addedAt": "2026-11-05",
+    "updatedAt": "2026-11-11"
+  }
+]

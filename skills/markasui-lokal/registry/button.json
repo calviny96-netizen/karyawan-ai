@@ -1,0 +1,110 @@
+{
+  "name": "button",
+  "title": "Button",
+  "description": "Button with primary, secondary, ghost, and danger variants.",
+  "category": "form",
+  "tags": [
+    "button",
+    "cta",
+    "action"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "button.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/button.blade.php",
+      "code": "@props([\n    'variant' => 'primary',\n    'size' => 'md',\n])\n\n@php\n    $base = 'inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none';\n    $variants = [\n        'primary' => 'bg-primary text-on-primary hover:bg-primary-strong',\n        'secondary' => 'border border-line bg-surface text-ink hover:bg-subtle',\n        'ghost' => 'text-ink hover:bg-subtle',\n        'danger' => 'bg-danger text-on-primary hover:bg-danger/90',\n    ];\n    $sizes = [\n        'sm' => 'h-8 rounded-md px-3 text-sm',\n        'md' => 'h-10 rounded-lg px-4 text-sm',\n        'lg' => 'h-12 rounded-lg px-6 text-base',\n    ];\n@endphp\n\n<button {{ $attributes->merge(['type' => 'button'])->class([$base, $variants[$variant], $sizes[$size]]) }}>\n    {{ $slot }}\n</button>\n"
+    },
+    "react": {
+      "file": "Button.tsx",
+      "deps": [],
+      "target": "src/components/markas/Button.tsx",
+      "code": "import type { ComponentProps } from \"react\";\n\nconst base =\n  \"inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none\";\nconst variants = {\n  primary: \"bg-primary text-on-primary hover:bg-primary-strong\",\n  secondary: \"border border-line bg-surface text-ink hover:bg-subtle\",\n  ghost: \"text-ink hover:bg-subtle\",\n  danger: \"bg-danger text-on-primary hover:bg-danger/90\",\n};\nconst sizes = {\n  sm: \"h-8 rounded-md px-3 text-sm\",\n  md: \"h-10 rounded-lg px-4 text-sm\",\n  lg: \"h-12 rounded-lg px-6 text-base\",\n};\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type ButtonProps = ComponentProps<\"button\"> & {\n  variant?: keyof typeof variants;\n  size?: keyof typeof sizes;\n};\n\nexport function Button({\n  variant = \"primary\",\n  size = \"md\",\n  type = \"button\",\n  className,\n  ...props\n}: ButtonProps) {\n  return (\n    <button\n      type={type}\n      className={cx(base, variants[variant], sizes[size], className)}\n      {...props}\n    />\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Button.vue",
+      "deps": [],
+      "target": "src/components/markas/Button.vue",
+      "code": "<script setup lang=\"ts\">\nconst props = withDefaults(\n  defineProps<{\n    variant?: \"primary\" | \"secondary\" | \"ghost\" | \"danger\";\n    size?: \"sm\" | \"md\" | \"lg\";\n  }>(),\n  { variant: \"primary\", size: \"md\" },\n);\n\nconst base =\n  \"inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none\";\nconst variants = {\n  primary: \"bg-primary text-on-primary hover:bg-primary-strong\",\n  secondary: \"border border-line bg-surface text-ink hover:bg-subtle\",\n  ghost: \"text-ink hover:bg-subtle\",\n  danger: \"bg-danger text-on-primary hover:bg-danger/90\",\n};\nconst sizes = {\n  sm: \"h-8 rounded-md px-3 text-sm\",\n  md: \"h-10 rounded-lg px-4 text-sm\",\n  lg: \"h-12 rounded-lg px-6 text-base\",\n};\n</script>\n\n<template>\n  <button\n    type=\"button\"\n    :class=\"[base, variants[props.variant], sizes[props.size]]\"\n  >\n    <slot />\n  </button>\n</template>\n"
+    },
+    "svelte": {
+      "file": "Button.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Button.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLButtonAttributes } from \"svelte/elements\";\n\n  const base =\n    \"inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none\";\n  const variants = {\n    primary: \"bg-primary text-on-primary hover:bg-primary-strong\",\n    secondary: \"border border-line bg-surface text-ink hover:bg-subtle\",\n    ghost: \"text-ink hover:bg-subtle\",\n    danger: \"bg-danger text-on-primary hover:bg-danger/90\",\n  };\n  const sizes = {\n    sm: \"h-8 rounded-md px-3 text-sm\",\n    md: \"h-10 rounded-lg px-4 text-sm\",\n    lg: \"h-12 rounded-lg px-6 text-base\",\n  };\n\n  type Props = HTMLButtonAttributes & {\n    variant?: keyof typeof variants;\n    size?: keyof typeof sizes;\n    children?: Snippet;\n  };\n\n  let {\n    variant = \"primary\",\n    size = \"md\",\n    type = \"button\",\n    class: className,\n    children,\n    ...rest\n  }: Props = $props();\n</script>\n\n<button\n  {type}\n  class={[base, variants[variant], sizes[size], className]}\n  {...rest}\n>\n  {@render children?.()}\n</button>\n"
+    },
+    "astro": {
+      "file": "Button.astro",
+      "deps": [],
+      "target": "src/components/markas/Button.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base =\n  \"inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none\";\nconst variants = {\n  primary: \"bg-primary text-on-primary hover:bg-primary-strong\",\n  secondary: \"border border-line bg-surface text-ink hover:bg-subtle\",\n  ghost: \"text-ink hover:bg-subtle\",\n  danger: \"bg-danger text-on-primary hover:bg-danger/90\",\n};\nconst sizes = {\n  sm: \"h-8 rounded-md px-3 text-sm\",\n  md: \"h-10 rounded-lg px-4 text-sm\",\n  lg: \"h-12 rounded-lg px-6 text-base\",\n};\n\ntype Props = HTMLAttributes<\"button\"> & {\n  variant?: keyof typeof variants;\n  size?: keyof typeof sizes;\n};\n\nconst {\n  variant = \"primary\",\n  size = \"md\",\n  type = \"button\",\n  class: className,\n  ...rest\n} = Astro.props;\n---\n\n<button\n  type={type}\n  class:list={[base, variants[variant], sizes[size], className]}\n  {...rest}\n>\n  <slot />\n</button>\n"
+    },
+    "angular": {
+      "file": "button.component.ts",
+      "deps": [],
+      "target": "src/app/markas/button.component.ts",
+      "code": "import {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n} from \"@angular/core\";\n\nconst base =\n  \"inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap transition-colors duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none\";\nconst variants = {\n  primary: \"bg-primary text-on-primary hover:bg-primary-strong\",\n  secondary: \"border border-line bg-surface text-ink hover:bg-subtle\",\n  ghost: \"text-ink hover:bg-subtle\",\n  danger: \"bg-danger text-on-primary hover:bg-danger/90\",\n};\nconst sizes = {\n  sm: \"h-8 rounded-md px-3 text-sm\",\n  md: \"h-10 rounded-lg px-4 text-sm\",\n  lg: \"h-12 rounded-lg px-6 text-base\",\n};\n\nexport type ButtonVariant = keyof typeof variants;\nexport type ButtonSize = keyof typeof sizes;\n\n/**\n * Attribute selector on the native button: disabled, aria-*, name, value, and the user's\n * class stay on the button itself, so nothing has to be forwarded.\n */\n@Component({\n  selector: \"button[markas-button]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { \"[attr.type]\": \"type()\", \"[class]\": \"classes()\" },\n  template: `<ng-content />`,\n})\nexport class Button {\n  readonly variant = input<ButtonVariant>(\"primary\");\n  readonly size = input<ButtonSize>(\"md\");\n  readonly type = input<\"button\" | \"submit\" | \"reset\">(\"button\");\n\n  protected readonly classes = computed(\n    () => `${base} ${variants[this.variant()]} ${sizes[this.size()]}`,\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "variant",
+      "type": "'primary' | 'secondary' | 'ghost' | 'danger'",
+      "default": "primary",
+      "description": "Visual style of the button."
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md' | 'lg'",
+      "default": "md",
+      "description": "Height and padding."
+    },
+    {
+      "name": "type",
+      "type": "'button' | 'submit' | 'reset'",
+      "default": "button",
+      "description": "Native type attribute. Defaults to button so it never submits a form by accident."
+    }
+  ],
+  "a11y": [
+    "Uses the native button element, so Enter and Space work out of the box.",
+    "Keyboard focus shows a 2px primary outline.",
+    "An icon-only button needs an aria-label."
+  ],
+  "ai": {
+    "whenToUse": "Primary or secondary actions in forms and pages.",
+    "rules": [
+      "One primary button per area",
+      "Use ghost for toolbar actions",
+      "Use danger only for destructive or irreversible actions"
+    ]
+  },
+  "addedAt": "2026-11-04",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Tombol dengan varian primary, secondary, ghost, dan danger.",
+      "props": {
+        "variant": "Gaya visual tombol.",
+        "size": "Tinggi dan padding tombol.",
+        "type": "Atribut type native. Default button agar tidak submit form tanpa sengaja."
+      },
+      "a11y": [
+        "Memakai elemen button native, jadi Enter dan Spasi langsung berfungsi.",
+        "Fokus terlihat lewat outline 2px warna primary saat navigasi keyboard.",
+        "Tombol yang hanya berisi ikon wajib diberi aria-label."
+      ],
+      "ai": {
+        "whenToUse": "Aksi utama atau sekunder di form dan halaman.",
+        "rules": [
+          "Satu tombol primary per area",
+          "Gunakan ghost untuk aksi di toolbar",
+          "Gunakan danger hanya untuk aksi yang menghapus atau tidak bisa dibatalkan"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.button>Simpan</x-markas.button>\n<x-markas.button variant=\"secondary\" size=\"sm\">Batal</x-markas.button>\n<x-markas.button variant=\"danger\" type=\"submit\">Hapus akun</x-markas.button>\n```\n\n## React\n\n```tsx\nimport { Button } from \"@/components/markas/Button\";\n\n<Button>Simpan</Button>\n<Button variant=\"secondary\" size=\"sm\">Batal</Button>\n<Button variant=\"danger\" type=\"submit\">Hapus akun</Button>\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport Button from \"@/components/markas/Button.vue\";\n</script>\n\n<template>\n  <Button>Simpan</Button>\n  <Button variant=\"secondary\" size=\"sm\">Batal</Button>\n  <Button variant=\"danger\" type=\"submit\">Hapus akun</Button>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Button from \"$lib/components/markas/Button.svelte\";\n</script>\n\n<Button>Simpan</Button>\n<Button variant=\"secondary\" size=\"sm\">Batal</Button>\n<Button variant=\"danger\" type=\"submit\">Hapus akun</Button>\n```\n\n## Astro\n\n```astro\n---\nimport Button from \"@/components/markas/Button.astro\";\n---\n\n<Button>Simpan</Button>\n<Button variant=\"secondary\" size=\"sm\">Batal</Button>\n<Button variant=\"danger\" type=\"submit\">Hapus akun</Button>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Button } from \"./markas/button.component\";\n\n@Component({\n  selector: \"app-aksi\",\n  imports: [Button],\n  template: `\n    <button markas-button>Simpan</button>\n    <button markas-button variant=\"secondary\" size=\"sm\">Batal</button>\n    <button markas-button variant=\"danger\" type=\"submit\">Hapus akun</button>\n  `,\n})\nexport class Aksi {}\n```\n\nAngular memakai attribute selector pada button native, jadi `disabled`, `aria-*`, dan `class` tetap di button.\n\n## Catatan\n\n- Default `type=\"button\"`. Isi `type=\"submit\"` untuk tombol kirim form.\n- Class tambahan digabung di akhir. Karena tanpa `tailwind-merge`, class yang bentrok (misalnya dua warna latar) bergantung pada urutan CSS Tailwind, jadi utamakan prop `variant` dan `size`.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.button>Save</x-markas.button>\n<x-markas.button variant=\"secondary\" size=\"sm\">Cancel</x-markas.button>\n<x-markas.button variant=\"danger\" type=\"submit\">Delete account</x-markas.button>\n```\n\n## React\n\n```tsx\nimport { Button } from \"@/components/markas/Button\";\n\n<Button>Save</Button>\n<Button variant=\"secondary\" size=\"sm\">Cancel</Button>\n<Button variant=\"danger\" type=\"submit\">Delete account</Button>\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport Button from \"@/components/markas/Button.vue\";\n</script>\n\n<template>\n  <Button>Save</Button>\n  <Button variant=\"secondary\" size=\"sm\">Cancel</Button>\n  <Button variant=\"danger\" type=\"submit\">Delete account</Button>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Button from \"$lib/components/markas/Button.svelte\";\n</script>\n\n<Button>Save</Button>\n<Button variant=\"secondary\" size=\"sm\">Cancel</Button>\n<Button variant=\"danger\" type=\"submit\">Delete account</Button>\n```\n\n## Astro\n\n```astro\n---\nimport Button from \"@/components/markas/Button.astro\";\n---\n\n<Button>Save</Button>\n<Button variant=\"secondary\" size=\"sm\">Cancel</Button>\n<Button variant=\"danger\" type=\"submit\">Delete account</Button>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Button } from \"./markas/button.component\";\n\n@Component({\n  selector: \"app-actions\",\n  imports: [Button],\n  template: `\n    <button markas-button>Save</button>\n    <button markas-button variant=\"secondary\" size=\"sm\">Cancel</button>\n    <button markas-button variant=\"danger\" type=\"submit\">Delete account</button>\n  `,\n})\nexport class Actions {}\n```\n\nAngular uses an attribute selector on the native button, so `disabled`, `aria-*`, and `class` stay on the button.\n\n## Notes\n\n- `type` defaults to `button`. Set `type=\"submit\"` for a form submit button.\n- Extra classes are appended last. There is no `tailwind-merge`, so conflicting classes (two background colors, for example) depend on Tailwind's CSS order. Prefer the `variant` and `size` props.\n"
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.kantorai.colima</string>
+  <key>ProgramArguments</key><array>
+    <string>/opt/homebrew/bin/colima</string><string>start</string><string>--foreground</string>
+    <string>--cpu</string><string>2</string><string>--memory</string><string>2</string><string>--disk</string><string>20</string>
+    <string>--vm-type</string><string>vz</string><string>--mount-type</string><string>virtiofs</string>
+  </array>
+  <key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <key>StandardOutPath</key><string>__ROOT__/data/log/colima.log</string>
+  <key>StandardErrorPath</key><string>__ROOT__/data/log/colima.log</string>
+</dict></plist>

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "memory": {
+      "command": "python3",
+      "args": ["{{ROOT}}/memory-mcp/server.py"],
+      "env": {"AGENT_NAME": "{{SLUG}}"}
+    }
+  }
+}

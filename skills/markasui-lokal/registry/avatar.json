@@ -1,0 +1,121 @@
+{
+  "name": "avatar",
+  "title": "Avatar",
+  "description": "Round profile photo in three sizes, with name initials as a fallback when the image is empty or fails to load.",
+  "category": "data",
+  "tags": [
+    "avatar",
+    "profil",
+    "foto",
+    "inisial",
+    "user"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "avatar.blade.php",
+      "deps": [
+        "alpinejs"
+      ],
+      "target": "resources/views/components/markas/avatar.blade.php",
+      "code": "@props([\n    'name' => '',\n    'src' => null,\n    'alt' => null,\n    'size' => 'md',\n])\n\n@php\n    $base = 'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full align-middle';\n    $image = 'object-cover';\n    $fallback = 'bg-primary-soft font-medium text-primary select-none';\n    $sizes = [\n        'sm' => 'size-8 text-xs',\n        'md' => 'size-10 text-sm',\n        'lg' => 'size-12 text-base',\n    ];\n\n    // Huruf pertama kata pertama dan terakhir, sama dengan getInitials() di versi React dan Vue.\n    $words = preg_split('/\\s+/u', trim((string) $name), -1, PREG_SPLIT_NO_EMPTY) ?: [];\n    $pick = count($words) > 1 ? [$words[0], end($words)] : $words;\n    $initials = mb_strtoupper(implode('', array_map(fn ($word) => mb_substr($word, 0, 1), $pick)));\n\n    $label = $alt ?? $name;\n    // Fallback hanya menerima class user. Atribut lain milik elemen img.\n    $fallbackAttributes = new \\Illuminate\\View\\ComponentAttributeBag(array_filter([\n        'class' => $attributes->get('class'),\n        'role' => $label === '' ? null : 'img',\n        'aria-label' => $label === '' ? null : $label,\n        'aria-hidden' => $label === '' ? 'true' : null,\n    ]));\n@endphp\n\n@if ($src)\n    <span class=\"contents\" x-data=\"{ failed: false }\"><img\n            src=\"{{ $src }}\"\n            alt=\"{{ $label }}\"\n            x-show=\"!failed\"\n            x-init=\"failed = $el.complete && $el.naturalWidth === 0\"\n            x-on:error=\"failed = true\"\n            {{ $attributes->class([$base, $image, $sizes[$size]]) }}\n        /><span\n            style=\"display: none\"\n            x-show=\"failed\"\n            {{ $fallbackAttributes->class([$base, $fallback, $sizes[$size]]) }}\n        >{{ $initials }}</span></span>\n@else\n    <span {{ $fallbackAttributes->class([$base, $fallback, $sizes[$size]]) }}>{{ $initials }}</span>\n@endif\n"
+    },
+    "react": {
+      "file": "Avatar.tsx",
+      "deps": [],
+      "target": "src/components/markas/Avatar.tsx",
+      "code": "\"use client\";\n\nimport { useState, type ComponentProps } from \"react\";\n\nconst base =\n  \"inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full align-middle\";\nconst image = \"object-cover\";\nconst fallback = \"bg-primary-soft font-medium text-primary select-none\";\nconst sizes = {\n  sm: \"size-8 text-xs\",\n  md: \"size-10 text-sm\",\n  lg: \"size-12 text-base\",\n};\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\n/** Huruf pertama kata pertama dan terakhir, sama dengan versi Blade dan Vue. */\nexport function getInitials(name: string): string {\n  const words = name.trim().split(/\\s+/).filter(Boolean);\n  const picked = words.length > 1 ? [words[0], words[words.length - 1]] : words;\n  return picked\n    .map((word) => Array.from(word ?? \"\")[0] ?? \"\")\n    .join(\"\")\n    .toUpperCase();\n}\n\nexport type AvatarProps = Omit<ComponentProps<\"img\">, \"src\" | \"alt\"> & {\n  name: string;\n  src?: string | null;\n  alt?: string;\n  size?: keyof typeof sizes;\n};\n\nexport function Avatar({\n  name,\n  src,\n  alt,\n  size = \"md\",\n  className,\n  onError,\n  ...props\n}: AvatarProps) {\n  const [failedSrc, setFailedSrc] = useState<string | null>(null);\n  const label = alt ?? name;\n\n  if (!src || failedSrc === src) {\n    return (\n      <span\n        role={label ? \"img\" : undefined}\n        aria-label={label || undefined}\n        aria-hidden={label ? undefined : true}\n        className={cx(base, fallback, sizes[size], className)}\n      >\n        {getInitials(name)}\n      </span>\n    );\n  }\n\n  return (\n    <img\n      src={src}\n      alt={label}\n      className={cx(base, image, sizes[size], className)}\n      onError={(event) => {\n        setFailedSrc(src);\n        onError?.(event);\n      }}\n      {...props}\n    />\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Avatar.vue",
+      "deps": [],
+      "target": "src/components/markas/Avatar.vue",
+      "code": "<script lang=\"ts\">\n/** Huruf pertama kata pertama dan terakhir, sama dengan versi Blade dan React. */\nexport function getInitials(name: string): string {\n  const words = name.trim().split(/\\s+/).filter(Boolean);\n  const picked = words.length > 1 ? [words[0], words[words.length - 1]] : words;\n  return picked\n    .map((word) => Array.from(word ?? \"\")[0] ?? \"\")\n    .join(\"\")\n    .toUpperCase();\n}\n</script>\n\n<script setup lang=\"ts\">\nimport { computed, ref } from \"vue\";\n\ndefineOptions({ inheritAttrs: false });\n\nconst props = withDefaults(\n  defineProps<{\n    name: string;\n    src?: string | null;\n    alt?: string;\n    size?: \"sm\" | \"md\" | \"lg\";\n  }>(),\n  { src: null, alt: undefined, size: \"md\" },\n);\n\nconst base =\n  \"inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full align-middle\";\nconst image = \"object-cover\";\nconst fallback = \"bg-primary-soft font-medium text-primary select-none\";\nconst sizes = {\n  sm: \"size-8 text-xs\",\n  md: \"size-10 text-sm\",\n  lg: \"size-12 text-base\",\n};\n\nconst failedSrc = ref<string | null>(null);\nconst label = computed(() => props.alt ?? props.name);\nconst showFallback = computed(\n  () => !props.src || failedSrc.value === props.src,\n);\nconst initials = computed(() => getInitials(props.name));\n</script>\n\n<template>\n  <span\n    v-if=\"showFallback\"\n    :role=\"label ? 'img' : undefined\"\n    :aria-label=\"label || undefined\"\n    :aria-hidden=\"label ? undefined : 'true'\"\n    :class=\"[base, fallback, sizes[props.size], $attrs.class]\"\n    >{{ initials }}</span\n  >\n  <img\n    v-else\n    :src=\"props.src ?? undefined\"\n    :alt=\"label\"\n    :class=\"[base, image, sizes[props.size]]\"\n    v-bind=\"$attrs\"\n    @error=\"failedSrc = props.src\"\n  />\n</template>\n"
+    },
+    "svelte": {
+      "file": "Avatar.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Avatar.svelte",
+      "code": "<script lang=\"ts\" module>\n  /** First letter of the first and last word, same as the Blade, React, and Vue versions. */\n  export function getInitials(name: string): string {\n    const words = name.trim().split(/\\s+/).filter(Boolean);\n    const picked =\n      words.length > 1 ? [words[0], words[words.length - 1]] : words;\n    return picked\n      .map((word) => Array.from(word ?? \"\")[0] ?? \"\")\n      .join(\"\")\n      .toUpperCase();\n  }\n</script>\n\n<script lang=\"ts\">\n  import type { HTMLImgAttributes } from \"svelte/elements\";\n\n  const base =\n    \"inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full align-middle\";\n  const image = \"object-cover\";\n  const fallback = \"bg-primary-soft font-medium text-primary select-none\";\n  const sizes = {\n    sm: \"size-8 text-xs\",\n    md: \"size-10 text-sm\",\n    lg: \"size-12 text-base\",\n  };\n\n  type Props = Omit<HTMLImgAttributes, \"src\" | \"alt\"> & {\n    name: string;\n    src?: string | null;\n    alt?: string;\n    size?: keyof typeof sizes;\n  };\n\n  let {\n    name,\n    src,\n    alt,\n    size = \"md\",\n    class: className,\n    onerror,\n    ...rest\n  }: Props = $props();\n\n  let failedSrc = $state<string | null>(null);\n  const label = $derived(alt ?? name);\n\n  function handleError(\n    event: Event & { currentTarget: EventTarget & Element },\n  ) {\n    failedSrc = src ?? null;\n    onerror?.(event);\n  }\n</script>\n\n{#if !src || failedSrc === src}\n  <span\n    role={label ? \"img\" : undefined}\n    aria-label={label || undefined}\n    aria-hidden={label ? undefined : true}\n    class={[base, fallback, sizes[size], className]}>{getInitials(name)}</span\n  >\n{:else}\n  <img\n    {src}\n    alt={label}\n    class={[base, image, sizes[size], className]}\n    onerror={handleError}\n    {...rest}\n  />\n{/if}\n"
+    },
+    "astro": {
+      "file": "Avatar.astro",
+      "deps": [],
+      "target": "src/components/markas/Avatar.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base =\n  \"inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full align-middle\";\nconst image = \"object-cover\";\nconst fallback = \"bg-primary-soft font-medium text-primary select-none\";\nconst sizes = {\n  sm: \"size-8 text-xs\",\n  md: \"size-10 text-sm\",\n  lg: \"size-12 text-base\",\n};\n\ntype Props = Omit<HTMLAttributes<\"img\">, \"src\" | \"alt\"> & {\n  name: string;\n  src?: string | null;\n  alt?: string;\n  size?: keyof typeof sizes;\n};\n\nconst { name, src, alt, size = \"md\", class: className, ...rest } = Astro.props;\n\n// First letter of the first and last word, same as getInitials() in the other versions.\nconst words = name.trim().split(/\\s+/).filter(Boolean);\nconst picked = words.length > 1 ? [words[0], words[words.length - 1]] : words;\nconst initials = picked\n  .map((word) => Array.from(word ?? \"\")[0] ?? \"\")\n  .join(\"\")\n  .toUpperCase();\nconst label = alt ?? name;\n---\n\n{\n  src && (\n    <img\n      src={src}\n      alt={label}\n      data-markas-avatar\n      class:list={[base, image, sizes[size], className]}\n      {...rest}\n    />\n  )\n}\n<span\n  role={label ? \"img\" : undefined}\n  aria-label={label || undefined}\n  aria-hidden={label ? undefined : \"true\"}\n  hidden={Boolean(src)}\n  class:list={[base, fallback, sizes[size], className]}>{initials}</span\n>\n\n<script>\n  // The fallback right after a broken image takes its place. One listener per page serves\n  // every avatar; error does not bubble, so it is caught in the capture phase.\n  const isAvatar = (node: EventTarget | null): node is HTMLImageElement =>\n    node instanceof HTMLImageElement && node.hasAttribute(\"data-markas-avatar\");\n\n  const showFallback = (img: HTMLImageElement) => {\n    img.hidden = true;\n    const fallback = img.nextElementSibling;\n    if (fallback instanceof HTMLElement) fallback.hidden = false;\n  };\n\n  document.addEventListener(\n    \"error\",\n    (event) => {\n      if (isAvatar(event.target)) showFallback(event.target);\n    },\n    true,\n  );\n\n  // Images that already failed before this script ran.\n  document\n    .querySelectorAll<HTMLImageElement>(\"img[data-markas-avatar]\")\n    .forEach((img) => {\n      if (img.complete && img.naturalWidth === 0) showFallback(img);\n    });\n</script>\n"
+    },
+    "angular": {
+      "file": "avatar.component.ts",
+      "deps": [],
+      "target": "src/app/markas/avatar.component.ts",
+      "code": "import {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n  linkedSignal,\n} from \"@angular/core\";\n\nconst base =\n  \"inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full align-middle\";\nconst image = \"object-cover\";\nconst fallback = \"bg-primary-soft font-medium text-primary select-none\";\nconst sizes = {\n  sm: \"size-8 text-xs\",\n  md: \"size-10 text-sm\",\n  lg: \"size-12 text-base\",\n};\n\nexport type AvatarSize = keyof typeof sizes;\n\n/** First letter of the first and last word, same as the Blade, React, and Vue versions. */\nexport function getInitials(name: string): string {\n  const words = name.trim().split(/\\s+/).filter(Boolean);\n  const picked = words.length > 1 ? [words[0], words[words.length - 1]] : words;\n  return picked\n    .map((word) => Array.from(word ?? \"\")[0] ?? \"\")\n    .join(\"\")\n    .toUpperCase();\n}\n\n/**\n * Host stays out of layout (display: contents). class moves to the image or the initials,\n * so the host title and class are cleared.\n */\n@Component({\n  selector: \"markas-avatar\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { class: \"contents\", \"[attr.title]\": \"null\" },\n  template: `\n    @if (src() && !failed()) {\n      <img\n        [src]=\"src()\"\n        [alt]=\"label()\"\n        [class]=\"imageClass()\"\n        (error)=\"failed.set(true)\"\n      />\n    } @else {\n      <span\n        [attr.role]=\"label() ? 'img' : null\"\n        [attr.aria-label]=\"label() || null\"\n        [attr.aria-hidden]=\"label() ? null : 'true'\"\n        [class]=\"fallbackClass()\"\n        >{{ initials() }}</span\n      >\n    }\n  `,\n})\nexport class Avatar {\n  readonly name = input.required<string>();\n  readonly src = input<string | null>();\n  readonly alt = input<string>();\n  readonly size = input<AvatarSize>(\"md\");\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  /** Resets whenever src changes, so a new image gets a fresh try. */\n  protected readonly failed = linkedSignal({\n    source: this.src,\n    computation: () => false,\n  });\n  protected readonly label = computed(() => this.alt() ?? this.name());\n  protected readonly initials = computed(() => getInitials(this.name()));\n  protected readonly imageClass = computed(() =>\n    [base, image, sizes[this.size()], this.userClass()]\n      .filter(Boolean)\n      .join(\" \"),\n  );\n  protected readonly fallbackClass = computed(() =>\n    [base, fallback, sizes[this.size()], this.userClass()]\n      .filter(Boolean)\n      .join(\" \"),\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "name",
+      "type": "string",
+      "default": "-",
+      "description": "Person's name. Used for the initials and as the default alt."
+    },
+    {
+      "name": "src",
+      "type": "string",
+      "default": "-",
+      "description": "Image URL. When empty or when it fails to load, the initials are shown."
+    },
+    {
+      "name": "alt",
+      "type": "string",
+      "default": "name",
+      "description": "Alternative text. Pass an empty string when the avatar is decorative next to a name that is already written."
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md' | 'lg'",
+      "default": "md",
+      "description": "Size of 32, 40, or 48 pixels."
+    }
+  ],
+  "a11y": [
+    "The image always has an alt, which defaults to name.",
+    "The initials fallback uses role img and the same aria-label as alt, so screen readers announce the name, not the letters.",
+    "With an empty alt, the avatar is hidden from screen readers (aria-hidden)."
+  ],
+  "ai": {
+    "whenToUse": "Showing a user's photo or initials in member lists, comments, and account menus.",
+    "rules": [
+      "Always set name even when src is set, so the fallback and alt stay meaningful",
+      "Set an empty alt when the name is written right next to the avatar",
+      "Blade needs Alpine.js only for the fallback when the image fails to load"
+    ]
+  },
+  "addedAt": "2026-11-04",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Foto profil bulat dengan tiga ukuran dan inisial nama sebagai fallback saat gambar kosong atau gagal dimuat.",
+      "props": {
+        "name": "Nama orang. Dipakai untuk inisial dan sebagai alt bawaan.",
+        "src": "URL gambar. Kalau kosong atau gagal dimuat, inisial yang tampil.",
+        "alt": "Teks alternatif. Isi string kosong bila avatar hanya dekorasi di samping nama yang sudah tertulis.",
+        "size": "Ukuran 32, 40, atau 48 piksel."
+      },
+      "a11y": [
+        "Gambar selalu punya alt, bawaannya sama dengan name.",
+        "Inisial fallback memakai role img dan aria-label yang sama dengan alt, jadi screen reader membaca nama, bukan huruf.",
+        "Dengan alt kosong, avatar disembunyikan dari screen reader (aria-hidden)."
+      ],
+      "ai": {
+        "whenToUse": "Menampilkan foto atau inisial pengguna di daftar anggota, komentar, dan menu akun.",
+        "rules": [
+          "Selalu isi name walau src tersedia, agar fallback dan alt tetap bermakna",
+          "Isi alt kosong bila nama sudah tertulis tepat di sebelah avatar",
+          "Blade butuh Alpine.js hanya untuk fallback saat gambar gagal dimuat"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.avatar name=\"Budi Santoso\" size=\"sm\" />\n<x-markas.avatar name=\"Siti Aminah\" :src=\"$user->photo_url\" />\n<x-markas.avatar name=\"Dewi Lestari\" src=\"/img/dewi.jpg\" size=\"lg\" alt=\"\" />\n```\n\nFallback saat gambar gagal dimuat butuh Alpine.js. Livewire 3 dan 4 sudah membawa Alpine. Tanpa `src`, inisial dirender tanpa JavaScript.\n\n## React\n\n```tsx\nimport { Avatar } from \"@/components/markas/Avatar\";\n\n<Avatar name=\"Budi Santoso\" size=\"sm\" />\n<Avatar name=\"Siti Aminah\" src={user.photoUrl} />\n<Avatar name=\"Dewi Lestari\" src=\"/img/dewi.jpg\" size=\"lg\" alt=\"\" />\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport Avatar from \"@/components/markas/Avatar.vue\";\n</script>\n\n<template>\n  <Avatar name=\"Budi Santoso\" size=\"sm\" />\n  <Avatar name=\"Siti Aminah\" :src=\"user.photoUrl\" />\n  <Avatar name=\"Dewi Lestari\" src=\"/img/dewi.jpg\" size=\"lg\" alt=\"\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Avatar from \"$lib/components/markas/Avatar.svelte\";\n</script>\n\n<Avatar name=\"Dewi Lestari\" src=\"/avatars/dewi.jpg\" size=\"lg\" />\n<Avatar name=\"Budi Santoso\" />\n```\n\n## Astro\n\n```astro\n---\nimport Avatar from \"@/components/markas/Avatar.astro\";\n---\n\n<Avatar name=\"Dewi Lestari\" src=\"/avatars/dewi.jpg\" size=\"lg\" />\n<Avatar name=\"Budi Santoso\" />\n```\n\nScript kecil yang dibundel mengganti gambar yang gagal dimuat dengan inisial.\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Avatar } from \"./markas/avatar.component\";\n\n@Component({\n  selector: \"app-example\",\n  imports: [Avatar],\n  template: `\n    <markas-avatar name=\"Dewi Lestari\" src=\"/avatars/dewi.jpg\" size=\"lg\" />\n    <markas-avatar name=\"Budi Santoso\" />\n  `,\n})\nexport class Example {}\n```\n\n## Catatan\n\n- Inisial diambil dari huruf pertama kata pertama dan terakhir: `Budi Santoso` menjadi `BS`, `ani` menjadi `A`. Fungsi `getInitials` diekspor dari versi React dan Vue.\n- Atribut tambahan (`loading`, `width`, `data-*`) jatuh ke `<img>`. Elemen fallback hanya menerima `class`.\n- Di Blade, gambar yang sudah gagal sebelum Alpine aktif tetap terdeteksi lewat `x-init` (memeriksa `complete` dan `naturalWidth`).\n- Avatar tidak punya teks bawaan. Nama aksesibel berasal dari `name` atau `alt`, jadi isi keduanya dalam Bahasa Indonesia bila perlu, misalnya `alt=\"Foto Budi\"`.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.avatar name=\"John Carter\" size=\"sm\" />\n<x-markas.avatar name=\"Sarah Miller\" :src=\"$user->photo_url\" />\n<x-markas.avatar name=\"Emma Wilson\" src=\"/img/emma.jpg\" size=\"lg\" alt=\"\" />\n```\n\nThe fallback for an image that fails to load needs Alpine.js. Livewire 3 and 4 already ship it. Without `src`, the initials render with no JavaScript.\n\n## React\n\n```tsx\nimport { Avatar } from \"@/components/markas/Avatar\";\n\n<Avatar name=\"John Carter\" size=\"sm\" />\n<Avatar name=\"Sarah Miller\" src={user.photoUrl} />\n<Avatar name=\"Emma Wilson\" src=\"/img/emma.jpg\" size=\"lg\" alt=\"\" />\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport Avatar from \"@/components/markas/Avatar.vue\";\n</script>\n\n<template>\n  <Avatar name=\"John Carter\" size=\"sm\" />\n  <Avatar name=\"Sarah Miller\" :src=\"user.photoUrl\" />\n  <Avatar name=\"Emma Wilson\" src=\"/img/emma.jpg\" size=\"lg\" alt=\"\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Avatar from \"$lib/components/markas/Avatar.svelte\";\n</script>\n\n<Avatar name=\"Dewi Lestari\" src=\"/avatars/dewi.jpg\" size=\"lg\" />\n<Avatar name=\"Budi Santoso\" />\n```\n\n## Astro\n\n```astro\n---\nimport Avatar from \"@/components/markas/Avatar.astro\";\n---\n\n<Avatar name=\"Dewi Lestari\" src=\"/avatars/dewi.jpg\" size=\"lg\" />\n<Avatar name=\"Budi Santoso\" />\n```\n\nA small bundled script swaps a broken image for the initials.\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Avatar } from \"./markas/avatar.component\";\n\n@Component({\n  selector: \"app-example\",\n  imports: [Avatar],\n  template: `\n    <markas-avatar name=\"Dewi Lestari\" src=\"/avatars/dewi.jpg\" size=\"lg\" />\n    <markas-avatar name=\"Budi Santoso\" />\n  `,\n})\nexport class Example {}\n```\n\n## Notes\n\n- Initials come from the first letter of the first and last word: `John Carter` becomes `JC`, `ann` becomes `A`. The `getInitials` function is exported from the React and Vue versions.\n- Extra attributes (`loading`, `width`, `data-*`) land on the `<img>`. The fallback element only receives `class`.\n- In Blade, an image that already failed before Alpine starts is still detected through `x-init` (it checks `complete` and `naturalWidth`).\n- Avatar has no built-in text. The accessible name comes from `name` or `alt`, so pass them in your site's language.\n"
+}

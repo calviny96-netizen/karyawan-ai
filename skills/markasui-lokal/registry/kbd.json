@@ -1,0 +1,119 @@
+{
+  "name": "kbd",
+  "title": "Kbd",
+  "description": "Keycap for keyboard shortcuts using the native kbd element, in two sizes, with key combinations rendered as separate keys.",
+  "category": "data",
+  "tags": [
+    "kbd",
+    "keyboard",
+    "shortcut",
+    "hotkey",
+    "keycap"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "kbd.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/kbd.blade.php",
+      "code": "@props([\n    'size' => 'md',\n    'keys' => [],\n    'separator' => '+',\n])\n\n@php\n    $keycap = 'inline-flex items-center justify-center rounded-md bg-surface font-sans font-medium text-muted ring-1 ring-line';\n    $sizes = [\n        'sm' => 'h-5 min-w-5 px-1 text-[11px]',\n        'md' => 'h-6 min-w-6 px-1.5 text-xs',\n    ];\n    $group = 'inline-flex items-center gap-1 font-sans';\n    $joiner = 'text-xs text-muted';\n@endphp\n\n@if (count($keys) > 0)\n    <kbd {{ $attributes->class([$group]) }}>@foreach ($keys as $key)@if (! $loop->first)<span class=\"{{ $joiner }}\">{{ $separator }}</span>@endif<kbd class=\"{{ $keycap }} {{ $sizes[$size] }}\">{{ $key }}</kbd>@endforeach</kbd>\n@else\n    <kbd {{ $attributes->class([$keycap, $sizes[$size]]) }}>{{ $slot }}</kbd>\n@endif\n"
+    },
+    "react": {
+      "file": "Kbd.tsx",
+      "deps": [],
+      "target": "src/components/markas/Kbd.tsx",
+      "code": "import { Fragment, type ComponentProps } from \"react\";\n\nconst keycap =\n  \"inline-flex items-center justify-center rounded-md bg-surface font-sans font-medium text-muted ring-1 ring-line\";\nconst sizes = {\n  sm: \"h-5 min-w-5 px-1 text-[11px]\",\n  md: \"h-6 min-w-6 px-1.5 text-xs\",\n};\nconst group = \"inline-flex items-center gap-1 font-sans\";\nconst joiner = \"text-xs text-muted\";\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type KbdProps = ComponentProps<\"kbd\"> & {\n  size?: keyof typeof sizes;\n  /** Kombinasi tombol, dirender sebagai keycap terpisah. Menggantikan children. */\n  keys?: string[];\n  /** Teks di antara tombol pada kombinasi. */\n  separator?: string;\n};\n\nexport function Kbd({\n  size = \"md\",\n  keys = [],\n  separator = \"+\",\n  className,\n  children,\n  ...props\n}: KbdProps) {\n  if (keys.length === 0)\n    return (\n      <kbd className={cx(keycap, sizes[size], className)} {...props}>\n        {children}\n      </kbd>\n    );\n\n  return (\n    <kbd className={cx(group, className)} {...props}>\n      {keys.map((key, index) => (\n        <Fragment key={index}>\n          {index > 0 && <span className={joiner}>{separator}</span>}\n          <kbd className={cx(keycap, sizes[size])}>{key}</kbd>\n        </Fragment>\n      ))}\n    </kbd>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Kbd.vue",
+      "deps": [],
+      "target": "src/components/markas/Kbd.vue",
+      "code": "<script setup lang=\"ts\">\nconst props = withDefaults(\n  defineProps<{\n    size?: \"sm\" | \"md\";\n    keys?: string[];\n    separator?: string;\n  }>(),\n  { size: \"md\", keys: () => [], separator: \"+\" },\n);\n\nconst keycap =\n  \"inline-flex items-center justify-center rounded-md bg-surface font-sans font-medium text-muted ring-1 ring-line\";\nconst sizes = {\n  sm: \"h-5 min-w-5 px-1 text-[11px]\",\n  md: \"h-6 min-w-6 px-1.5 text-xs\",\n};\nconst group = \"inline-flex items-center gap-1 font-sans\";\nconst joiner = \"text-xs text-muted\";\n</script>\n\n<template>\n  <kbd v-if=\"props.keys.length > 0\" :class=\"group\"\n    ><template v-for=\"(key, index) in props.keys\" :key=\"index\"\n      ><span v-if=\"index > 0\" :class=\"joiner\">{{ props.separator }}</span\n      ><kbd :class=\"[keycap, sizes[props.size]]\">{{ key }}</kbd></template\n    ></kbd\n  >\n  <kbd v-else :class=\"[keycap, sizes[props.size]]\"><slot /></kbd>\n</template>\n"
+    },
+    "svelte": {
+      "file": "Kbd.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Kbd.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLAttributes } from \"svelte/elements\";\n\n  const keycap =\n    \"inline-flex items-center justify-center rounded-md bg-surface font-sans font-medium text-muted ring-1 ring-line\";\n  const sizes = {\n    sm: \"h-5 min-w-5 px-1 text-[11px]\",\n    md: \"h-6 min-w-6 px-1.5 text-xs\",\n  };\n  const group = \"inline-flex items-center gap-1 font-sans\";\n  const joiner = \"text-xs text-muted\";\n\n  type Props = HTMLAttributes<HTMLElement> & {\n    size?: keyof typeof sizes;\n    /** Key combination, rendered as separate keycaps. Replaces children. */\n    keys?: string[];\n    /** Text between keys in a combination. */\n    separator?: string;\n    children?: Snippet;\n  };\n\n  let {\n    size = \"md\",\n    keys = [],\n    separator = \"+\",\n    class: className,\n    children,\n    ...rest\n  }: Props = $props();\n</script>\n\n{#if keys.length === 0}\n  <kbd class={[keycap, sizes[size], className]} {...rest}\n    >{@render children?.()}</kbd\n  >\n{:else}\n  <kbd class={[group, className]} {...rest}\n    >{#each keys as key, index (index)}{#if index > 0}<span class={joiner}\n          >{separator}</span\n        >{/if}<kbd class={[keycap, sizes[size]]}>{key}</kbd>{/each}</kbd\n  >\n{/if}\n"
+    },
+    "astro": {
+      "file": "Kbd.astro",
+      "deps": [],
+      "target": "src/components/markas/Kbd.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst keycap =\n  \"inline-flex items-center justify-center rounded-md bg-surface font-sans font-medium text-muted ring-1 ring-line\";\nconst sizes = {\n  sm: \"h-5 min-w-5 px-1 text-[11px]\",\n  md: \"h-6 min-w-6 px-1.5 text-xs\",\n};\nconst group = \"inline-flex items-center gap-1 font-sans\";\nconst joiner = \"text-xs text-muted\";\n\ntype Props = HTMLAttributes<\"kbd\"> & {\n  size?: keyof typeof sizes;\n  /** Key combination, rendered as separate keycaps. Replaces the slot. */\n  keys?: string[];\n  /** Text between keys in a combination. */\n  separator?: string;\n};\n\nconst { size = \"md\", keys = [], separator = \"+\", class: className, ...rest } =\n  Astro.props;\n---\n\n{\n  keys.length === 0 ? (\n    <kbd class:list={[keycap, sizes[size], className]} {...rest}><slot /></kbd>\n  ) : (\n    <kbd class:list={[group, className]} {...rest}>\n      {keys.map((key, index) => (\n        <Fragment>\n          {index > 0 && <span class={joiner}>{separator}</span>}\n          <kbd class:list={[keycap, sizes[size]]}>{key}</kbd>\n        </Fragment>\n      ))}\n    </kbd>\n  )\n}\n"
+    },
+    "angular": {
+      "file": "kbd.component.ts",
+      "deps": [],
+      "target": "src/app/markas/kbd.component.ts",
+      "code": "import {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n} from \"@angular/core\";\n\nconst keycap =\n  \"inline-flex items-center justify-center rounded-md bg-surface font-sans font-medium text-muted ring-1 ring-line\";\nconst sizes = {\n  sm: \"h-5 min-w-5 px-1 text-[11px]\",\n  md: \"h-6 min-w-6 px-1.5 text-xs\",\n};\nconst group = \"inline-flex items-center gap-1 font-sans\";\nconst joiner = \"text-xs text-muted\";\n\nexport type KbdSize = keyof typeof sizes;\n\n/**\n * Attribute selector on the native kbd: aria-*, title, and the user's class stay on it.\n * With `keys` the host becomes the group and every key is a nested kbd.\n */\n@Component({\n  selector: \"kbd[markas-kbd]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { \"[class]\": \"classes()\" },\n  template: `@if (keys().length === 0) {\n      <ng-content />\n    } @else {\n      @for (key of keys(); track $index) {\n        @if ($index > 0) {\n          <span [class]=\"joiner\">{{ separator() }}</span>\n        }\n        <kbd [class]=\"keyClass()\">{{ key }}</kbd>\n      }\n    }`,\n})\nexport class Kbd {\n  readonly size = input<KbdSize>(\"md\");\n  /** Key combination, rendered as separate keycaps. Replaces the content. */\n  readonly keys = input<string[]>([]);\n  /** Text between keys in a combination. */\n  readonly separator = input(\"+\");\n\n  protected readonly joiner = joiner;\n  protected readonly keyClass = computed(\n    () => `${keycap} ${sizes[this.size()]}`,\n  );\n  protected readonly classes = computed(() =>\n    this.keys().length === 0 ? this.keyClass() : group,\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "size",
+      "type": "'sm' | 'md'",
+      "default": "md",
+      "description": "Keycap height and text size. Use sm inside buttons and inputs."
+    },
+    {
+      "name": "keys",
+      "type": "string[]",
+      "default": "[]",
+      "description": "Key combination. Each key renders as its own keycap inside an outer kbd. Replaces the slot or children."
+    },
+    {
+      "name": "separator",
+      "type": "string",
+      "default": "+",
+      "description": "Muted text between the keys of a combination, such as \"then\" for a key sequence."
+    },
+    {
+      "name": "children / slot",
+      "type": "ReactNode / slot / snippet",
+      "default": "-",
+      "description": "Content of a single keycap when keys is empty."
+    }
+  ],
+  "a11y": [
+    "Uses the native kbd element; a combination nests one kbd per key inside an outer kbd, as the HTML spec recommends.",
+    "The separator is plain text, so screen readers announce combinations such as \"Ctrl + K\".",
+    "Set aria-hidden on the keycap when the shortcut is only a visual hint inside a control that already has a name."
+  ],
+  "ai": {
+    "whenToUse": "Showing a keyboard shortcut in help text, menus, tooltips, buttons, or a shortcut reference list.",
+    "rules": [
+      "Use keys for combinations instead of writing \"+\" by hand",
+      "Write key names the way they appear on the keyboard, such as Ctrl, Shift, Enter, and Esc",
+      "Do not make a keycap clickable; use Button for actions"
+    ]
+  },
+  "addedAt": "2026-11-05",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Keycap untuk shortcut keyboard memakai elemen kbd native, dua ukuran, dengan kombinasi tombol dirender sebagai keycap terpisah.",
+      "props": {
+        "size": "Tinggi keycap dan ukuran teks. Pakai sm di dalam tombol dan input.",
+        "keys": "Kombinasi tombol. Setiap tombol dirender sebagai keycap sendiri di dalam kbd luar. Menggantikan slot atau children.",
+        "separator": "Teks muted di antara tombol pada kombinasi, misalnya \"lalu\" untuk urutan tombol.",
+        "children / slot": "Isi satu keycap bila keys kosong."
+      },
+      "a11y": [
+        "Memakai elemen kbd native; kombinasi menyusun satu kbd per tombol di dalam kbd luar, sesuai anjuran spesifikasi HTML.",
+        "Pemisah berupa teks biasa sehingga pembaca layar membacakan kombinasi seperti \"Ctrl + K\".",
+        "Pasang aria-hidden pada keycap bila shortcut hanya petunjuk visual di dalam kontrol yang sudah punya nama."
+      ],
+      "ai": {
+        "whenToUse": "Menampilkan shortcut keyboard di teks bantuan, menu, tooltip, tombol, atau daftar shortcut.",
+        "rules": [
+          "Pakai keys untuk kombinasi, jangan menulis \"+\" manual",
+          "Tulis nama tombol seperti tertera di keyboard, misalnya Ctrl, Shift, Enter, dan Esc",
+          "Jangan membuat keycap bisa diklik; pakai Button untuk aksi"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.kbd>Esc</x-markas.kbd>\n<x-markas.kbd :keys=\"['Ctrl', 'K']\" />\n<x-markas.kbd size=\"sm\" :keys=\"['G', 'N']\" separator=\"lalu\" />\n```\n\n## React\n\n```tsx\nimport { Kbd } from \"@/components/markas/Kbd\";\n\n<Kbd>Esc</Kbd>\n<Kbd keys={[\"Ctrl\", \"K\"]} />\n<Kbd size=\"sm\" keys={[\"G\", \"N\"]} separator=\"lalu\" />\n```\n\n## Vue\n\n```vue\n<template>\n  <Kbd>Esc</Kbd>\n  <Kbd :keys=\"['Ctrl', 'K']\" />\n  <Kbd size=\"sm\" :keys=\"['G', 'N']\" separator=\"lalu\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Kbd from \"$lib/components/markas/Kbd.svelte\";\n</script>\n\n<Kbd>Esc</Kbd>\n<Kbd keys={[\"Ctrl\", \"K\"]} />\n<Kbd size=\"sm\" keys={[\"G\", \"N\"]} separator=\"then\" />\n```\n\n## Astro\n\n```astro\n---\nimport Kbd from \"@/components/markas/Kbd.astro\";\n---\n\n<Kbd>Esc</Kbd>\n<Kbd keys={[\"Ctrl\", \"K\"]} />\n<Kbd size=\"sm\" keys={[\"G\", \"N\"]} separator=\"then\" />\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Kbd } from \"./markas/kbd.component\";\n\n@Component({\n  selector: \"app-example\",\n  imports: [Kbd],\n  template: `\n    <kbd markas-kbd>Esc</kbd>\n    <kbd markas-kbd [keys]=\"['Ctrl', 'K']\"></kbd>\n    <kbd markas-kbd size=\"sm\" [keys]=\"['G', 'N']\" separator=\"then\"></kbd>\n  `,\n})\nexport class Example {}\n```\n\nAngular memakai attribute selector pada `kbd` native, jadi `class` dan `aria-hidden` tetap di elemen itu.\n\n## Catatan\n\n- Tanpa JavaScript. Versi Blade tidak butuh Alpine.js.\n- `keys` merender `<kbd><kbd>Ctrl</kbd><span>+</span><kbd>K</kbd></kbd>`. Tanpa `keys`, slot atau children mengisi satu keycap.\n- Di dalam tombol yang sudah punya nama, tambahkan `aria-hidden=\"true\"` agar shortcut tidak dibaca dua kali.\n- Pemisah default \"+\". Ganti lewat `separator`, misalnya \"lalu\" untuk urutan tombol dalam Bahasa Indonesia.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.kbd>Esc</x-markas.kbd>\n<x-markas.kbd :keys=\"['Ctrl', 'K']\" />\n<x-markas.kbd size=\"sm\" :keys=\"['G', 'N']\" separator=\"then\" />\n```\n\n## React\n\n```tsx\nimport { Kbd } from \"@/components/markas/Kbd\";\n\n<Kbd>Esc</Kbd>\n<Kbd keys={[\"Ctrl\", \"K\"]} />\n<Kbd size=\"sm\" keys={[\"G\", \"N\"]} separator=\"then\" />\n```\n\n## Vue\n\n```vue\n<template>\n  <Kbd>Esc</Kbd>\n  <Kbd :keys=\"['Ctrl', 'K']\" />\n  <Kbd size=\"sm\" :keys=\"['G', 'N']\" separator=\"then\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Kbd from \"$lib/components/markas/Kbd.svelte\";\n</script>\n\n<Kbd>Esc</Kbd>\n<Kbd keys={[\"Ctrl\", \"K\"]} />\n<Kbd size=\"sm\" keys={[\"G\", \"N\"]} separator=\"then\" />\n```\n\n## Astro\n\n```astro\n---\nimport Kbd from \"@/components/markas/Kbd.astro\";\n---\n\n<Kbd>Esc</Kbd>\n<Kbd keys={[\"Ctrl\", \"K\"]} />\n<Kbd size=\"sm\" keys={[\"G\", \"N\"]} separator=\"then\" />\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Kbd } from \"./markas/kbd.component\";\n\n@Component({\n  selector: \"app-example\",\n  imports: [Kbd],\n  template: `\n    <kbd markas-kbd>Esc</kbd>\n    <kbd markas-kbd [keys]=\"['Ctrl', 'K']\"></kbd>\n    <kbd markas-kbd size=\"sm\" [keys]=\"['G', 'N']\" separator=\"then\"></kbd>\n  `,\n})\nexport class Example {}\n```\n\nAngular uses an attribute selector on the native `kbd`, so `class` and `aria-hidden` stay on it.\n\n## Notes\n\n- No JavaScript needed. The Blade version does not need Alpine.js.\n- `keys` renders `<kbd><kbd>Ctrl</kbd><span>+</span><kbd>K</kbd></kbd>`. Without `keys`, the slot or children fill a single keycap.\n- Inside a button that already has a name, add `aria-hidden=\"true\"` so the shortcut is not read twice.\n- The default separator is \"+\". Change it with `separator`, for example \"then\" for key sequences.\n"
+}

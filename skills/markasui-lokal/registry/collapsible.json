@@ -1,0 +1,112 @@
+{
+  "name": "collapsible",
+  "title": "Collapsible",
+  "description": "A single section that opens and closes, built on native details and summary without JavaScript. Good for show more content.",
+  "category": "navigation",
+  "tags": [
+    "collapsible",
+    "details",
+    "disclosure",
+    "show more",
+    "toggle"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "collapsible.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/collapsible.blade.php",
+      "code": "@props([\n    'title' => '',\n    'open' => false,\n])\n\n@php\n    $root = 'group w-full';\n    $summary = 'flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-2 text-left text-sm font-medium text-ink transition-colors duration-150 ease-out hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none [&::-webkit-details-marker]:hidden';\n    $icon = 'size-4 shrink-0 text-muted transition-transform duration-200 ease-out group-open:rotate-180 motion-reduce:transition-none';\n    $content = 'pt-2 pb-2 text-sm text-muted';\n@endphp\n\n<details wire:ignore.self {{ $attributes->class([$root]) }} @if ($open) open @endif>\n    <summary class=\"{{ $summary }}\">\n        <span>{{ $title }}</span>\n        <svg class=\"{{ $icon }}\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\" /></svg>\n    </summary>\n    <div class=\"{{ $content }}\">{{ $slot }}</div>\n</details>\n"
+    },
+    "react": {
+      "file": "Collapsible.tsx",
+      "deps": [],
+      "target": "src/components/markas/Collapsible.tsx",
+      "code": "import type { ComponentProps, ReactNode } from \"react\";\n\nconst root = \"group w-full\";\nconst summary =\n  \"flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-2 text-left text-sm font-medium text-ink transition-colors duration-150 ease-out hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none [&::-webkit-details-marker]:hidden\";\nconst icon =\n  \"size-4 shrink-0 text-muted transition-transform duration-200 ease-out group-open:rotate-180 motion-reduce:transition-none\";\nconst content = \"pt-2 pb-2 text-sm text-muted\";\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type CollapsibleProps = Omit<ComponentProps<\"details\">, \"title\"> & {\n  title: ReactNode;\n  open?: boolean;\n};\n\nexport function Collapsible({\n  title,\n  open = false,\n  className,\n  children,\n  ...props\n}: CollapsibleProps) {\n  return (\n    <details className={cx(root, className)} open={open} {...props}>\n      <summary className={summary}>\n        <span>{title}</span>\n        <svg\n          className={icon}\n          viewBox=\"0 0 24 24\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          strokeWidth=\"1.5\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          aria-hidden=\"true\"\n        >\n          <path d=\"m6 9 6 6 6-6\" />\n        </svg>\n      </summary>\n      <div className={content}>{children}</div>\n    </details>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Collapsible.vue",
+      "deps": [],
+      "target": "src/components/markas/Collapsible.vue",
+      "code": "<script setup lang=\"ts\">\nconst props = withDefaults(\n  defineProps<{\n    title?: string;\n    open?: boolean;\n  }>(),\n  { title: \"\", open: false },\n);\n\nconst root = \"group w-full\";\nconst summary =\n  \"flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-2 text-left text-sm font-medium text-ink transition-colors duration-150 ease-out hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none [&::-webkit-details-marker]:hidden\";\nconst icon =\n  \"size-4 shrink-0 text-muted transition-transform duration-200 ease-out group-open:rotate-180 motion-reduce:transition-none\";\nconst content = \"pt-2 pb-2 text-sm text-muted\";\n</script>\n\n<template>\n  <details :class=\"root\" :open=\"props.open\">\n    <summary :class=\"summary\">\n      <span\n        ><slot name=\"title\">{{ props.title }}</slot></span\n      >\n      <svg\n        :class=\"icon\"\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        stroke-width=\"1.5\"\n        stroke-linecap=\"round\"\n        stroke-linejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"m6 9 6 6 6-6\" />\n      </svg>\n    </summary>\n    <div :class=\"content\"><slot /></div>\n  </details>\n</template>\n"
+    },
+    "svelte": {
+      "file": "Collapsible.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Collapsible.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLDetailsAttributes } from \"svelte/elements\";\n\n  const root = \"group w-full\";\n  const summary =\n    \"flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-2 text-left text-sm font-medium text-ink transition-colors duration-150 ease-out hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none [&::-webkit-details-marker]:hidden\";\n  const icon =\n    \"size-4 shrink-0 text-muted transition-transform duration-200 ease-out group-open:rotate-180 motion-reduce:transition-none\";\n  const content = \"pt-2 pb-2 text-sm text-muted\";\n\n  type Props = Omit<HTMLDetailsAttributes, \"title\" | \"open\"> & {\n    /** Summary text, or a snippet for rich content. */\n    title?: string | Snippet;\n    open?: boolean;\n    children?: Snippet;\n  };\n\n  let {\n    title = \"\",\n    open = $bindable(false),\n    class: className,\n    children,\n    ...rest\n  }: Props = $props();\n</script>\n\n<details class={[root, className]} bind:open {...rest}>\n  <summary class={summary}>\n    <span\n      >{#if typeof title === \"function\"}{@render title()}{:else}{title}{/if}</span\n    >\n    <svg\n      class={icon}\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      stroke-width=\"1.5\"\n      stroke-linecap=\"round\"\n      stroke-linejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"m6 9 6 6 6-6\" />\n    </svg>\n  </summary>\n  <div class={content}>{@render children?.()}</div>\n</details>\n"
+    },
+    "astro": {
+      "file": "Collapsible.astro",
+      "deps": [],
+      "target": "src/components/markas/Collapsible.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\ntype Props = Omit<HTMLAttributes<\"details\">, \"title\"> & {\n  /** Summary text. A title slot overrides it for rich content. */\n  title?: string;\n  open?: boolean;\n};\n\nconst root = \"group w-full\";\nconst summary =\n  \"flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-2 text-left text-sm font-medium text-ink transition-colors duration-150 ease-out hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none [&::-webkit-details-marker]:hidden\";\nconst icon =\n  \"size-4 shrink-0 text-muted transition-transform duration-200 ease-out group-open:rotate-180 motion-reduce:transition-none\";\nconst content = \"pt-2 pb-2 text-sm text-muted\";\n\nconst { title = \"\", open = false, class: className, ...rest } = Astro.props;\n---\n\n<details class:list={[root, className]} open={open} {...rest}>\n  <summary class={summary}>\n    <span><slot name=\"title\">{title}</slot></span>\n    <svg\n      class={icon}\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      stroke-width=\"1.5\"\n      stroke-linecap=\"round\"\n      stroke-linejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"m6 9 6 6 6-6\"></path>\n    </svg>\n  </summary>\n  <div class={content}><slot /></div>\n</details>\n"
+    },
+    "angular": {
+      "file": "collapsible.component.ts",
+      "deps": [],
+      "target": "src/app/markas/collapsible.component.ts",
+      "code": "import {\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  input,\n} from \"@angular/core\";\n\nconst root = \"group w-full\";\nconst summary =\n  \"flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-2 text-left text-sm font-medium text-ink transition-colors duration-150 ease-out hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none [&::-webkit-details-marker]:hidden\";\nconst icon =\n  \"size-4 shrink-0 text-muted transition-transform duration-200 ease-out group-open:rotate-180 motion-reduce:transition-none\";\nconst content = \"pt-2 pb-2 text-sm text-muted\";\n\n/**\n * Attribute selector on the native details: id, class, and the toggle event stay on the\n * element itself. The title input is cleared from the host so it does not become a tooltip.\n * An element with the `title` attribute (ng-container works) replaces the title text.\n */\n@Component({\n  selector: \"details[markas-collapsible]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { \"[class]\": \"root\", \"[attr.title]\": \"null\", \"[open]\": \"open()\" },\n  template: `\n    <summary [class]=\"summary\">\n      <span\n        ><ng-content select=\"[title]\">{{ title() }}</ng-content></span\n      >\n      <svg\n        [class]=\"icon\"\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        stroke-width=\"1.5\"\n        stroke-linecap=\"round\"\n        stroke-linejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"m6 9 6 6 6-6\" />\n      </svg>\n    </summary>\n    <div [class]=\"content\"><ng-content /></div>\n  `,\n})\nexport class Collapsible {\n  readonly title = input(\"\");\n  /** Starting state. Listen to the native (toggle) event for changes. */\n  readonly open = input(false, { transform: booleanAttribute });\n\n  protected readonly root = root;\n  protected readonly summary = summary;\n  protected readonly icon = icon;\n  protected readonly content = content;\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "title",
+      "type": "string / slot / ReactNode / snippet",
+      "default": "-",
+      "description": "Text of the summary row. Blade, Vue, and Astro also accept a title slot, Svelte a title snippet, and Angular an element with the title attribute (an ng-container works) for rich content."
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "default": "false",
+      "description": "Starts the section open. Svelte supports bind:open."
+    },
+    {
+      "name": "children / slot",
+      "type": "ReactNode / slot",
+      "default": "-",
+      "description": "Content shown when the section is open."
+    }
+  ],
+  "a11y": [
+    "Uses native details and summary, so the summary is a focusable disclosure button announced as expanded or collapsed.",
+    "Enter and Space toggle the section; no JavaScript is needed.",
+    "The chevron icon is decorative and hidden from assistive technology."
+  ],
+  "ai": {
+    "whenToUse": "Hide secondary content behind one toggle, such as show more details, advanced settings, or a long description.",
+    "rules": [
+      "Use one Collapsible per independent section; use Accordion for a list of related sections",
+      "Write the title as a clear label of the hidden content, not just \"More\"",
+      "Do not hide required form fields or critical warnings inside a closed Collapsible"
+    ]
+  },
+  "addedAt": "2026-11-05",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Satu bagian yang bisa dibuka dan ditutup memakai details dan summary native tanpa JavaScript. Cocok untuk konten tampilkan lebih banyak.",
+      "props": {
+        "title": "Teks baris ringkasan. Blade, Vue, dan Astro juga menerima slot title, Svelte snippet title, dan Angular elemen dengan atribut title (ng-container bisa) untuk isi kaya.",
+        "open": "Bagian dimulai dalam keadaan terbuka. Svelte mendukung bind:open.",
+        "children / slot": "Isi yang tampil saat bagian terbuka."
+      },
+      "a11y": [
+        "Memakai details dan summary native, jadi summary adalah tombol disclosure yang bisa difokus dan diumumkan terbuka atau tertutup.",
+        "Enter dan Spasi membuka atau menutup bagian; tidak butuh JavaScript.",
+        "Ikon chevron bersifat dekoratif dan disembunyikan dari teknologi bantu."
+      ],
+      "ai": {
+        "whenToUse": "Menyembunyikan konten sekunder di balik satu tombol, misalnya detail tambahan, pengaturan lanjutan, atau deskripsi panjang.",
+        "rules": [
+          "Pakai satu Collapsible per bagian mandiri; pakai Accordion untuk daftar bagian yang saling terkait",
+          "Tulis judul sebagai label jelas dari isi yang tersembunyi, bukan sekadar \"Lainnya\"",
+          "Jangan menyembunyikan field form wajib atau peringatan penting di dalam Collapsible yang tertutup"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.collapsible title=\"Tampilkan detail pesanan\">\n    Dikirim dari Jakarta pada 4 November. Nomor resi JKT-2210-884.\n</x-markas.collapsible>\n```\n\nTidak butuh Alpine.js. Pakai slot `title` untuk isi kaya: `<x-slot:title>Tampilkan <strong>3</strong> lagi</x-slot:title>`.\n\n## React\n\n```tsx\nimport { Collapsible } from \"@/components/markas/Collapsible\";\n\n<Collapsible title=\"Tampilkan detail pesanan\" open>\n  Dikirim dari Jakarta pada 4 November. Nomor resi JKT-2210-884.\n</Collapsible>;\n```\n\n## Vue\n\n```vue\n<template>\n  <Collapsible title=\"Tampilkan detail pesanan\">\n    Dikirim dari Jakarta pada 4 November. Nomor resi JKT-2210-884.\n  </Collapsible>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Collapsible from \"$lib/components/markas/Collapsible.svelte\";\n\n  let open = $state(false);\n</script>\n\n<Collapsible title=\"Tampilkan detail pesanan\" bind:open>\n  Dikirim dari Jakarta pada 4 November. Nomor resi JKT-2210-884.\n</Collapsible>\n```\n\nUntuk isi kaya, kirim snippet sebagai ganti string: `{#snippet title()}Tampilkan <strong>3</strong> lagi{/snippet}`.\n\n## Astro\n\n```astro\n---\nimport Collapsible from \"@/components/markas/Collapsible.astro\";\n---\n\n<Collapsible title=\"Tampilkan detail pesanan\">\n  Dikirim dari Jakarta pada 4 November. Nomor resi JKT-2210-884.\n</Collapsible>\n```\n\nTidak ada JavaScript yang dikirim. Pakai slot `title` untuk isi kaya: `<Fragment slot=\"title\">Tampilkan <strong>3</strong> lagi</Fragment>`.\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Collapsible } from \"./markas/collapsible.component\";\n\n@Component({\n  selector: \"app-pesanan\",\n  imports: [Collapsible],\n  template: `\n    <details markas-collapsible title=\"Tampilkan detail pesanan\">\n      Dikirim dari Jakarta pada 4 November. Nomor resi JKT-2210-884.\n    </details>\n  `,\n})\nexport class Pesanan {}\n```\n\nKomponen dipasang langsung di `details` native, jadi `open`, `class`, dan `(toggle)` langsung berlaku. Untuk isi kaya tambahkan `<ng-container title>Tampilkan <strong>3</strong> lagi</ng-container>`.\n\n## Catatan\n\n- Dibangun di atas `details` dan `summary`, jadi berfungsi tanpa JavaScript dan browser yang menangani keyboard serta status pembaca layar.\n- `open` hanya mengatur keadaan awal. Dengarkan event native `toggle` untuk menanggapi perubahan.\n- Untuk beberapa bagian terkait yang hanya boleh terbuka satu, pakai Accordion.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.collapsible title=\"Show order details\">\n    Shipped from Jakarta on 4 November. Tracking number JKT-2210-884.\n</x-markas.collapsible>\n```\n\nNo Alpine.js needed. Use the `title` slot for rich content: `<x-slot:title>Show <strong>3</strong> more</x-slot:title>`.\n\n## React\n\n```tsx\nimport { Collapsible } from \"@/components/markas/Collapsible\";\n\n<Collapsible title=\"Show order details\" open>\n  Shipped from Jakarta on 4 November. Tracking number JKT-2210-884.\n</Collapsible>;\n```\n\n## Vue\n\n```vue\n<template>\n  <Collapsible title=\"Show order details\">\n    Shipped from Jakarta on 4 November. Tracking number JKT-2210-884.\n  </Collapsible>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Collapsible from \"$lib/components/markas/Collapsible.svelte\";\n\n  let open = $state(false);\n</script>\n\n<Collapsible title=\"Show order details\" bind:open>\n  Shipped from Jakarta on 4 November. Tracking number JKT-2210-884.\n</Collapsible>\n```\n\nFor rich content pass a snippet instead of a string: `{#snippet title()}Show <strong>3</strong> more{/snippet}`.\n\n## Astro\n\n```astro\n---\nimport Collapsible from \"@/components/markas/Collapsible.astro\";\n---\n\n<Collapsible title=\"Show order details\">\n  Shipped from Jakarta on 4 November. Tracking number JKT-2210-884.\n</Collapsible>\n```\n\nNo JavaScript is shipped. Use the `title` slot for rich content: `<Fragment slot=\"title\">Show <strong>3</strong> more</Fragment>`.\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Collapsible } from \"./markas/collapsible.component\";\n\n@Component({\n  selector: \"app-order\",\n  imports: [Collapsible],\n  template: `\n    <details markas-collapsible title=\"Show order details\">\n      Shipped from Jakarta on 4 November. Tracking number JKT-2210-884.\n    </details>\n  `,\n})\nexport class Order {}\n```\n\nThe component sits on the native `details`, so `open`, `class`, and `(toggle)` work directly. For rich content add `<ng-container title>Show <strong>3</strong> more</ng-container>`.\n\n## Notes\n\n- Built on `details` and `summary`, so it works without JavaScript and the browser handles keyboard and screen reader state.\n- `open` only sets the starting state. Listen to the native `toggle` event to react to changes.\n- For several related sections where only one should be open, use Accordion instead.\n"
+}

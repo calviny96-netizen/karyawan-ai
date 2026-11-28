@@ -1,0 +1,113 @@
+{
+  "name": "alert",
+  "title": "Alert",
+  "description": "In-page message for important information, with info, success, warning, and danger variants.",
+  "category": "feedback",
+  "tags": [
+    "alert",
+    "callout",
+    "notice",
+    "message"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "alert.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/alert.blade.php",
+      "code": "@props([\n    'variant' => 'info',\n    'title' => null,\n])\n\n@php\n    $base = 'flex gap-3 rounded-lg border p-4 text-sm text-ink';\n    $variants = [\n        'info' => 'border-primary-line bg-primary-soft',\n        'success' => 'border-success/30 bg-success/10',\n        'warning' => 'border-warning/30 bg-warning/10',\n        'danger' => 'border-danger/30 bg-danger/10',\n    ];\n    $iconBase = 'mt-0.5 size-4 shrink-0';\n    $iconVariants = [\n        'info' => 'text-primary',\n        'success' => 'text-success',\n        'warning' => 'text-warning',\n        'danger' => 'text-danger',\n    ];\n    $icons = [\n        'info' => 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 16v-4M12 8h.01',\n        'success' => 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM8.5 12l2.5 2.5 4.5-5',\n        'warning' => 'M12 3.5 2.5 20h19L12 3.5ZM12 10v4M12 17h.01',\n        'danger' => 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM15 9l-6 6M9 9l6 6',\n    ];\n    $content = 'grid gap-1';\n    $titleClass = 'font-semibold';\n    $body = 'text-ink';\n@endphp\n\n<div {{ $attributes->merge(['role' => 'alert'])->class([$base, $variants[$variant]]) }}>\n    <svg class=\"{{ $iconBase }} {{ $iconVariants[$variant] }}\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"{{ $icons[$variant] }}\" /></svg>\n    <div class=\"{{ $content }}\">\n        @if ($title)\n            <p class=\"{{ $titleClass }}\">{{ $title }}</p>\n        @endif\n        <div class=\"{{ $body }}\">{{ $slot }}</div>\n    </div>\n</div>\n"
+    },
+    "react": {
+      "file": "Alert.tsx",
+      "deps": [],
+      "target": "src/components/markas/Alert.tsx",
+      "code": "import type { ComponentProps, ReactNode } from \"react\";\n\nconst base = \"flex gap-3 rounded-lg border p-4 text-sm text-ink\";\nconst variants = {\n  info: \"border-primary-line bg-primary-soft\",\n  success: \"border-success/30 bg-success/10\",\n  warning: \"border-warning/30 bg-warning/10\",\n  danger: \"border-danger/30 bg-danger/10\",\n};\nconst iconBase = \"mt-0.5 size-4 shrink-0\";\nconst iconVariants = {\n  info: \"text-primary\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  danger: \"text-danger\",\n};\nconst icons = {\n  info: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 16v-4M12 8h.01\",\n  success: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM8.5 12l2.5 2.5 4.5-5\",\n  warning: \"M12 3.5 2.5 20h19L12 3.5ZM12 10v4M12 17h.01\",\n  danger: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM15 9l-6 6M9 9l6 6\",\n};\nconst content = \"grid gap-1\";\nconst titleClass = \"font-semibold\";\nconst body = \"text-ink\";\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type AlertProps = Omit<ComponentProps<\"div\">, \"title\"> & {\n  variant?: keyof typeof variants;\n  title?: ReactNode;\n};\n\nexport function Alert({\n  variant = \"info\",\n  title,\n  role = \"alert\",\n  className,\n  children,\n  ...props\n}: AlertProps) {\n  return (\n    <div\n      role={role}\n      className={cx(base, variants[variant], className)}\n      {...props}\n    >\n      <svg\n        className={cx(iconBase, iconVariants[variant])}\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        strokeWidth=\"1.5\"\n        strokeLinecap=\"round\"\n        strokeLinejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path d={icons[variant]} />\n      </svg>\n      <div className={content}>\n        {title && <p className={titleClass}>{title}</p>}\n        <div className={body}>{children}</div>\n      </div>\n    </div>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Alert.vue",
+      "deps": [],
+      "target": "src/components/markas/Alert.vue",
+      "code": "<script setup lang=\"ts\">\nconst props = withDefaults(\n  defineProps<{\n    variant?: \"info\" | \"success\" | \"warning\" | \"danger\";\n    title?: string;\n  }>(),\n  { variant: \"info\", title: undefined },\n);\n\nconst base = \"flex gap-3 rounded-lg border p-4 text-sm text-ink\";\nconst variants = {\n  info: \"border-primary-line bg-primary-soft\",\n  success: \"border-success/30 bg-success/10\",\n  warning: \"border-warning/30 bg-warning/10\",\n  danger: \"border-danger/30 bg-danger/10\",\n};\nconst iconBase = \"mt-0.5 size-4 shrink-0\";\nconst iconVariants = {\n  info: \"text-primary\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  danger: \"text-danger\",\n};\nconst icons = {\n  info: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 16v-4M12 8h.01\",\n  success: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM8.5 12l2.5 2.5 4.5-5\",\n  warning: \"M12 3.5 2.5 20h19L12 3.5ZM12 10v4M12 17h.01\",\n  danger: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM15 9l-6 6M9 9l6 6\",\n};\nconst content = \"grid gap-1\";\nconst titleClass = \"font-semibold\";\nconst body = \"text-ink\";\n</script>\n\n<template>\n  <div role=\"alert\" :class=\"[base, variants[props.variant]]\">\n    <svg\n      :class=\"[iconBase, iconVariants[props.variant]]\"\n      viewBox=\"0 0 24 24\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      stroke-width=\"1.5\"\n      stroke-linecap=\"round\"\n      stroke-linejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path :d=\"icons[props.variant]\" />\n    </svg>\n    <div :class=\"content\">\n      <p v-if=\"props.title\" :class=\"titleClass\">{{ props.title }}</p>\n      <div :class=\"body\"><slot /></div>\n    </div>\n  </div>\n</template>\n"
+    },
+    "svelte": {
+      "file": "Alert.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Alert.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLAttributes } from \"svelte/elements\";\n\n  const base = \"flex gap-3 rounded-lg border p-4 text-sm text-ink\";\n  const variants = {\n    info: \"border-primary-line bg-primary-soft\",\n    success: \"border-success/30 bg-success/10\",\n    warning: \"border-warning/30 bg-warning/10\",\n    danger: \"border-danger/30 bg-danger/10\",\n  };\n  const iconBase = \"mt-0.5 size-4 shrink-0\";\n  const iconVariants = {\n    info: \"text-primary\",\n    success: \"text-success\",\n    warning: \"text-warning\",\n    danger: \"text-danger\",\n  };\n  const icons = {\n    info: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 16v-4M12 8h.01\",\n    success: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM8.5 12l2.5 2.5 4.5-5\",\n    warning: \"M12 3.5 2.5 20h19L12 3.5ZM12 10v4M12 17h.01\",\n    danger: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM15 9l-6 6M9 9l6 6\",\n  };\n  const content = \"grid gap-1\";\n  const titleClass = \"font-semibold\";\n  const body = \"text-ink\";\n\n  type Props = Omit<HTMLAttributes<HTMLDivElement>, \"title\"> & {\n    variant?: keyof typeof variants;\n    title?: string;\n    children?: Snippet;\n  };\n\n  let {\n    variant = \"info\",\n    title,\n    role = \"alert\",\n    class: className,\n    children,\n    ...rest\n  }: Props = $props();\n</script>\n\n<div {role} class={[base, variants[variant], className]} {...rest}>\n  <svg\n    class={[iconBase, iconVariants[variant]]}\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    stroke-width=\"1.5\"\n    stroke-linecap=\"round\"\n    stroke-linejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d={icons[variant]} />\n  </svg>\n  <div class={content}>\n    {#if title}\n      <p class={titleClass}>{title}</p>\n    {/if}\n    <div class={body}>{@render children?.()}</div>\n  </div>\n</div>\n"
+    },
+    "astro": {
+      "file": "Alert.astro",
+      "deps": [],
+      "target": "src/components/markas/Alert.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base = \"flex gap-3 rounded-lg border p-4 text-sm text-ink\";\nconst variants = {\n  info: \"border-primary-line bg-primary-soft\",\n  success: \"border-success/30 bg-success/10\",\n  warning: \"border-warning/30 bg-warning/10\",\n  danger: \"border-danger/30 bg-danger/10\",\n};\nconst iconBase = \"mt-0.5 size-4 shrink-0\";\nconst iconVariants = {\n  info: \"text-primary\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  danger: \"text-danger\",\n};\nconst icons = {\n  info: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 16v-4M12 8h.01\",\n  success: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM8.5 12l2.5 2.5 4.5-5\",\n  warning: \"M12 3.5 2.5 20h19L12 3.5ZM12 10v4M12 17h.01\",\n  danger: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM15 9l-6 6M9 9l6 6\",\n};\nconst content = \"grid gap-1\";\nconst titleClass = \"font-semibold\";\nconst body = \"text-ink\";\n\ntype Props = Omit<HTMLAttributes<\"div\">, \"title\"> & {\n  variant?: keyof typeof variants;\n  title?: string;\n};\n\nconst {\n  variant = \"info\",\n  title,\n  role = \"alert\",\n  class: className,\n  ...rest\n} = Astro.props;\n---\n\n<div role={role} class:list={[base, variants[variant], className]} {...rest}>\n  <svg\n    class:list={[iconBase, iconVariants[variant]]}\n    viewBox=\"0 0 24 24\"\n    fill=\"none\"\n    stroke=\"currentColor\"\n    stroke-width=\"1.5\"\n    stroke-linecap=\"round\"\n    stroke-linejoin=\"round\"\n    aria-hidden=\"true\"\n  >\n    <path d={icons[variant]}></path>\n  </svg>\n  <div class={content}>\n    {title && <p class={titleClass}>{title}</p>}\n    <div class={body}><slot /></div>\n  </div>\n</div>\n"
+    },
+    "angular": {
+      "file": "alert.component.ts",
+      "deps": [],
+      "target": "src/app/markas/alert.component.ts",
+      "code": "import {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n} from \"@angular/core\";\n\nconst base = \"flex gap-3 rounded-lg border p-4 text-sm text-ink\";\nconst variants = {\n  info: \"border-primary-line bg-primary-soft\",\n  success: \"border-success/30 bg-success/10\",\n  warning: \"border-warning/30 bg-warning/10\",\n  danger: \"border-danger/30 bg-danger/10\",\n};\nconst iconBase = \"mt-0.5 size-4 shrink-0\";\nconst iconVariants = {\n  info: \"text-primary\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  danger: \"text-danger\",\n};\nconst icons = {\n  info: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 16v-4M12 8h.01\",\n  success: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM8.5 12l2.5 2.5 4.5-5\",\n  warning: \"M12 3.5 2.5 20h19L12 3.5ZM12 10v4M12 17h.01\",\n  danger: \"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM15 9l-6 6M9 9l6 6\",\n};\nconst content = \"grid gap-1\";\nconst titleClass = \"font-semibold\";\nconst body = \"text-ink\";\n\nexport type AlertVariant = keyof typeof variants;\n\n/**\n * Host stays out of layout (display: contents). role, title, and class move to the alert box,\n * so the host attributes are cleared (a title on the host would become a tooltip).\n */\n@Component({\n  selector: \"markas-alert\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { class: \"contents\", \"[attr.role]\": \"null\", \"[attr.title]\": \"null\" },\n  template: `\n    <div [attr.role]=\"role()\" [class]=\"classes()\">\n      <svg\n        [class]=\"iconClasses()\"\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        stroke-width=\"1.5\"\n        stroke-linecap=\"round\"\n        stroke-linejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path [attr.d]=\"icon()\" />\n      </svg>\n      <div [class]=\"content\">\n        @if (title()) {\n          <p [class]=\"titleClass\">{{ title() }}</p>\n        }\n        <div [class]=\"body\"><ng-content /></div>\n      </div>\n    </div>\n  `,\n})\nexport class Alert {\n  readonly variant = input<AlertVariant>(\"info\");\n  readonly title = input<string>();\n  readonly role = input(\"alert\");\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly content = content;\n  protected readonly titleClass = titleClass;\n  protected readonly body = body;\n  protected readonly classes = computed(() =>\n    [base, variants[this.variant()], this.userClass()]\n      .filter(Boolean)\n      .join(\" \"),\n  );\n  protected readonly iconClasses = computed(\n    () => `${iconBase} ${iconVariants[this.variant()]}`,\n  );\n  protected readonly icon = computed(() => icons[this.variant()]);\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "variant",
+      "type": "'info' | 'success' | 'warning' | 'danger'",
+      "default": "info",
+      "description": "Background, border, and icon color."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "default": "-",
+      "description": "Bold heading above the body. Pass the body through the slot or children."
+    },
+    {
+      "name": "role",
+      "type": "'alert' | 'status'",
+      "default": "alert",
+      "description": "Native role attribute. Use status for non-urgent information so screen readers do not interrupt."
+    }
+  ],
+  "a11y": [
+    "Defaults to role alert, so screen readers announce an alert that appears after page load right away.",
+    "Set role status for non-urgent information.",
+    "The icon is decorative (aria-hidden). Meaning is carried by the title and text.",
+    "Title and body use the ink color, so contrast meets AA in light and dark mode."
+  ],
+  "ai": {
+    "whenToUse": "Telling users something important about the page content, such as a form error or a nearly full quota.",
+    "rules": [
+      "Use danger only for failures that need action",
+      "For short feedback after an action use Toast, not Alert",
+      "Do not stack more than two alerts in one area"
+    ]
+  },
+  "addedAt": "2026-11-04",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Pesan penting di dalam halaman dengan varian info, success, warning, dan danger.",
+      "props": {
+        "variant": "Warna latar, border, dan ikon.",
+        "title": "Judul tebal di atas isi. Isi alert lewat slot atau children.",
+        "role": "Atribut role native. Pakai status untuk info yang tidak mendesak agar pembaca layar tidak menyela."
+      },
+      "a11y": [
+        "Default role alert, jadi pembaca layar langsung membacakan alert yang muncul setelah halaman dimuat.",
+        "Isi role status untuk informasi yang tidak mendesak.",
+        "Ikon hanya hiasan (aria-hidden), makna tetap dibawa oleh judul dan teks.",
+        "Judul dan isi memakai warna ink sehingga kontras AA di mode terang dan gelap."
+      ],
+      "ai": {
+        "whenToUse": "Memberi tahu hal penting yang berkaitan dengan isi halaman, misalnya error form atau kuota hampir habis.",
+        "rules": [
+          "Gunakan danger hanya untuk kegagalan yang butuh tindakan",
+          "Untuk umpan balik singkat setelah aksi gunakan Toast, bukan Alert",
+          "Jangan menumpuk lebih dari dua alert di satu area"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.alert title=\"Pembaruan tersedia\" role=\"status\">Versi 2.1 bisa dipasang kapan saja.</x-markas.alert>\n<x-markas.alert variant=\"danger\" title=\"Gagal menyimpan\">Periksa koneksi internet lalu coba lagi.</x-markas.alert>\n```\n\n## React\n\n```tsx\nimport { Alert } from \"@/components/markas/Alert\";\n\n<Alert title=\"Pembaruan tersedia\" role=\"status\">\n  Versi 2.1 bisa dipasang kapan saja.\n</Alert>\n<Alert variant=\"danger\" title=\"Gagal menyimpan\">\n  Periksa koneksi internet lalu coba lagi.\n</Alert>\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport Alert from \"@/components/markas/Alert.vue\";\n</script>\n\n<template>\n  <Alert title=\"Pembaruan tersedia\" role=\"status\">\n    Versi 2.1 bisa dipasang kapan saja.\n  </Alert>\n  <Alert variant=\"danger\" title=\"Gagal menyimpan\">\n    Periksa koneksi internet lalu coba lagi.\n  </Alert>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Alert from \"$lib/components/markas/Alert.svelte\";\n</script>\n\n<Alert title=\"Update available\" role=\"status\">\n  Version 2.1 can be installed at any time.\n</Alert>\n<Alert variant=\"danger\" title=\"Could not save\">\n  Check your internet connection and try again.\n</Alert>\n```\n\n## Astro\n\n```astro\n---\nimport Alert from \"@/components/markas/Alert.astro\";\n---\n\n<Alert title=\"Update available\" role=\"status\">\n  Version 2.1 can be installed at any time.\n</Alert>\n<Alert variant=\"danger\" title=\"Could not save\">\n  Check your internet connection and try again.\n</Alert>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Alert } from \"./markas/alert.component\";\n\n@Component({\n  selector: \"app-status\",\n  imports: [Alert],\n  template: `\n    <markas-alert title=\"Update available\" role=\"status\">\n      Version 2.1 can be installed at any time.\n    </markas-alert>\n    <markas-alert variant=\"danger\" title=\"Could not save\">\n      Check your internet connection and try again.\n    </markas-alert>\n  `,\n})\nexport class Status {}\n```\n\n## Catatan\n\n- Default `role=\"alert\"` langsung dibacakan pembaca layar. Untuk info yang tidak mendesak, isi `role=\"status\"`.\n- Tanpa JavaScript, jadi versi Blade tidak butuh Alpine.js.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.alert title=\"Update available\" role=\"status\">Version 2.1 can be installed at any time.</x-markas.alert>\n<x-markas.alert variant=\"danger\" title=\"Could not save\">Check your internet connection and try again.</x-markas.alert>\n```\n\n## React\n\n```tsx\nimport { Alert } from \"@/components/markas/Alert\";\n\n<Alert title=\"Update available\" role=\"status\">\n  Version 2.1 can be installed at any time.\n</Alert>\n<Alert variant=\"danger\" title=\"Could not save\">\n  Check your internet connection and try again.\n</Alert>\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport Alert from \"@/components/markas/Alert.vue\";\n</script>\n\n<template>\n  <Alert title=\"Update available\" role=\"status\">\n    Version 2.1 can be installed at any time.\n  </Alert>\n  <Alert variant=\"danger\" title=\"Could not save\">\n    Check your internet connection and try again.\n  </Alert>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Alert from \"$lib/components/markas/Alert.svelte\";\n</script>\n\n<Alert title=\"Update available\" role=\"status\">\n  Version 2.1 can be installed at any time.\n</Alert>\n<Alert variant=\"danger\" title=\"Could not save\">\n  Check your internet connection and try again.\n</Alert>\n```\n\n## Astro\n\n```astro\n---\nimport Alert from \"@/components/markas/Alert.astro\";\n---\n\n<Alert title=\"Update available\" role=\"status\">\n  Version 2.1 can be installed at any time.\n</Alert>\n<Alert variant=\"danger\" title=\"Could not save\">\n  Check your internet connection and try again.\n</Alert>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Alert } from \"./markas/alert.component\";\n\n@Component({\n  selector: \"app-status\",\n  imports: [Alert],\n  template: `\n    <markas-alert title=\"Update available\" role=\"status\">\n      Version 2.1 can be installed at any time.\n    </markas-alert>\n    <markas-alert variant=\"danger\" title=\"Could not save\">\n      Check your internet connection and try again.\n    </markas-alert>\n  `,\n})\nexport class Status {}\n```\n\n## Notes\n\n- The default `role=\"alert\"` is announced by screen readers right away. For non-urgent information, set `role=\"status\"`.\n- No JavaScript, so the Blade version does not need Alpine.js.\n"
+}

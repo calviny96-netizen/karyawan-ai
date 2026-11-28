@@ -1,0 +1,35 @@
+{
+  "name": "lumen",
+  "accent": "indigo",
+  "title": "Lumen",
+  "headline": {
+    "en": "B2B Sales CRM",
+    "id": "CRM Penjualan B2B"
+  },
+  "description": {
+    "en": "Lumen is a sales CRM for B2B sales teams, distributors, and logistics companies: move deals through a pipeline, keep customer profiles, follow up on invoices, hit monthly targets, and plan projects, meetings, and reports.",
+    "id": "Lumen adalah CRM penjualan untuk tim sales B2B, distributor, dan perusahaan logistik: gerakkan deal di pipeline, simpan profil pelanggan, tagih invoice, kejar target bulanan, serta atur proyek, jadwal, dan laporan."
+  },
+  "sectors": {
+    "en": ["B2B sales", "Distributors", "Logistics"],
+    "id": ["Sales B2B", "Distributor", "Logistik"]
+  },
+  "components": [
+    "avatar",
+    "badge",
+    "button",
+    "card",
+    "checkbox",
+    "drawer",
+    "dropdown-menu",
+    "input",
+    "modal",
+    "progress",
+    "select",
+    "switch",
+    "tabs",
+    "toast",
+    "toggle-group"
+  ],
+  "addedAt": "2026-11-05"
+}

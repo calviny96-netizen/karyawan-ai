@@ -1,0 +1,20 @@
+{
+  "name": "konsultan",
+  "accent": "green",
+  "kind": "page",
+  "title": "Pranata",
+  "headline": {
+    "en": "Consulting Firm Website",
+    "id": "Website Firma Konsultan"
+  },
+  "description": {
+    "en": "Pranata is a website for business consulting, financial advisory, and law firms: present services and practice areas by industry, back them with case studies and client testimonials, and turn visitors into consultation requests.",
+    "id": "Pranata adalah website untuk konsultan bisnis, penasihat keuangan, dan firma hukum: sajikan layanan dan bidang praktik per industri, perkuat dengan studi kasus dan testimoni klien, lalu ubah pengunjung menjadi permintaan konsultasi."
+  },
+  "sectors": {
+    "en": ["Business consulting", "Financial advisory", "Law firms"],
+    "id": ["Konsultan bisnis", "Penasihat keuangan", "Firma hukum"]
+  },
+  "components": ["button", "input", "select", "textarea", "toast"],
+  "addedAt": "2026-11-09"
+}

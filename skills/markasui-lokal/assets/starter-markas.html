@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard MarkasUI</title>
+<!-- STARTER VANILLA MarkasUI (tanpa React, tanpa build) — kelas komponen disalin dari registry lokal
+     skills/markasui-lokal/registry/<nama>.json (python3 tools/markas.py ambil <nama>). Token = versi PM. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/instrument-sans@5.1.0/index.css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.0.0"></script>
+<style type="text/tailwindcss">
+/* MarkasUI token → versi PM Kantor AI (Instrument Sans, latar #F9FAFB, kartu putih border #E5E7EB,
+   radius 12px, aksen #3B82F6, kartu utama gradient amber).
+   Pakai: tempel ISI file ini ke <style type="text/tailwindcss"> (HTML satu file, Tailwind browser 4.0.0)
+   atau impor setelah tailwindcss di proyek build (JANGAN tulis kata at-import di komentar: Tailwind browser v4.0 ikut membacanya dan gagal kompilasi). Semua kelas komponen MarkasUI (bg-canvas, bg-surface,
+   border-line, text-ink, text-muted, text-faint, bg-primary, text-on-primary, bg-subtle, shadow-overlay, ...)
+   otomatis memakai warna PM. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --markas-canvas: #F9FAFB;
+  --markas-surface: #FFFFFF;
+  --markas-subtle: #F3F4F6;
+  --markas-line: #E5E7EB;
+  --markas-ink: #111827;
+  --markas-muted: #4B5563;
+  --markas-faint: #6B7280;
+  --markas-primary: #3B82F6;
+  --markas-primary-strong: #2563EB;
+  --markas-on-primary: #FFFFFF;
+  --markas-primary-soft: #EFF6FF;
+  --markas-primary-line: #BFDBFE;
+  --markas-success: #16A34A;
+  --markas-warning: #B45309;
+  --markas-danger: #DC2626;
+  --markas-amber-from: #F59E0B;
+  --markas-amber-to: #FBBF24;
+}
+
+.dark {
+  --markas-canvas: #0B1220;
+  --markas-surface: #111827;
+  --markas-subtle: #1F2937;
+  --markas-line: #263244;
+  --markas-ink: #F3F4F6;
+  --markas-muted: #9CA3AF;
+  --markas-faint: #8B95A5;
+  --markas-primary: #60A5FA;
+  --markas-primary-strong: #93C5FD;
+  --markas-on-primary: #0B1220;
+  --markas-primary-soft: #172554;
+  --markas-primary-line: #1E40AF;
+  --markas-success: #4ADE80;
+  --markas-warning: #FBBF24;
+  --markas-danger: #F87171;
+}
+
+@theme {
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 12px;
+  --shadow-overlay: 0 8px 24px rgb(17 24 39 / 0.08), 0 1px 2px rgb(17 24 39 / 0.04);
+}
+
+@theme inline {
+  --color-canvas: var(--markas-canvas);
+  --color-surface: var(--markas-surface);
+  --color-subtle: var(--markas-subtle);
+  --color-line: var(--markas-line);
+  --color-ink: var(--markas-ink);
+  --color-muted: var(--markas-muted);
+  --color-faint: var(--markas-faint);
+  --color-primary: var(--markas-primary);
+  --color-primary-strong: var(--markas-primary-strong);
+  --color-on-primary: var(--markas-on-primary);
+  --color-primary-soft: var(--markas-primary-soft);
+  --color-primary-line: var(--markas-primary-line);
+  --color-success: var(--markas-success);
+  --color-warning: var(--markas-warning);
+  --color-danger: var(--markas-danger);
+  /* alias nama lama starter dashboard-crm-html */
+  --color-bg: var(--markas-canvas);
+  --color-card: var(--markas-surface);
+  --color-accent: var(--markas-primary);
+  --color-accent-soft: var(--markas-primary-soft);
+  --color-amber-from: var(--markas-amber-from);
+  --color-amber-to: var(--markas-amber-to);
+}
+
+@utility card-hero {
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--markas-amber-from), var(--markas-amber-to));
+}
+
+/* ── IFRAME CRM Page: penyesuaian wajib komponen MarkasUI ──
+   Toast MarkasUI = fixed bottom-4 → di iframe setinggi konten jatuh ke dasar halaman (tak terlihat).
+   Pindahkan ke bagian iframe yang sedang terlihat (--vb-top diisi IFRAME kit). */
+[aria-live="polite"].fixed, .markas-toaster {
+  top: calc(var(--vb-top, 0px) + 16px) !important;
+  bottom: auto !important;
+}
+html, body { background: var(--markas-canvas); color: var(--markas-ink); font-family: var(--font-sans); }
+/* WAJIB untuk IFRAME.lift(): body digeser ke posisi iframe semula lewat left/top → harus positioned. */
+body { position: relative; }
+
+</style>
+</head>
+<body class="bg-canvas text-ink antialiased">
+<div id="root" class="mx-auto grid max-w-6xl gap-6 p-4 sm:p-6">
+
+  <!-- header: TIDAK sticky (iframe setinggi konten) -->
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <div class="grid gap-1">
+      <p class="font-mono text-[11px] uppercase tracking-[0.2em] text-faint">CRM Page · Bulan ini</p>
+      <h1 class="text-xl font-semibold text-ink">Ringkasan Penjualan</h1>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" data-buka="filter" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink hover:bg-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg>Filter</button>
+    </div>
+  </header>
+
+  <!-- KPI: kartu utama amber + kartu Markas (border, tanpa shadow) -->
+  <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" id="kpi"></section>
+
+  <!-- Tabel Markas (registry: table) -->
+  <section class="grid gap-3">
+    <div class="flex items-center justify-between"><h2 class="text-base font-semibold">Quotation</h2><p class="text-sm text-muted" id="jumlah"></p></div>
+    <div class="overflow-x-auto rounded-xl border border-line bg-surface" role="region" aria-label="Tabel quotation" tabindex="0">
+      <table class="w-full border-collapse text-sm">
+        <thead><tr class="bg-subtle text-left text-sm font-medium text-muted">
+          <th class="px-4 py-3 font-medium whitespace-nowrap">Klien</th><th class="px-4 py-3 font-medium whitespace-nowrap">Sales</th>
+          <th class="px-4 py-3 font-medium whitespace-nowrap">Status</th><th class="px-4 py-3 text-right font-medium whitespace-nowrap">Nilai</th></tr></thead>
+        <tbody id="baris"></tbody>
+      </table>
+    </div>
+    <div id="kosong" hidden class="grid place-items-center gap-1 rounded-xl border border-dashed border-line bg-surface p-10 text-center">
+      <p class="font-semibold">Data belum diterima</p><p class="text-sm text-muted">Halaman menunggu data dari CRM Page.</p></div>
+  </section>
+</div>
+
+<!-- Modal Markas (registry: modal) — native <dialog> + IFRAME.lift -->
+<dialog id="detail" aria-labelledby="detail-title" class="m-auto w-full max-w-lg rounded-xl border border-line bg-surface p-0 text-ink shadow-overlay backdrop:bg-ink/40">
+  <div class="grid gap-4 p-6">
+    <div class="flex items-start justify-between gap-4">
+      <h2 id="detail-title" class="text-lg font-semibold text-ink">Detail</h2>
+      <form method="dialog"><button type="submit" aria-label="Tutup" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-subtle hover:text-ink">
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></form>
+    </div>
+    <div class="grid gap-2 text-sm text-muted" id="detail-isi"></div>
+    <form method="dialog" class="flex flex-wrap justify-end gap-2">
+      <button type="submit" value="batal" class="inline-flex h-10 items-center rounded-lg border border-line bg-surface px-4 text-sm font-medium text-ink hover:bg-subtle">Batal</button>
+      <button type="submit" value="simpan" class="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-on-primary hover:bg-primary-strong">Tandai follow-up</button>
+    </form>
+  </div>
+</dialog>
+
+<!-- Drawer Markas (registry: drawer) -->
+<dialog id="filter" aria-labelledby="filter-title" class="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-sm border-l border-line bg-surface p-0 text-ink shadow-overlay transition-transform duration-200 ease-out backdrop:bg-ink/40 starting:open:translate-x-full motion-reduce:transition-none">
+  <div class="flex h-full flex-col gap-4 p-6">
+    <div class="flex items-start justify-between gap-4"><h2 id="filter-title" class="text-lg font-semibold">Filter</h2>
+      <form method="dialog"><button type="submit" aria-label="Tutup" class="inline-flex size-8 items-center justify-center rounded-md text-muted hover:bg-subtle">✕</button></form></div>
+    <div class="flex-1 overflow-y-auto text-sm text-muted">
+      <label class="grid gap-1.5"><span class="text-sm font-medium text-ink">Cari klien</span>
+        <input id="q" class="h-10 rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-primary" placeholder="Nama klien"></label>
+    </div>
+    <form method="dialog" class="flex justify-end gap-2"><button type="submit" value="ok" class="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-on-primary hover:bg-primary-strong">Terapkan</button></form>
+  </div>
+</dialog>
+
+<!-- Toast region Markas (registry: toast) — posisi diikat ke area terlihat lewat --vb-top (lihat markas-pm.css) -->
+<div aria-live="polite" aria-label="Notifikasi" class="markas-toaster pointer-events-none fixed right-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2" id="toaster"></div>
+
+<script>
+/* ═════════ IFRAME KIT (sama dengan dashboard-crm-html/assets/starter.html) ═════════ */
+const IFRAME = (() => {
+  let lifted = null;
+  const frameEl = () => { try { return window.frameElement; } catch { return null; } };
+  function lift() {
+    const frame = frameEl();
+    if (!frame || lifted) return;
+    const app = document.getElementById("root");
+    const scrolls = [];
+    for (let el = frame.parentElement; el; el = el.parentElement) if (el.scrollTop) scrolls.push([el, el.scrollTop]);
+    const pdoc = frame.ownerDocument, win = pdoc.defaultView, r = frame.getBoundingClientRect();
+    const html = document.documentElement, body = document.body;
+    const view = { top: Math.max(0, r.top), bottom: Math.min(win.innerHeight, r.bottom), left: Math.max(0, r.left), right: Math.min(win.innerWidth, r.right) };
+    for (let el = frame.parentElement; el && el !== pdoc.documentElement; el = el.parentElement) {
+      const cs = win.getComputedStyle(el);
+      if (!/auto|scroll|hidden|clip/.test(cs.overflowX + cs.overflowY)) continue;
+      const b = el.getBoundingClientRect();
+      view.top = Math.max(view.top, b.top); view.bottom = Math.min(view.bottom, b.bottom);
+      view.left = Math.max(view.left, b.left); view.right = Math.min(view.right, b.right);
+    }
+    const midX = (view.left + view.right) / 2;   // buang bagian yang tertutup navbar induk
+    while (view.top < view.bottom && pdoc.elementFromPoint(midX, view.top + 0.5) !== frame) view.top += 1;
+    while (view.bottom > view.top && pdoc.elementFromPoint(midX, view.bottom - 0.5) !== frame) view.bottom -= 1;
+    const holder = pdoc.createElement("div");      // pengganti agar tata letak induk tidak kempis
+    holder.setAttribute("aria-hidden", "true");
+    holder.style.cssText = `display:block;width:${r.width}px;height:${frame.offsetHeight}px;background:${getComputedStyle(body).backgroundColor}`;
+    frame.before(holder);
+    lifted = { frame, holder, css: frame.style.cssText, htmlCss: html.style.cssText, bodyCss: body.style.cssText,
+               scrolls, winY: win.scrollY, innerY: window.scrollY, app, appClip: app?.style.clipPath };
+    [["position", "fixed"], ["top", "0"], ["left", "0"], ["margin", "0"], ["width", "100vw"], ["height", "100vh"],
+     ["min-height", "100vh"], ["max-height", "100vh"], ["z-index", "2147483000"], ["background", "transparent"]]
+      .forEach(([k, v]) => frame.style.setProperty(k, v, "important"));
+    html.style.background = "transparent";
+    Object.assign(body.style, { background: "transparent", left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px` });
+    window.scrollTo(0, 0);
+    if (app) {  // hanya #root yang dipotong; portal (dialog, toast, popover) tidak
+      const b = app.getBoundingClientRect();
+      app.style.clipPath = `inset(${Math.max(0, view.top - b.top)}px ${Math.max(0, b.right - view.right)}px ${Math.max(0, b.bottom - view.bottom)}px ${Math.max(0, view.left - b.left)}px)`;
+    }
+    document.documentElement.style.setProperty("--vb-top", "0px");
+  }
+  function drop() {
+    if (!lifted) return;
+    const { frame, holder, css, htmlCss, bodyCss, scrolls, winY, innerY, app, appClip } = lifted;
+    lifted = null;
+    if (app) app.style.clipPath = appClip || "";
+    document.documentElement.style.cssText = htmlCss;
+    document.body.style.cssText = bodyCss;
+    // Ukur ulang tinggi konten SETELAH body kembali normal. Jangan pakai tinggi yang dicatat induk selama lift
+    // (body sedang digeser left/top → tinggi melar, dan auto-resize induk tidak bisa mengecil lagi).
+    const tinggi = document.documentElement.offsetHeight;
+    frame.style.cssText = css;
+    if (frame.style.height) frame.style.height = tinggi + "px";
+    holder.remove();
+    window.scrollTo(0, innerY);
+    scrolls.forEach(([el, y]) => { el.scrollTop = y; });
+    frame.ownerDocument.defaultView.scrollTo(0, winY);
+    syncTop();
+  }
+  /* Bagian atas iframe yang sedang terlihat (koordinat dokumen iframe). */
+  function visibleTop() {
+    const frame = frameEl();
+    if (!frame) return window.scrollY || 0;
+    if (lifted) return 0;
+    try {
+      const win = frame.ownerDocument.defaultView, r = frame.getBoundingClientRect();
+      let top = 0;
+      for (let el = frame.parentElement; el; el = el.parentElement) {
+        const cs = win.getComputedStyle(el);
+        if (/(auto|scroll|overlay)/.test(cs.overflowY)) { top = Math.max(top, el.getBoundingClientRect().top); break; }
+      }
+      return Math.max(0, top - r.top);
+    } catch { return 0; }
+  }
+  function syncTop() { document.documentElement.style.setProperty("--vb-top", Math.round(visibleTop()) + "px"); }
+  function watch() {
+    syncTop();
+    window.addEventListener("resize", syncTop);
+    try { frameEl()?.ownerDocument.addEventListener("scroll", syncTop, true); } catch {}
+  }
+  return { lift, drop, watch, visibleTop, get lifted() { return !!lifted; } };
+})();
+IFRAME.watch();
+
+
+/* Native <dialog> Markas + iframe: SELALU buka lewat bukaDialog() — lift dulu, baru showModal();
+   drop otomatis di event "close" (X, Batal, Escape, klik backdrop, submit form method=dialog). */
+const NOLIFT = location.hash.includes("nolift");   // hanya untuk uji pembanding
+function bukaDialog(dlg) {
+  if (dlg.open) return;
+  if (!NOLIFT) IFRAME.lift();
+  dlg.showModal();
+}
+document.querySelectorAll("dialog").forEach((dlg) => {
+  dlg.addEventListener("close", () => IFRAME.drop());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });   // klik backdrop
+});
+document.querySelectorAll("[data-buka]").forEach((b) => b.addEventListener("click", () => bukaDialog(document.getElementById(b.dataset.buka))));
+
+function toast(judul, varian = "success") {
+  const el = document.createElement("div");
+  el.className = "pointer-events-auto flex items-start gap-3 rounded-lg border bg-surface p-4 text-sm text-ink shadow-overlay transition-[opacity,translate] duration-200 ease-out starting:translate-y-2 starting:opacity-0 " + (varian === "danger" ? "border-danger/40" : "border-success/40");
+  el.setAttribute("role", "status");
+  el.textContent = judul;
+  document.getElementById("toaster").append(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+/* ═════════ BAGIAN 1 — data (kontrak dashboard-auto-audit: window.__CRM_PAGE_DATA__ / event crm-page-data) ═════════ */
+const DEMO = [
+  { klien: "PT Sinar Jaya", sales: "Dewi", status: "Deal", nilai: 48500000 },
+  { klien: "CV Maju Bersama", sales: "Andi", status: "Negosiasi", nilai: 21000000 },
+  { klien: "Toko Berkah", sales: "Dewi", status: "Follow-up", nilai: 7600000 },
+  { klien: "PT Arunika", sales: "Raka", status: "Deal", nilai: 33250000 },
+  { klien: "Klinik Sehat", sales: "Andi", status: "Hilang", nilai: 12000000 },
+  { klien: "UD Sentosa", sales: "Raka", status: "Negosiasi", nilai: 18900000 },
+];
+function barisDariPayload(p) {
+  const c = p?.current_version?.content ?? p?.content ?? p;
+  const data = typeof c === "string" ? (() => { try { return JSON.parse(c); } catch { return null; } })() : c;
+  const arr = Array.isArray(data) ? data : (data?.quotation || data?.rows || []);
+  return arr.filter(Boolean).map((r) => ({ klien: r.klien ?? r.client ?? "-", sales: r.sales ?? "-", status: r.status ?? "-", nilai: Number(r.nilai ?? r.value ?? 0) }));
+}
+
+/* ═════════ BAGIAN 2 — render ═════════ */
+const rp = (n) => "Rp " + Math.round(n).toLocaleString("id-ID");
+const BADGE = { Deal: "border-success/30 bg-success/10", Negosiasi: "border-primary-line bg-primary-soft", "Follow-up": "border-warning/30 bg-warning/10", Hilang: "border-danger/30 bg-danger/10" };
+const DOT = { Deal: "bg-success", Negosiasi: "bg-primary", "Follow-up": "bg-warning", Hilang: "bg-danger" };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let ROWS = [];
+function render(rows) {
+  ROWS = rows;
+  const q = document.getElementById("q").value.toLowerCase();
+  const tampil = rows.filter((r) => r.klien.toLowerCase().includes(q));
+  document.getElementById("kosong").hidden = rows.length > 0;
+  const total = rows.reduce((a, r) => a + r.nilai, 0), deal = rows.filter((r) => r.status === "Deal");
+  const kartu = (judul, nilai, ket) => `<article class="grid gap-1.5 rounded-xl border border-line bg-surface p-6"><p class="text-sm text-muted">${judul}</p><p class="text-2xl font-semibold">${nilai}</p><p class="text-xs text-faint">${ket}</p></article>`;
+  document.getElementById("kpi").innerHTML =
+    `<article class="card-hero grid gap-1.5 p-6"><p class="text-sm/none opacity-90">Total pipeline</p><p class="text-2xl font-semibold">${rp(total)}</p><p class="text-xs opacity-90">${rows.length} quotation</p></article>` +
+    kartu("Deal", deal.length, rp(deal.reduce((a, r) => a + r.nilai, 0))) +
+    kartu("Win rate", rows.length ? Math.round((deal.length / rows.length) * 100) + "%" : "-", "dari semua quotation") +
+    kartu("Rata-rata nilai", rows.length ? rp(total / rows.length) : "-", "per quotation");
+  document.getElementById("jumlah").textContent = `${tampil.length} dari ${rows.length}`;
+  document.getElementById("baris").innerHTML = tampil.map((r, i) => `<tr data-i="${rows.indexOf(r)}" tabindex="0" class="cursor-pointer border-t border-line transition-colors hover:bg-subtle/50">
+    <td class="px-4 py-3 whitespace-nowrap">${esc(r.klien)}</td><td class="px-4 py-3 whitespace-nowrap text-muted">${esc(r.sales)}</td>
+    <td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${BADGE[r.status] || "border-line bg-subtle"}"><span class="size-1.5 rounded-full ${DOT[r.status] || "bg-muted"}"></span>${esc(r.status)}</span></td>
+    <td class="px-4 py-3 text-right whitespace-nowrap tabular-nums">${rp(r.nilai)}</td></tr>`).join("");
+}
+document.getElementById("baris").addEventListener("click", (e) => {
+  const tr = e.target.closest("tr[data-i]"); if (!tr) return;
+  const r = ROWS[tr.dataset.i];
+  document.getElementById("detail-title").textContent = r.klien;
+  document.getElementById("detail-isi").innerHTML = `<p>Sales: <b class="text-ink">${esc(r.sales)}</b></p><p>Status: <b class="text-ink">${esc(r.status)}</b></p><p>Nilai: <b class="text-ink">${rp(r.nilai)}</b></p>`;
+  bukaDialog(document.getElementById("detail"));
+});
+document.getElementById("detail").addEventListener("close", (e) => { if (e.target.returnValue === "simpan") toast("Ditandai untuk follow-up"); });
+document.getElementById("q").addEventListener("input", () => render(ROWS));
+
+/* ═════════ BAGIAN 3 — terima data ═════════ */
+function terima(p) { const rows = barisDariPayload(p); render(rows.length ? rows : (location.hash.includes("demo") ? DEMO : [])); }
+window.addEventListener("crm-page-data", (e) => terima(e.detail ?? window.__CRM_PAGE_DATA__));
+terima(window.__CRM_PAGE_DATA__);
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+ "guild_id": "1575552913655206019",
+ "roles": {
+  "CEO": "1575555406955159602",
+  "Rina": "1575555258187513909",
+  "Budi": "1575555313078378506"
+ },
+ "channels": {
+  "pengumuman": "1575555415595425892",
+  "tugas-rina": "1575555417508020405",
+  "tugas-budi": "1575555419340939264",
+  "tanya-pm": "1575555421576503429",
+  "diskusi-tim": "1575555427645661245",
+  "laporan": "1575555430430543942",
+  "log-bot": "1575555434457075763"
+ },
+ "categories": {
+  "🏢 KANTOR AI": "1575555412462272513",
+  "⚙️ SISTEM": "1575555432486019092"
+ },
+ "_catatan": "Server Discord kantor bersama (bukan rahasia). owner_id diisi per laptop oleh pemasang."
+}

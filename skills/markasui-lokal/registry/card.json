@@ -1,0 +1,111 @@
+{
+  "name": "card",
+  "title": "Card",
+  "description": "Card that groups content with an optional title, description, body, and footer.",
+  "category": "data",
+  "tags": [
+    "card",
+    "kartu",
+    "panel",
+    "container"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "card.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/card.blade.php",
+      "code": "@props([\n    'title' => null,\n    'description' => null,\n])\n\n@php\n    $base = 'grid gap-4 rounded-xl border border-line bg-surface p-6 text-ink';\n    $header = 'grid gap-1.5';\n    $titleClass = 'text-base font-semibold text-ink';\n    $descriptionClass = 'text-sm text-muted';\n    $body = 'text-sm text-ink';\n    $footerClass = 'flex flex-wrap items-center gap-2';\n@endphp\n\n<article {{ $attributes->class([$base]) }}>\n    @if ($title || $description)\n        <header class=\"{{ $header }}\">\n            @if ($title)\n                <h3 class=\"{{ $titleClass }}\">{{ $title }}</h3>\n            @endif\n            @if ($description)\n                <p class=\"{{ $descriptionClass }}\">{{ $description }}</p>\n            @endif\n        </header>\n    @endif\n    @if ($slot->isNotEmpty())\n        <div class=\"{{ $body }}\">{{ $slot }}</div>\n    @endif\n    @isset($footer)\n        <div class=\"{{ $footerClass }}\">{{ $footer }}</div>\n    @endisset\n</article>\n"
+    },
+    "react": {
+      "file": "Card.tsx",
+      "deps": [],
+      "target": "src/components/markas/Card.tsx",
+      "code": "import type { ComponentProps, ReactNode } from \"react\";\n\nconst base = \"grid gap-4 rounded-xl border border-line bg-surface p-6 text-ink\";\nconst header = \"grid gap-1.5\";\nconst titleClass = \"text-base font-semibold text-ink\";\nconst descriptionClass = \"text-sm text-muted\";\nconst body = \"text-sm text-ink\";\nconst footerClass = \"flex flex-wrap items-center gap-2\";\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type CardProps = Omit<ComponentProps<\"article\">, \"title\"> & {\n  title?: ReactNode;\n  description?: ReactNode;\n  footer?: ReactNode;\n};\n\nexport function Card({\n  title,\n  description,\n  footer,\n  className,\n  children,\n  ...props\n}: CardProps) {\n  return (\n    <article className={cx(base, className)} {...props}>\n      {(title || description) && (\n        <header className={header}>\n          {title && <h3 className={titleClass}>{title}</h3>}\n          {description && <p className={descriptionClass}>{description}</p>}\n        </header>\n      )}\n      {children != null && children !== false && (\n        <div className={body}>{children}</div>\n      )}\n      {footer && <div className={footerClass}>{footer}</div>}\n    </article>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Card.vue",
+      "deps": [],
+      "target": "src/components/markas/Card.vue",
+      "code": "<script setup lang=\"ts\">\nconst props = defineProps<{\n  title?: string;\n  description?: string;\n}>();\n\nconst base = \"grid gap-4 rounded-xl border border-line bg-surface p-6 text-ink\";\nconst header = \"grid gap-1.5\";\nconst titleClass = \"text-base font-semibold text-ink\";\nconst descriptionClass = \"text-sm text-muted\";\nconst body = \"text-sm text-ink\";\nconst footerClass = \"flex flex-wrap items-center gap-2\";\n</script>\n\n<template>\n  <article :class=\"base\">\n    <header v-if=\"props.title || props.description\" :class=\"header\">\n      <h3 v-if=\"props.title\" :class=\"titleClass\">{{ props.title }}</h3>\n      <p v-if=\"props.description\" :class=\"descriptionClass\">\n        {{ props.description }}\n      </p>\n    </header>\n    <div v-if=\"$slots.default\" :class=\"body\"><slot /></div>\n    <div v-if=\"$slots.footer\" :class=\"footerClass\"><slot name=\"footer\" /></div>\n  </article>\n</template>\n"
+    },
+    "svelte": {
+      "file": "Card.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Card.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLAttributes } from \"svelte/elements\";\n\n  const base =\n    \"grid gap-4 rounded-xl border border-line bg-surface p-6 text-ink\";\n  const header = \"grid gap-1.5\";\n  const titleClass = \"text-base font-semibold text-ink\";\n  const descriptionClass = \"text-sm text-muted\";\n  const body = \"text-sm text-ink\";\n  const footerClass = \"flex flex-wrap items-center gap-2\";\n\n  type Props = Omit<HTMLAttributes<HTMLElement>, \"title\"> & {\n    title?: string;\n    description?: string;\n    footer?: Snippet;\n    children?: Snippet;\n  };\n\n  let {\n    title,\n    description,\n    footer,\n    class: className,\n    children,\n    ...rest\n  }: Props = $props();\n</script>\n\n<article class={[base, className]} {...rest}>\n  {#if title || description}\n    <header class={header}>\n      {#if title}<h3 class={titleClass}>{title}</h3>{/if}\n      {#if description}<p class={descriptionClass}>{description}</p>{/if}\n    </header>\n  {/if}\n  {#if children}\n    <div class={body}>{@render children()}</div>\n  {/if}\n  {#if footer}\n    <div class={footerClass}>{@render footer()}</div>\n  {/if}\n</article>\n"
+    },
+    "astro": {
+      "file": "Card.astro",
+      "deps": [],
+      "target": "src/components/markas/Card.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base = \"grid gap-4 rounded-xl border border-line bg-surface p-6 text-ink\";\nconst header = \"grid gap-1.5\";\nconst titleClass = \"text-base font-semibold text-ink\";\nconst descriptionClass = \"text-sm text-muted\";\nconst body = \"text-sm text-ink\";\nconst footerClass = \"flex flex-wrap items-center gap-2\";\n\ntype Props = Omit<HTMLAttributes<\"article\">, \"title\"> & {\n  title?: string;\n  description?: string;\n};\n\nconst { title, description, class: className, ...rest } = Astro.props;\n---\n\n<article class:list={[base, className]} {...rest}>\n  {\n    (title || description) && (\n      <header class={header}>\n        {title && <h3 class={titleClass}>{title}</h3>}\n        {description && <p class={descriptionClass}>{description}</p>}\n      </header>\n    )\n  }\n  {\n    Astro.slots.has(\"default\") && (\n      <div class={body}>\n        <slot />\n      </div>\n    )\n  }\n  {\n    Astro.slots.has(\"footer\") && (\n      <div class={footerClass}>\n        <slot name=\"footer\" />\n      </div>\n    )\n  }\n</article>\n"
+    },
+    "angular": {
+      "file": "card.component.ts",
+      "deps": [],
+      "target": "src/app/markas/card.component.ts",
+      "code": "import {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  type ElementRef,\n  input,\n  signal,\n  viewChild,\n} from \"@angular/core\";\n\nconst base = \"grid gap-4 rounded-xl border border-line bg-surface p-6 text-ink\";\nconst header = \"grid gap-1.5\";\nconst titleClass = \"text-base font-semibold text-ink\";\nconst descriptionClass = \"text-sm text-muted\";\nconst body = \"text-sm text-ink\";\nconst footerClass = \"flex flex-wrap items-center gap-2\";\n\nconst hasContent = (element: HTMLElement) =>\n  element.childElementCount > 0 || (element.textContent ?? \"\").trim() !== \"\";\n\n/**\n * Attribute selector on a native article: the user's class and attributes stay on the card.\n * An element with the `footer` attribute (an ng-container works) fills the footer, everything\n * else is the body. The host title attribute is cleared so it never becomes a tooltip.\n */\n@Component({\n  selector: \"article[markas-card]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { \"[class]\": \"base\", \"[attr.title]\": \"null\" },\n  template: `\n    @if (title() || description()) {\n      <header [class]=\"header\">\n        @if (title()) {\n          <h3 [class]=\"titleClass\">{{ title() }}</h3>\n        }\n        @if (description()) {\n          <p [class]=\"descriptionClass\">{{ description() }}</p>\n        }\n      </header>\n    }\n    <div #bodyEl [class]=\"body\" [hidden]=\"!hasBody()\"><ng-content /></div>\n    <div #footerEl [class]=\"footerClass\" [hidden]=\"!hasFooter()\">\n      <ng-content select=\"[footer]\" />\n    </div>\n  `,\n})\nexport class Card {\n  readonly title = input<string>();\n  readonly description = input<string>();\n\n  protected readonly base = base;\n  protected readonly header = header;\n  protected readonly titleClass = titleClass;\n  protected readonly descriptionClass = descriptionClass;\n  protected readonly body = body;\n  protected readonly footerClass = footerClass;\n  protected readonly hasBody = signal(false);\n  protected readonly hasFooter = signal(false);\n  private readonly bodyRef =\n    viewChild.required<ElementRef<HTMLElement>>(\"bodyEl\");\n  private readonly footerRef =\n    viewChild.required<ElementRef<HTMLElement>>(\"footerEl\");\n\n  constructor() {\n    // Projected content is only known after the first render.\n    afterNextRender(() => {\n      this.hasBody.set(hasContent(this.bodyRef().nativeElement));\n      this.hasFooter.set(hasContent(this.footerRef().nativeElement));\n    });\n  }\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "title",
+      "type": "string / ReactNode",
+      "default": "-",
+      "description": "Card title, rendered as an h3."
+    },
+    {
+      "name": "description",
+      "type": "string / ReactNode",
+      "default": "-",
+      "description": "Short text below the title."
+    },
+    {
+      "name": "footer",
+      "type": "slot / ReactNode / snippet",
+      "default": "-",
+      "description": "Action area at the bottom of the card, such as buttons. Angular: an element with the footer attribute."
+    }
+  ],
+  "a11y": [
+    "Uses the article element, so the card reads as one self-contained piece of content.",
+    "The title is an h3. Adjust the page heading structure if the card sits directly under an h1.",
+    "No JavaScript and no built-in interactive elements."
+  ],
+  "ai": {
+    "whenToUse": "Grouping related information, such as a plan summary, a profile, or a statistic.",
+    "rules": [
+      "Never make the whole card clickable, put links or buttons in the footer",
+      "Never nest a Card inside another Card",
+      "Cards use a border, not a shadow"
+    ]
+  },
+  "addedAt": "2026-11-04",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Kartu untuk mengelompokkan konten dengan judul, deskripsi, isi, dan footer opsional.",
+      "props": {
+        "title": "Judul kartu, dirender sebagai h3.",
+        "description": "Teks pendek di bawah judul.",
+        "footer": "Area aksi di bagian bawah kartu, misalnya tombol. Angular: elemen dengan atribut footer."
+      },
+      "a11y": [
+        "Memakai elemen article, jadi kartu terbaca sebagai satu kesatuan konten.",
+        "Judul memakai h3. Sesuaikan struktur heading halaman bila kartu berada di bawah h1 langsung.",
+        "Tanpa JavaScript dan tanpa elemen interaktif bawaan."
+      ],
+      "ai": {
+        "whenToUse": "Mengelompokkan informasi yang saling terkait, misalnya ringkasan paket, profil, atau statistik.",
+        "rules": [
+          "Jangan membuat seluruh kartu bisa diklik, taruh link atau tombol di footer",
+          "Jangan menumpuk Card di dalam Card",
+          "Kartu tidak memakai bayangan, cukup border"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.card title=\"Paket Pro\" description=\"Untuk tim kecil yang sedang tumbuh.\">\n    Termasuk 10 anggota tim dan penyimpanan 50 GB.\n\n    <x-slot:footer>\n        <x-markas.button size=\"sm\">Pilih paket</x-markas.button>\n    </x-slot:footer>\n</x-markas.card>\n```\n\n## React\n\n```tsx\nimport { Button } from \"@/components/markas/Button\";\nimport { Card } from \"@/components/markas/Card\";\n\n<Card\n  title=\"Paket Pro\"\n  description=\"Untuk tim kecil yang sedang tumbuh.\"\n  footer={<Button size=\"sm\">Pilih paket</Button>}\n>\n  Termasuk 10 anggota tim dan penyimpanan 50 GB.\n</Card>;\n```\n\n## Vue\n\n```vue\n<template>\n  <Card title=\"Paket Pro\" description=\"Untuk tim kecil yang sedang tumbuh.\">\n    Termasuk 10 anggota tim dan penyimpanan 50 GB.\n\n    <template #footer>\n      <Button size=\"sm\">Pilih paket</Button>\n    </template>\n  </Card>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Button from \"$lib/components/markas/Button.svelte\";\n  import Card from \"$lib/components/markas/Card.svelte\";\n</script>\n\n<Card title=\"Pro plan\" description=\"For small teams that are growing.\">\n  Includes 10 team members and 50 GB of storage.\n\n  {#snippet footer()}\n    <Button size=\"sm\">Choose plan</Button>\n  {/snippet}\n</Card>\n```\n\n## Astro\n\n```astro\n---\nimport Button from \"@/components/markas/Button.astro\";\nimport Card from \"@/components/markas/Card.astro\";\n---\n\n<Card title=\"Pro plan\" description=\"For small teams that are growing.\">\n  Includes 10 team members and 50 GB of storage.\n\n  <Button slot=\"footer\" size=\"sm\">Choose plan</Button>\n</Card>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Button } from \"./markas/button.component\";\nimport { Card } from \"./markas/card.component\";\n\n@Component({\n  selector: \"app-example\",\n  imports: [Button, Card],\n  template: `\n    <article\n      markas-card\n      title=\"Pro plan\"\n      description=\"For small teams that are growing.\"\n    >\n      Includes 10 team members and 50 GB of storage.\n      <button markas-button footer size=\"sm\">Choose plan</button>\n    </article>\n  `,\n})\nexport class Example {}\n```\n\nAngular memakai attribute selector pada `article` native. Elemen dengan atribut `footer` (bisa `ng-container`) mengisi footer.\n\n## Catatan\n\n- Semua bagian opsional. Bagian yang kosong tidak dirender, jadi jarak antar bagian tetap rapi.\n- Class tambahan (misalnya `max-w-sm`) digabung di akhir dan jatuh ke elemen `<article>`.\n- Card tidak punya teks bawaan. Semua teks berasal dari prop dan slot, jadi langsung bisa dipakai dalam Bahasa Indonesia.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.card title=\"Pro plan\" description=\"For small teams that are growing.\">\n    Includes 10 team members and 50 GB of storage.\n\n    <x-slot:footer>\n        <x-markas.button size=\"sm\">Choose plan</x-markas.button>\n    </x-slot:footer>\n</x-markas.card>\n```\n\n## React\n\n```tsx\nimport { Button } from \"@/components/markas/Button\";\nimport { Card } from \"@/components/markas/Card\";\n\n<Card\n  title=\"Pro plan\"\n  description=\"For small teams that are growing.\"\n  footer={<Button size=\"sm\">Choose plan</Button>}\n>\n  Includes 10 team members and 50 GB of storage.\n</Card>;\n```\n\n## Vue\n\n```vue\n<template>\n  <Card title=\"Pro plan\" description=\"For small teams that are growing.\">\n    Includes 10 team members and 50 GB of storage.\n\n    <template #footer>\n      <Button size=\"sm\">Choose plan</Button>\n    </template>\n  </Card>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Button from \"$lib/components/markas/Button.svelte\";\n  import Card from \"$lib/components/markas/Card.svelte\";\n</script>\n\n<Card title=\"Pro plan\" description=\"For small teams that are growing.\">\n  Includes 10 team members and 50 GB of storage.\n\n  {#snippet footer()}\n    <Button size=\"sm\">Choose plan</Button>\n  {/snippet}\n</Card>\n```\n\n## Astro\n\n```astro\n---\nimport Button from \"@/components/markas/Button.astro\";\nimport Card from \"@/components/markas/Card.astro\";\n---\n\n<Card title=\"Pro plan\" description=\"For small teams that are growing.\">\n  Includes 10 team members and 50 GB of storage.\n\n  <Button slot=\"footer\" size=\"sm\">Choose plan</Button>\n</Card>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Button } from \"./markas/button.component\";\nimport { Card } from \"./markas/card.component\";\n\n@Component({\n  selector: \"app-example\",\n  imports: [Button, Card],\n  template: `\n    <article\n      markas-card\n      title=\"Pro plan\"\n      description=\"For small teams that are growing.\"\n    >\n      Includes 10 team members and 50 GB of storage.\n      <button markas-button footer size=\"sm\">Choose plan</button>\n    </article>\n  `,\n})\nexport class Example {}\n```\n\nAngular uses an attribute selector on a native `article`. Elements with the `footer` attribute (an `ng-container` works) fill the footer.\n\n## Notes\n\n- Every part is optional. Empty parts are not rendered, so the spacing stays even.\n- Extra classes (such as `max-w-sm`) are merged last and land on the `<article>` element.\n- Card has no built-in text. All text comes from your props and slots, so it works in any language as is.\n"
+}

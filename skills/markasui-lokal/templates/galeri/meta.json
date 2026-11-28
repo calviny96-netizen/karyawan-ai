@@ -1,0 +1,20 @@
+{
+  "name": "galeri",
+  "accent": "rose",
+  "kind": "page",
+  "title": "Galeri",
+  "headline": {
+    "en": "Creative Marketplace Landing Page",
+    "id": "Landing Page Marketplace Kreatif"
+  },
+  "description": {
+    "en": "Galeri is a landing page for art marketplaces, galleries, and creator communities: showcase featured works and artists, browse by medium, explain how buying works, compare plans, and grow a weekly newsletter.",
+    "id": "Galeri adalah landing page untuk marketplace seni, galeri, dan komunitas kreator: pamerkan karya dan seniman unggulan, telusuri per medium, jelaskan cara membeli, bandingkan paket, dan kembangkan newsletter mingguan."
+  },
+  "sectors": {
+    "en": ["Art marketplaces", "Galleries", "Creator communities"],
+    "id": ["Marketplace seni", "Galeri", "Komunitas kreator"]
+  },
+  "components": ["accordion", "button", "input", "toast"],
+  "addedAt": "2026-11-09"
+}

@@ -1,0 +1,32 @@
+{
+  "name": "alur",
+  "accent": "violet",
+  "title": "Alur",
+  "headline": {
+    "en": "Workflow Automation Dashboard",
+    "id": "Dashboard Otomasi Workflow"
+  },
+  "description": {
+    "en": "Alur is a workflow automation dashboard for SaaS products, operations teams, and agencies: organize workflows in folders, start from templates, connect tools, and manage alerts, a knowledge base, and settings in one workspace.",
+    "id": "Alur adalah dashboard otomasi workflow untuk produk SaaS, tim operasional, dan agensi: atur workflow dalam folder, mulai dari template, hubungkan tools, serta kelola notifikasi, knowledge base, dan pengaturan dalam satu ruang kerja."
+  },
+  "sectors": {
+    "en": ["SaaS", "Operations teams", "Agencies"],
+    "id": ["SaaS", "Tim operasional", "Agensi"]
+  },
+  "components": [
+    "alert-dialog",
+    "badge",
+    "button",
+    "drawer",
+    "dropdown-menu",
+    "input",
+    "kbd",
+    "modal",
+    "select",
+    "switch",
+    "toast",
+    "toggle-group"
+  ],
+  "addedAt": "2026-11-05"
+}

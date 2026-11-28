@@ -1,0 +1,59 @@
+{
+ "versi": 1,
+ "entri": [
+  {
+   "kunci": "calvin-D3",
+   "jenis": "keputusan",
+   "topik": "format PDF laporan",
+   "isi": "Semua PDF laporan WAJIB dibuat dengan FlexiblePDF AutoAudit (https://flexible-pdf.autoaudit.id/) memakai tools/flexpdf.mjs dan skill laporan-pdf. Jangan buat PDF dari HTML sendiri.",
+   "alasan": "PDF buatan sendiri (PR-1386) berantakan; FlexiblePDF adalah template resmi AutoAudit.",
+   "asal": "Calvin",
+   "tanggal": "2026-11-28"
+  },
+  {
+   "kunci": "calvin-D4",
+   "jenis": "keputusan",
+   "topik": "layout PDF tabel panjang",
+   "isi": "Sebelum export PDF, wajib review layout (flexpdf reviewOnly): tabel lebar → landscape per halaman; bila lebih lebar dari A4 landscape boleh ukuran kertas custom. Cek preview semua halaman.",
+   "alasan": "Arahan PM 27 Nov 2026",
+   "asal": "Calvin",
+   "tanggal": "2026-11-28"
+  },
+  {
+   "kunci": "calvin-D7",
+   "jenis": "keputusan",
+   "topik": "Pondasi dashboard/CRM",
+   "isi": "Setiap membuat CRM/dashboard/HTML satu file wajib memakai skill dashboard-crm-html: Tailwind v4, shadcn/Radix, Lucide 20px, Tremor-style KPI, Recharts biru/amber, TanStack Table, Motion, Sonner, Instrument Sans; token #F9FAFB/#E5E7EB/radius 12/aksen #3B82F6/gradient amber. Hasil dipasang di iframe CRM Page: modal/drawer wajib liftFrame, tanpa sticky, toast ikut area terlihat, uji dengan tools/uji_iframe.mjs.",
+   "alasan": "arahan PM 27 Nov 2026",
+   "asal": "Calvin",
+   "tanggal": "2026-11-28"
+  },
+  {
+   "kunci": "calvin-D8",
+   "jenis": "keputusan",
+   "topik": "UI dashboard/CRM: MarkasUI lokal",
+   "isi": "MarkasUI dipakai sebagai fondasi tambahan (komponen + template) untuk dashboard, CRM, style, dan HTML satu file, HANYA dari salinan lokal skills/markasui-lokal (tools/markas.py). Tidak boleh bergantung pada MCP/website markas.jenderalcorp.com. Warna tetap token PM.",
+   "alasan": "Arahan PM 28 Nov 2026: koneksi/langganan bisa putus sewaktu-waktu",
+   "asal": "Calvin",
+   "tanggal": "2026-11-28"
+  },
+  {
+   "kunci": "calvin-D9",
+   "jenis": "keputusan",
+   "topik": "Bahasa laporan & dashboard: UX writing",
+   "isi": "Setiap teks yang dibaca PM/klien/pengguna (laporan, dashboard, CRM, tombol, error, notifikasi, ringkasan) mengikuti skill ux-writing-id dan lolos tools/cek_bahasa.py (ok: true) sebelum diserahkan.",
+   "alasan": "Arahan PM 28 Nov 2026: bahasa laporan/dashboard harus jauh lebih baik",
+   "asal": "Calvin",
+   "tanggal": "2026-11-28"
+  },
+  {
+   "kunci": "calvin-L1",
+   "jenis": "pelajaran",
+   "topik": "pelajaran",
+   "isi": "PDF PR-1386 dibuat dari HTML sendiri dan hasilnya berantakan menurut PM. Selalu pakai FlexiblePDF (tools/flexpdf.mjs) dan cek preview PNG sebelum mengumpulkan.",
+   "alasan": "",
+   "asal": "Calvin",
+   "tanggal": "2026-11-28"
+  }
+ ]
+}

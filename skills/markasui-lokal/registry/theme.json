@@ -1,0 +1,80 @@
+{
+  "css": "@import \"tailwindcss\";\n\n@custom-variant dark (&:where(.dark, .dark *));\n\n:root {\n  --markas-canvas: #f4f4f1;\n  --markas-surface: #ffffff;\n  --markas-subtle: #ecece8;\n  --markas-line: #e2e2dd;\n  --markas-ink: #121412;\n  --markas-muted: #5e625d;\n  --markas-faint: #6b6f6a;\n  --markas-primary: #121412;\n  --markas-primary-strong: #2c312c;\n  --markas-on-primary: #ffffff;\n  --markas-primary-soft: #ececea;\n  --markas-primary-line: #d2d4cf;\n  --markas-success: #3fa463;\n  --markas-warning: #b54708;\n  --markas-danger: #b42318;\n}\n\n.dark {\n  --markas-canvas: #0e110e;\n  --markas-surface: #151915;\n  --markas-subtle: #1c211c;\n  --markas-line: #2a302a;\n  --markas-ink: #f2f4f1;\n  --markas-muted: #a3a9a2;\n  --markas-faint: #808780;\n  --markas-primary: #f2f4f1;\n  --markas-primary-strong: #d6dad5;\n  --markas-on-primary: #0e110e;\n  --markas-primary-soft: #232823;\n  --markas-primary-line: #3a403a;\n  --markas-success: #4cc074;\n  --markas-warning: #fdb022;\n  --markas-danger: #f97066;\n}\n\n/* Satu bayangan lembut untuk elemen yang melayang: dropdown, tooltip, toast, modal, drawer. */\n@theme {\n  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.04);\n}\n\n@theme inline {\n  --color-canvas: var(--markas-canvas);\n  --color-surface: var(--markas-surface);\n  --color-subtle: var(--markas-subtle);\n  --color-line: var(--markas-line);\n  --color-ink: var(--markas-ink);\n  --color-muted: var(--markas-muted);\n  --color-faint: var(--markas-faint);\n  --color-primary: var(--markas-primary);\n  --color-primary-strong: var(--markas-primary-strong);\n  --color-on-primary: var(--markas-on-primary);\n  --color-primary-soft: var(--markas-primary-soft);\n  --color-primary-line: var(--markas-primary-line);\n  --color-success: var(--markas-success);\n  --color-warning: var(--markas-warning);\n  --color-danger: var(--markas-danger);\n}\n",
+  "tokens": [
+    {
+      "name": "canvas",
+      "light": "#f4f4f1",
+      "dark": "#0e110e"
+    },
+    {
+      "name": "surface",
+      "light": "#ffffff",
+      "dark": "#151915"
+    },
+    {
+      "name": "subtle",
+      "light": "#ecece8",
+      "dark": "#1c211c"
+    },
+    {
+      "name": "line",
+      "light": "#e2e2dd",
+      "dark": "#2a302a"
+    },
+    {
+      "name": "ink",
+      "light": "#121412",
+      "dark": "#f2f4f1"
+    },
+    {
+      "name": "muted",
+      "light": "#5e625d",
+      "dark": "#a3a9a2"
+    },
+    {
+      "name": "faint",
+      "light": "#6b6f6a",
+      "dark": "#808780"
+    },
+    {
+      "name": "primary",
+      "light": "#121412",
+      "dark": "#f2f4f1"
+    },
+    {
+      "name": "primary-strong",
+      "light": "#2c312c",
+      "dark": "#d6dad5"
+    },
+    {
+      "name": "on-primary",
+      "light": "#ffffff",
+      "dark": "#0e110e"
+    },
+    {
+      "name": "primary-soft",
+      "light": "#ececea",
+      "dark": "#232823"
+    },
+    {
+      "name": "primary-line",
+      "light": "#d2d4cf",
+      "dark": "#3a403a"
+    },
+    {
+      "name": "success",
+      "light": "#3fa463",
+      "dark": "#4cc074"
+    },
+    {
+      "name": "warning",
+      "light": "#b54708",
+      "dark": "#fdb022"
+    },
+    {
+      "name": "danger",
+      "light": "#b42318",
+      "dark": "#f97066"
+    }
+  ]
+}

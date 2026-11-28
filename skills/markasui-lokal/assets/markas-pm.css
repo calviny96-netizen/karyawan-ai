@@ -1,0 +1,93 @@
+/* MarkasUI token → versi PM Kantor AI (Instrument Sans, latar #F9FAFB, kartu putih border #E5E7EB,
+   radius 12px, aksen #3B82F6, kartu utama gradient amber).
+   Pakai: tempel ISI file ini ke <style type="text/tailwindcss"> (HTML satu file, Tailwind browser 4.0.0)
+   atau impor setelah tailwindcss di proyek build (JANGAN tulis kata at-import di komentar: Tailwind browser v4.0 ikut membacanya dan gagal kompilasi). Semua kelas komponen MarkasUI (bg-canvas, bg-surface,
+   border-line, text-ink, text-muted, text-faint, bg-primary, text-on-primary, bg-subtle, shadow-overlay, ...)
+   otomatis memakai warna PM. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --markas-canvas: #F9FAFB;
+  --markas-surface: #FFFFFF;
+  --markas-subtle: #F3F4F6;
+  --markas-line: #E5E7EB;
+  --markas-ink: #111827;
+  --markas-muted: #4B5563;
+  --markas-faint: #6B7280;
+  --markas-primary: #3B82F6;
+  --markas-primary-strong: #2563EB;
+  --markas-on-primary: #FFFFFF;
+  --markas-primary-soft: #EFF6FF;
+  --markas-primary-line: #BFDBFE;
+  --markas-success: #16A34A;
+  --markas-warning: #B45309;
+  --markas-danger: #DC2626;
+  --markas-amber-from: #F59E0B;
+  --markas-amber-to: #FBBF24;
+}
+
+.dark {
+  --markas-canvas: #0B1220;
+  --markas-surface: #111827;
+  --markas-subtle: #1F2937;
+  --markas-line: #263244;
+  --markas-ink: #F3F4F6;
+  --markas-muted: #9CA3AF;
+  --markas-faint: #8B95A5;
+  --markas-primary: #60A5FA;
+  --markas-primary-strong: #93C5FD;
+  --markas-on-primary: #0B1220;
+  --markas-primary-soft: #172554;
+  --markas-primary-line: #1E40AF;
+  --markas-success: #4ADE80;
+  --markas-warning: #FBBF24;
+  --markas-danger: #F87171;
+}
+
+@theme {
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 12px;
+  --shadow-overlay: 0 8px 24px rgb(17 24 39 / 0.08), 0 1px 2px rgb(17 24 39 / 0.04);
+}
+
+@theme inline {
+  --color-canvas: var(--markas-canvas);
+  --color-surface: var(--markas-surface);
+  --color-subtle: var(--markas-subtle);
+  --color-line: var(--markas-line);
+  --color-ink: var(--markas-ink);
+  --color-muted: var(--markas-muted);
+  --color-faint: var(--markas-faint);
+  --color-primary: var(--markas-primary);
+  --color-primary-strong: var(--markas-primary-strong);
+  --color-on-primary: var(--markas-on-primary);
+  --color-primary-soft: var(--markas-primary-soft);
+  --color-primary-line: var(--markas-primary-line);
+  --color-success: var(--markas-success);
+  --color-warning: var(--markas-warning);
+  --color-danger: var(--markas-danger);
+  /* alias nama lama starter dashboard-crm-html */
+  --color-bg: var(--markas-canvas);
+  --color-card: var(--markas-surface);
+  --color-accent: var(--markas-primary);
+  --color-accent-soft: var(--markas-primary-soft);
+  --color-amber-from: var(--markas-amber-from);
+  --color-amber-to: var(--markas-amber-to);
+}
+
+@utility card-hero {
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--markas-amber-from), var(--markas-amber-to));
+}
+
+/* ── IFRAME CRM Page: penyesuaian wajib komponen MarkasUI ──
+   Toast MarkasUI = fixed bottom-4 → di iframe setinggi konten jatuh ke dasar halaman (tak terlihat).
+   Pindahkan ke bagian iframe yang sedang terlihat (--vb-top diisi IFRAME kit). */
+[aria-live="polite"].fixed, .markas-toaster {
+  top: calc(var(--vb-top, 0px) + 16px) !important;
+  bottom: auto !important;
+}
+html, body { background: var(--markas-canvas); color: var(--markas-ink); font-family: var(--font-sans); }
+/* WAJIB untuk IFRAME.lift(): body digeser ke posisi iframe semula lewat left/top → harus positioned. */
+body { position: relative; }

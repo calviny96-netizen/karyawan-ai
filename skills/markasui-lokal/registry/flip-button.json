@@ -1,0 +1,121 @@
+{
+  "name": "flip-button",
+  "title": "Flip Button",
+  "description": "Button that flips like a card on hover and keyboard focus to reveal a second line on the back.",
+  "category": "button",
+  "tags": [
+    "flip",
+    "3d",
+    "hover",
+    "button",
+    "animation"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "flip-button.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/flip-button.blade.php",
+      "code": "@props([\n    'variant' => 'primary',\n    'size' => 'md',\n    'backLabel' => '',\n])\n\n@php\n    $base = 'group inline-grid font-medium whitespace-nowrap perspective-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50';\n    $sizes = [\n        'sm' => 'h-8 rounded-md text-sm',\n        'md' => 'h-10 rounded-lg text-sm',\n        'lg' => 'h-12 rounded-lg text-base',\n    ];\n    $inner = 'grid rounded-[inherit] transition-transform duration-500 ease-out transform-3d group-hover:rotate-x-180 group-focus-visible:rotate-x-180 motion-reduce:transition-none';\n    $face = 'col-start-1 row-start-1 inline-flex items-center justify-center gap-2 rounded-[inherit] backface-hidden';\n    $facePadding = [\n        'sm' => 'px-3',\n        'md' => 'px-4',\n        'lg' => 'px-6',\n    ];\n    $variants = [\n        'primary' => 'bg-primary text-on-primary',\n        'secondary' => 'border border-line bg-surface text-ink',\n        'ghost' => 'text-ink',\n        'danger' => 'bg-danger text-on-primary',\n    ];\n    $backVariants = [\n        'primary' => 'rotate-x-180 bg-primary-strong text-on-primary',\n        'secondary' => 'rotate-x-180 border border-primary-line bg-primary-soft text-ink',\n        'ghost' => 'rotate-x-180 bg-subtle text-ink',\n        'danger' => 'rotate-x-180 bg-danger text-on-primary',\n    ];\n\n    // Back face: the back slot wins, then back-label, then the main label.\n    $back = $__laravel_slots['back'] ?? null;\n@endphp\n\n<button {{ $attributes->merge(['type' => 'button'])->class([$base, $sizes[$size]]) }}>\n    <span class=\"{{ $inner }}\">\n        <span class=\"{{ $face }} {{ $facePadding[$size] }} {{ $variants[$variant] }}\">{{ $slot }}</span>\n        <span class=\"{{ $face }} {{ $facePadding[$size] }} {{ $backVariants[$variant] }}\" aria-hidden=\"true\">{{ $back ?? ($backLabel !== '' ? $backLabel : $slot) }}</span>\n    </span>\n</button>\n"
+    },
+    "react": {
+      "file": "FlipButton.tsx",
+      "deps": [],
+      "target": "src/components/markas/FlipButton.tsx",
+      "code": "import type { ComponentProps, ReactNode } from \"react\";\n\nconst base =\n  \"group inline-grid font-medium whitespace-nowrap perspective-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50\";\nconst sizes = {\n  sm: \"h-8 rounded-md text-sm\",\n  md: \"h-10 rounded-lg text-sm\",\n  lg: \"h-12 rounded-lg text-base\",\n};\nconst inner =\n  \"grid rounded-[inherit] transition-transform duration-500 ease-out transform-3d group-hover:rotate-x-180 group-focus-visible:rotate-x-180 motion-reduce:transition-none\";\nconst face =\n  \"col-start-1 row-start-1 inline-flex items-center justify-center gap-2 rounded-[inherit] backface-hidden\";\nconst facePadding = {\n  sm: \"px-3\",\n  md: \"px-4\",\n  lg: \"px-6\",\n};\nconst variants = {\n  primary: \"bg-primary text-on-primary\",\n  secondary: \"border border-line bg-surface text-ink\",\n  ghost: \"text-ink\",\n  danger: \"bg-danger text-on-primary\",\n};\nconst backVariants = {\n  primary: \"rotate-x-180 bg-primary-strong text-on-primary\",\n  secondary: \"rotate-x-180 border border-primary-line bg-primary-soft text-ink\",\n  ghost: \"rotate-x-180 bg-subtle text-ink\",\n  danger: \"rotate-x-180 bg-danger text-on-primary\",\n};\n\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type FlipButtonProps = ComponentProps<\"button\"> & {\n  variant?: keyof typeof variants;\n  size?: keyof typeof sizes;\n  /** Text on the back face, shown on hover and focus. Falls back to the label. */\n  backLabel?: ReactNode;\n};\n\nexport function FlipButton({\n  variant = \"primary\",\n  size = \"md\",\n  backLabel,\n  type = \"button\",\n  className,\n  children,\n  ...props\n}: FlipButtonProps) {\n  return (\n    <button type={type} className={cx(base, sizes[size], className)} {...props}>\n      <span className={inner}>\n        <span className={cx(face, facePadding[size], variants[variant])}>\n          {children}\n        </span>\n        <span\n          className={cx(face, facePadding[size], backVariants[variant])}\n          aria-hidden=\"true\"\n        >\n          {backLabel || children}\n        </span>\n      </span>\n    </button>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "FlipButton.vue",
+      "deps": [],
+      "target": "src/components/markas/FlipButton.vue",
+      "code": "<script setup lang=\"ts\">\nconst sizes = {\n  sm: \"h-8 rounded-md text-sm\",\n  md: \"h-10 rounded-lg text-sm\",\n  lg: \"h-12 rounded-lg text-base\",\n};\nconst facePadding = {\n  sm: \"px-3\",\n  md: \"px-4\",\n  lg: \"px-6\",\n};\nconst variants = {\n  primary: \"bg-primary text-on-primary\",\n  secondary: \"border border-line bg-surface text-ink\",\n  ghost: \"text-ink\",\n  danger: \"bg-danger text-on-primary\",\n};\nconst backVariants = {\n  primary: \"rotate-x-180 bg-primary-strong text-on-primary\",\n  secondary: \"rotate-x-180 border border-primary-line bg-primary-soft text-ink\",\n  ghost: \"rotate-x-180 bg-subtle text-ink\",\n  danger: \"rotate-x-180 bg-danger text-on-primary\",\n};\n\nconst props = withDefaults(\n  defineProps<{\n    variant?: keyof typeof variants;\n    size?: keyof typeof sizes;\n    /** Text on the back face, shown on hover and focus. The back slot wins, the label is the fallback. */\n    backLabel?: string;\n  }>(),\n  { variant: \"primary\", size: \"md\", backLabel: \"\" },\n);\n\nconst base =\n  \"group inline-grid font-medium whitespace-nowrap perspective-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50\";\nconst inner =\n  \"grid rounded-[inherit] transition-transform duration-500 ease-out transform-3d group-hover:rotate-x-180 group-focus-visible:rotate-x-180 motion-reduce:transition-none\";\nconst face =\n  \"col-start-1 row-start-1 inline-flex items-center justify-center gap-2 rounded-[inherit] backface-hidden\";\n</script>\n\n<template>\n  <button type=\"button\" :class=\"[base, sizes[props.size]]\">\n    <span :class=\"inner\">\n      <span :class=\"[face, facePadding[props.size], variants[props.variant]]\">\n        <slot />\n      </span>\n      <span\n        :class=\"[face, facePadding[props.size], backVariants[props.variant]]\"\n        aria-hidden=\"true\"\n      >\n        <slot v-if=\"$slots.back\" name=\"back\" />\n        <template v-else-if=\"props.backLabel\">{{ props.backLabel }}</template>\n        <slot v-else />\n      </span>\n    </span>\n  </button>\n</template>\n"
+    },
+    "svelte": {
+      "file": "FlipButton.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/FlipButton.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLButtonAttributes } from \"svelte/elements\";\n\n  const base =\n    \"group inline-grid font-medium whitespace-nowrap perspective-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50\";\n  const sizes = {\n    sm: \"h-8 rounded-md text-sm\",\n    md: \"h-10 rounded-lg text-sm\",\n    lg: \"h-12 rounded-lg text-base\",\n  };\n  const inner =\n    \"grid rounded-[inherit] transition-transform duration-500 ease-out transform-3d group-hover:rotate-x-180 group-focus-visible:rotate-x-180 motion-reduce:transition-none\";\n  const face =\n    \"col-start-1 row-start-1 inline-flex items-center justify-center gap-2 rounded-[inherit] backface-hidden\";\n  const facePadding = {\n    sm: \"px-3\",\n    md: \"px-4\",\n    lg: \"px-6\",\n  };\n  const variants = {\n    primary: \"bg-primary text-on-primary\",\n    secondary: \"border border-line bg-surface text-ink\",\n    ghost: \"text-ink\",\n    danger: \"bg-danger text-on-primary\",\n  };\n  const backVariants = {\n    primary: \"rotate-x-180 bg-primary-strong text-on-primary\",\n    secondary:\n      \"rotate-x-180 border border-primary-line bg-primary-soft text-ink\",\n    ghost: \"rotate-x-180 bg-subtle text-ink\",\n    danger: \"rotate-x-180 bg-danger text-on-primary\",\n  };\n\n  type Props = HTMLButtonAttributes & {\n    variant?: keyof typeof variants;\n    size?: keyof typeof sizes;\n    /** Text on the back face, shown on hover and focus. The back snippet wins, the label is the fallback. */\n    backLabel?: string;\n    back?: Snippet;\n    children?: Snippet;\n  };\n\n  let {\n    variant = \"primary\",\n    size = \"md\",\n    backLabel = \"\",\n    type = \"button\",\n    class: className,\n    back,\n    children,\n    ...rest\n  }: Props = $props();\n</script>\n\n<button {type} class={[base, sizes[size], className]} {...rest}>\n  <span class={inner}>\n    <span class={[face, facePadding[size], variants[variant]]}>\n      {@render children?.()}\n    </span>\n    <span\n      class={[face, facePadding[size], backVariants[variant]]}\n      aria-hidden=\"true\"\n    >\n      {#if back}{@render back()}{:else if backLabel}{backLabel}{:else}{@render children?.()}{/if}\n    </span>\n  </span>\n</button>\n"
+    },
+    "astro": {
+      "file": "FlipButton.astro",
+      "deps": [],
+      "target": "src/components/markas/FlipButton.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base =\n  \"group inline-grid font-medium whitespace-nowrap perspective-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50\";\nconst sizes = {\n  sm: \"h-8 rounded-md text-sm\",\n  md: \"h-10 rounded-lg text-sm\",\n  lg: \"h-12 rounded-lg text-base\",\n};\nconst inner =\n  \"grid rounded-[inherit] transition-transform duration-500 ease-out transform-3d group-hover:rotate-x-180 group-focus-visible:rotate-x-180 motion-reduce:transition-none\";\nconst face =\n  \"col-start-1 row-start-1 inline-flex items-center justify-center gap-2 rounded-[inherit] backface-hidden\";\nconst facePadding = {\n  sm: \"px-3\",\n  md: \"px-4\",\n  lg: \"px-6\",\n};\nconst variants = {\n  primary: \"bg-primary text-on-primary\",\n  secondary: \"border border-line bg-surface text-ink\",\n  ghost: \"text-ink\",\n  danger: \"bg-danger text-on-primary\",\n};\nconst backVariants = {\n  primary: \"rotate-x-180 bg-primary-strong text-on-primary\",\n  secondary: \"rotate-x-180 border border-primary-line bg-primary-soft text-ink\",\n  ghost: \"rotate-x-180 bg-subtle text-ink\",\n  danger: \"rotate-x-180 bg-danger text-on-primary\",\n};\n\ntype Props = HTMLAttributes<\"button\"> & {\n  variant?: keyof typeof variants;\n  size?: keyof typeof sizes;\n  /** Text on the back face, shown on hover and focus. The back slot wins, the label is the fallback. */\n  backLabel?: string;\n};\n\nconst {\n  variant = \"primary\",\n  size = \"md\",\n  backLabel = \"\",\n  type = \"button\",\n  class: className,\n  ...rest\n} = Astro.props;\n// Back face: the back slot wins, then backLabel, then the main label.\nconst label = await Astro.slots.render(\"default\");\nconst back = Astro.slots.has(\"back\")\n  ? await Astro.slots.render(\"back\")\n  : null;\n---\n\n<button type={type} class:list={[base, sizes[size], className]} {...rest}>\n  <span class={inner}>\n    <span class:list={[face, facePadding[size], variants[variant]]}>\n      <Fragment set:html={label} />\n    </span>\n    <span\n      class:list={[face, facePadding[size], backVariants[variant]]}\n      aria-hidden=\"true\"\n    >\n      {back !== null ? <Fragment set:html={back} /> : backLabel || <Fragment set:html={label} />}\n    </span>\n  </span>\n</button>\n"
+    },
+    "angular": {
+      "file": "flip-button.component.ts",
+      "deps": [],
+      "target": "src/app/markas/flip-button.component.ts",
+      "code": "import {\n  afterNextRender,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  type ElementRef,\n  input,\n  viewChild,\n} from \"@angular/core\";\n\nconst base =\n  \"group inline-grid font-medium whitespace-nowrap perspective-normal focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50\";\nconst sizes = {\n  sm: \"h-8 rounded-md text-sm\",\n  md: \"h-10 rounded-lg text-sm\",\n  lg: \"h-12 rounded-lg text-base\",\n};\nconst inner =\n  \"grid rounded-[inherit] transition-transform duration-500 ease-out transform-3d group-hover:rotate-x-180 group-focus-visible:rotate-x-180 motion-reduce:transition-none\";\nconst face =\n  \"col-start-1 row-start-1 inline-flex items-center justify-center gap-2 rounded-[inherit] backface-hidden\";\nconst facePadding = {\n  sm: \"px-3\",\n  md: \"px-4\",\n  lg: \"px-6\",\n};\nconst variants = {\n  primary: \"bg-primary text-on-primary\",\n  secondary: \"border border-line bg-surface text-ink\",\n  ghost: \"text-ink\",\n  danger: \"bg-danger text-on-primary\",\n};\nconst backVariants = {\n  primary: \"rotate-x-180 bg-primary-strong text-on-primary\",\n  secondary: \"rotate-x-180 border border-primary-line bg-primary-soft text-ink\",\n  ghost: \"rotate-x-180 bg-subtle text-ink\",\n  danger: \"rotate-x-180 bg-danger text-on-primary\",\n};\n\nexport type FlipButtonVariant = keyof typeof variants;\nexport type FlipButtonSize = keyof typeof sizes;\n\n/**\n * Attribute selector on the native button. Back face: an element with the `back` attribute\n * (an ng-container works) wins, then backLabel, then a copy of the main label.\n */\n@Component({\n  selector: \"button[markas-flip-button]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { \"[attr.type]\": \"type()\", \"[class]\": \"classes()\" },\n  template: `\n    <span [class]=\"inner\">\n      <span #front [class]=\"frontClasses()\"><ng-content /></span>\n      <span #back [class]=\"backClasses()\" aria-hidden=\"true\">\n        <ng-content select=\"[back]\">{{ backLabel() }}</ng-content>\n      </span>\n    </span>\n  `,\n})\nexport class FlipButton {\n  readonly variant = input<FlipButtonVariant>(\"primary\");\n  readonly size = input<FlipButtonSize>(\"md\");\n  /** Text on the back face, shown on hover and focus. The back slot wins, the label is the fallback. */\n  readonly backLabel = input(\"\");\n  readonly type = input<\"button\" | \"submit\" | \"reset\">(\"button\");\n\n  protected readonly inner = inner;\n  protected readonly classes = computed(() => `${base} ${sizes[this.size()]}`);\n  protected readonly frontClasses = computed(\n    () => `${face} ${facePadding[this.size()]} ${variants[this.variant()]}`,\n  );\n  protected readonly backClasses = computed(\n    () => `${face} ${facePadding[this.size()]} ${backVariants[this.variant()]}`,\n  );\n  private readonly front = viewChild.required<ElementRef<HTMLElement>>(\"front\");\n  private readonly back = viewChild.required<ElementRef<HTMLElement>>(\"back\");\n\n  constructor() {\n    // ng-content projects once, so an empty back face gets a copy of the main label.\n    afterNextRender(() => {\n      const back = this.back().nativeElement;\n      if (back.childElementCount > 0 || back.textContent?.trim()) return;\n      back.replaceChildren(\n        ...[...this.front().nativeElement.childNodes].map((node) =>\n          node.cloneNode(true),\n        ),\n      );\n    });\n  }\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "variant",
+      "type": "'primary' | 'secondary' | 'ghost' | 'danger'",
+      "default": "primary",
+      "description": "Visual style, the same set as Button."
+    },
+    {
+      "name": "size",
+      "type": "'sm' | 'md' | 'lg'",
+      "default": "md",
+      "description": "Height 32, 40, or 48px, the same as Button."
+    },
+    {
+      "name": "backLabel",
+      "type": "string (React: ReactNode)",
+      "default": "-",
+      "description": "Text on the back face. Vue, Blade, and Astro also take a back slot, Svelte a back snippet, Angular an element with the back attribute. Falls back to the label."
+    },
+    {
+      "name": "type",
+      "type": "'button' | 'submit' | 'reset'",
+      "default": "button",
+      "description": "Native type attribute."
+    }
+  ],
+  "a11y": [
+    "A native button element, so Enter and Space work and focus shows a 2px primary outline.",
+    "The back face is aria-hidden, so the accessible name is always the front label.",
+    "Keyboard focus flips the button too, so keyboard users see the same back text.",
+    "With prefers-reduced-motion the faces swap without the 3D turn."
+  ],
+  "ai": {
+    "whenToUse": "A call to action whose back adds a reassuring detail, such as file size, price, or time needed.",
+    "rules": [
+      "Put the action on the front, the back only adds detail",
+      "Do not hide required information on the back, touch users may never see it",
+      "Keep both faces about the same length"
+    ]
+  },
+  "addedAt": "2026-11-05",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Tombol yang berputar seperti kartu saat hover dan fokus keyboard untuk menampilkan teks kedua di sisi belakang.",
+      "props": {
+        "variant": "Gaya visual, sama seperti Button.",
+        "size": "Tinggi 32, 40, atau 48px, sama seperti Button.",
+        "backLabel": "Teks di sisi belakang. Vue, Blade, dan Astro juga menerima slot back, Svelte snippet back, Angular elemen dengan atribut back. Jika kosong memakai label utama.",
+        "type": "Atribut type native."
+      },
+      "a11y": [
+        "Elemen button native, jadi Enter dan Spasi berfungsi dan fokus tampil sebagai outline 2px warna primary.",
+        "Sisi belakang aria-hidden, jadi nama aksesibel selalu label depan.",
+        "Fokus keyboard juga memutar tombol, jadi pengguna keyboard melihat teks belakang yang sama.",
+        "Dengan prefers-reduced-motion sisi berganti tanpa putaran 3D."
+      ],
+      "ai": {
+        "whenToUse": "Ajakan bertindak yang sisi belakangnya menambah detail meyakinkan, seperti ukuran file, harga, atau waktu yang dibutuhkan.",
+        "rules": [
+          "Taruh aksi di depan, sisi belakang hanya menambah detail",
+          "Jangan sembunyikan informasi penting di belakang, pengguna sentuh mungkin tidak pernah melihatnya",
+          "Buat kedua sisi kurang lebih sama panjang"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.flip-button back-label=\"Hanya 2 menit\">Buat akun</x-markas.flip-button>\n\n<x-markas.flip-button size=\"lg\">\n    Unduh laporan\n    <x-slot:back>PDF, 2.4 MB</x-slot:back>\n</x-markas.flip-button>\n```\n\n## React\n\n```tsx\nimport { FlipButton } from \"@/components/markas/FlipButton\";\n\n<FlipButton backLabel=\"Hanya 2 menit\">Buat akun</FlipButton>\n<FlipButton size=\"lg\" backLabel={<>PDF, 2.4 MB</>}>Unduh laporan</FlipButton>\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport FlipButton from \"@/components/markas/FlipButton.vue\";\n</script>\n\n<template>\n  <FlipButton back-label=\"Hanya 2 menit\">Buat akun</FlipButton>\n  <FlipButton size=\"lg\">\n    Unduh laporan\n    <template #back>PDF, 2.4 MB</template>\n  </FlipButton>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import FlipButton from \"$lib/components/markas/FlipButton.svelte\";\n</script>\n\n<FlipButton backLabel=\"Hanya 2 menit\">Buat akun</FlipButton>\n<FlipButton size=\"lg\">\n  Unduh laporan\n  {#snippet back()}PDF, 2.4 MB{/snippet}\n</FlipButton>\n```\n\n## Astro\n\n```astro\n---\nimport FlipButton from \"@/components/markas/FlipButton.astro\";\n---\n\n<FlipButton backLabel=\"Hanya 2 menit\">Buat akun</FlipButton>\n<FlipButton size=\"lg\">\n  Unduh laporan\n  <Fragment slot=\"back\">PDF, 2.4 MB</Fragment>\n</FlipButton>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { FlipButton } from \"./markas/flip-button.component\";\n\n@Component({\n  selector: \"app-signup\",\n  imports: [FlipButton],\n  template: `\n    <button markas-flip-button backLabel=\"Hanya 2 menit\">Buat akun</button>\n    <button markas-flip-button size=\"lg\">\n      Unduh laporan\n      <ng-container back>PDF, 2.4 MB</ng-container>\n    </button>\n  `,\n})\nexport class Signup {}\n```\n\nAngular memakai attribute selector pada button native. Tanpa `backLabel` atau elemen `back`, sisi belakang mendapat salinan label setelah render pertama.\n\n## Catatan\n\n- Murni CSS: tanpa JavaScript dan tanpa Alpine.js. Putaran berjalan saat hover dan fokus keyboard.\n- Sisi belakang aria-hidden. Screen reader hanya membaca label depan.\n- Perangkat sentuh tidak punya hover, jadi jangan taruh informasi penting hanya di sisi belakang.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.flip-button back-label=\"It takes 2 minutes\">Create account</x-markas.flip-button>\n\n<x-markas.flip-button size=\"lg\">\n    Download report\n    <x-slot:back>PDF, 2.4 MB</x-slot:back>\n</x-markas.flip-button>\n```\n\n## React\n\n```tsx\nimport { FlipButton } from \"@/components/markas/FlipButton\";\n\n<FlipButton backLabel=\"It takes 2 minutes\">Create account</FlipButton>\n<FlipButton size=\"lg\" backLabel={<>PDF, 2.4 MB</>}>Download report</FlipButton>\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport FlipButton from \"@/components/markas/FlipButton.vue\";\n</script>\n\n<template>\n  <FlipButton back-label=\"It takes 2 minutes\">Create account</FlipButton>\n  <FlipButton size=\"lg\">\n    Download report\n    <template #back>PDF, 2.4 MB</template>\n  </FlipButton>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import FlipButton from \"$lib/components/markas/FlipButton.svelte\";\n</script>\n\n<FlipButton backLabel=\"It takes 2 minutes\">Create account</FlipButton>\n<FlipButton size=\"lg\">\n  Download report\n  {#snippet back()}PDF, 2.4 MB{/snippet}\n</FlipButton>\n```\n\n## Astro\n\n```astro\n---\nimport FlipButton from \"@/components/markas/FlipButton.astro\";\n---\n\n<FlipButton backLabel=\"It takes 2 minutes\">Create account</FlipButton>\n<FlipButton size=\"lg\">\n  Download report\n  <Fragment slot=\"back\">PDF, 2.4 MB</Fragment>\n</FlipButton>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { FlipButton } from \"./markas/flip-button.component\";\n\n@Component({\n  selector: \"app-signup\",\n  imports: [FlipButton],\n  template: `\n    <button markas-flip-button backLabel=\"It takes 2 minutes\">\n      Create account\n    </button>\n    <button markas-flip-button size=\"lg\">\n      Download report\n      <ng-container back>PDF, 2.4 MB</ng-container>\n    </button>\n  `,\n})\nexport class Signup {}\n```\n\nAngular uses an attribute selector on the native button. Without `backLabel` or a `back` element, the back face gets a copy of the label after the first render.\n\n## Notes\n\n- Pure CSS: no JavaScript and no Alpine.js. The flip runs on hover and on keyboard focus.\n- The back face is aria-hidden. Screen readers only read the front label.\n- Touch devices have no hover, so never put required information only on the back.\n"
+}

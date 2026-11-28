@@ -1,0 +1,28 @@
+{
+  "name": "karya",
+  "accent": "amber",
+  "kind": "page",
+  "title": "Karya",
+  "headline": {
+    "en": "Product Designer Portfolio",
+    "id": "Portofolio Desainer Produk"
+  },
+  "description": {
+    "en": "Karya is a portfolio for product designers and UI/UX freelancers: present case studies with project details, show interactive design experiments, list your experience, and let clients reach you through a contact form.",
+    "id": "Karya adalah portofolio untuk desainer produk dan freelancer UI/UX: tampilkan studi kasus beserta detail proyek, pamerkan eksperimen desain interaktif, cantumkan pengalaman, dan terima pesan klien lewat form kontak."
+  },
+  "sectors": {
+    "en": ["Designers", "UI/UX freelancers"],
+    "id": ["Desainer", "Freelancer UI/UX"]
+  },
+  "components": [
+    "button",
+    "input",
+    "modal",
+    "slider",
+    "switch",
+    "textarea",
+    "toast"
+  ],
+  "addedAt": "2026-11-09"
+}

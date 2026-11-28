@@ -1,0 +1,20 @@
+{
+  "name": "studio",
+  "accent": "violet",
+  "kind": "page",
+  "title": "Studio",
+  "headline": {
+    "en": "Playful Creative Portfolio",
+    "id": "Portofolio Kreatif Ceria"
+  },
+  "description": {
+    "en": "Studio is a playful portfolio for students, illustrators, and junior creatives: introduce yourself and your skills, filter case studies by type, show side projects, and receive messages through a validated contact form.",
+    "id": "Studio adalah portofolio ceria untuk pelajar, ilustrator, dan kreatif junior: perkenalkan diri dan keahlian, saring studi kasus per jenis, pamerkan proyek sampingan, dan terima pesan lewat form kontak yang tervalidasi."
+  },
+  "sectors": {
+    "en": ["Students", "Illustrators", "Junior creatives"],
+    "id": ["Pelajar", "Ilustrator", "Kreatif junior"]
+  },
+  "components": ["button", "input", "modal", "textarea", "toast"],
+  "addedAt": "2026-11-09"
+}

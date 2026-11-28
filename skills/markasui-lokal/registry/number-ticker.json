@@ -1,0 +1,144 @@
+{
+  "name": "number-ticker",
+  "title": "Number Ticker",
+  "description": "Number that counts up to its value when it scrolls into view, with thousands separators, decimals, and a prefix or suffix.",
+  "category": "animation",
+  "tags": [
+    "number",
+    "counter",
+    "count up",
+    "stat",
+    "animation"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "number-ticker.blade.php",
+      "deps": [
+        "alpinejs"
+      ],
+      "target": "resources/views/components/markas/number-ticker.blade.php",
+      "code": "@props([\n    'value' => 0,\n    'from' => 0,\n    'duration' => 2000,\n    'decimals' => 0,\n    'locale' => 'en-US',\n    'prefix' => '',\n    'suffix' => '',\n])\n\n@php\n    $root = 'inline-grid tabular-nums';\n    $layer = 'col-start-1 row-start-1';\n    $holder = 'invisible col-start-1 row-start-1';\n\n    // Teks awal sebelum Alpine berjalan. Alpine memformat ulang dengan Intl.NumberFormat sesuai locale.\n    $initial = $prefix.number_format((float) $value, (int) $decimals).$suffix;\n@endphp\n\n<span\n    x-data=\"{\n        value: @js((float) $value),\n        display: @js((float) $value),\n        current: @js((float) $from),\n        frame: 0,\n        observer: null,\n        {{-- Built once: text() runs on every frame and on every Livewire re-render. --}}\n        formatter: new Intl.NumberFormat(@js($locale), { minimumFractionDigits: @js((int) $decimals), maximumFractionDigits: @js((int) $decimals) }),\n        text(n) {\n            return @js($prefix) + this.formatter.format(n) + @js($suffix);\n        },\n        {{-- Hitung dari angka awal ke value dengan ease-out eksponensial saat elemen pertama kali terlihat. --}}\n        run() {\n            const start = this.current;\n            let began;\n            const tick = (now) => {\n                began ??= now;\n                const progress = Math.min((now - began) / @js((int) $duration), 1);\n                this.current = start + (this.value - start) * (progress >= 1 ? 1 : 1 - 2 ** (-10 * progress));\n                this.display = this.current;\n                if (progress < 1) this.frame = requestAnimationFrame(tick);\n            };\n            this.frame = requestAnimationFrame(tick);\n        },\n        init() {\n            if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;\n            this.display = this.current;\n            if (typeof IntersectionObserver === 'undefined') return this.run();\n            this.observer = new IntersectionObserver((entries) => {\n                if (! entries.some((entry) => entry.isIntersecting)) return;\n                this.observer.disconnect();\n                this.run();\n            });\n            this.observer.observe(this.$el);\n        },\n        destroy() {\n            this.observer?.disconnect();\n            cancelAnimationFrame(this.frame);\n        },\n    }\"\n    {{ $attributes->class([$root]) }}\n><span class=\"sr-only\" x-text=\"text(value)\">{{ $initial }}</span><span aria-hidden=\"true\" class=\"{{ $holder }}\" x-text=\"text(value)\">{{ $initial }}</span><span aria-hidden=\"true\" class=\"{{ $layer }}\" x-text=\"text(display)\">{{ $initial }}</span></span>\n"
+    },
+    "react": {
+      "file": "NumberTicker.tsx",
+      "deps": [],
+      "target": "src/components/markas/NumberTicker.tsx",
+      "code": "\"use client\";\n\nimport { useEffect, useRef, useState, type ComponentProps } from \"react\";\n\nconst root = \"inline-grid tabular-nums\";\nconst layer = \"col-start-1 row-start-1\";\nconst holder = \"invisible col-start-1 row-start-1\";\n\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nconst reducedMotion = () =>\n  typeof matchMedia === \"function\" &&\n  matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n\n/** Ease-out eksponensial: cepat di awal, melambat menjelang angka akhir. */\nconst easeOut = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));\n\n/** Panggil `callback` sekali saat elemen pertama kali terlihat. Mengembalikan fungsi pelepas. */\nfunction whenVisible(element: Element, callback: () => void) {\n  if (typeof IntersectionObserver === \"undefined\") {\n    callback();\n    return () => {};\n  }\n  const observer = new IntersectionObserver((entries) => {\n    if (!entries.some((entry) => entry.isIntersecting)) return;\n    observer.disconnect();\n    callback();\n  });\n  observer.observe(element);\n  return () => observer.disconnect();\n}\n\nexport type NumberTickerProps = Omit<ComponentProps<\"span\">, \"children\"> & {\n  value: number;\n  from?: number;\n  duration?: number;\n  decimals?: number;\n  locale?: string;\n  prefix?: string;\n  suffix?: string;\n};\n\nexport function NumberTicker({\n  value,\n  from = 0,\n  duration = 2000,\n  decimals = 0,\n  locale = \"en-US\",\n  prefix = \"\",\n  suffix = \"\",\n  className,\n  ...props\n}: NumberTickerProps) {\n  const rootRef = useRef<HTMLSpanElement>(null);\n  const current = useRef(from);\n  const [display, setDisplay] = useState(value);\n\n  useEffect(() => {\n    const element = rootRef.current;\n    if (!element || reducedMotion()) {\n      current.current = value;\n      setDisplay(value);\n      return;\n    }\n    const start = current.current;\n    let frame = 0;\n    setDisplay(start);\n    const stop = whenVisible(element, () => {\n      let began: number | undefined;\n      const tick = (now: number) => {\n        began ??= now;\n        const progress = Math.min((now - began) / duration, 1);\n        current.current = start + (value - start) * easeOut(progress);\n        setDisplay(current.current);\n        if (progress < 1) frame = requestAnimationFrame(tick);\n      };\n      frame = requestAnimationFrame(tick);\n    });\n    return () => {\n      stop();\n      cancelAnimationFrame(frame);\n    };\n  }, [value, duration]);\n\n  const formatter = new Intl.NumberFormat(locale, {\n    minimumFractionDigits: decimals,\n    maximumFractionDigits: decimals,\n  });\n  const text = (n: number) => `${prefix}${formatter.format(n)}${suffix}`;\n\n  return (\n    <span ref={rootRef} {...props} className={cx(root, className)}>\n      <span className=\"sr-only\">{text(value)}</span>\n      <span aria-hidden=\"true\" className={holder}>\n        {text(value)}\n      </span>\n      <span aria-hidden=\"true\" className={layer}>\n        {text(display)}\n      </span>\n    </span>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "NumberTicker.vue",
+      "deps": [],
+      "target": "src/components/markas/NumberTicker.vue",
+      "code": "<script setup lang=\"ts\">\nimport {\n  computed,\n  onBeforeUnmount,\n  onMounted,\n  ref,\n  useTemplateRef,\n  watch,\n} from \"vue\";\n\nconst props = withDefaults(\n  defineProps<{\n    value: number;\n    from?: number;\n    duration?: number;\n    decimals?: number;\n    locale?: string;\n    prefix?: string;\n    suffix?: string;\n  }>(),\n  {\n    from: 0,\n    duration: 2000,\n    decimals: 0,\n    locale: \"en-US\",\n    prefix: \"\",\n    suffix: \"\",\n  },\n);\n\nconst root = \"inline-grid tabular-nums\";\nconst layer = \"col-start-1 row-start-1\";\nconst holder = \"invisible col-start-1 row-start-1\";\n\nconst reducedMotion = () =>\n  typeof matchMedia === \"function\" &&\n  matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n\n/** Ease-out eksponensial: cepat di awal, melambat menjelang angka akhir. */\nconst easeOut = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));\n\n/** Panggil `callback` sekali saat elemen pertama kali terlihat. Mengembalikan fungsi pelepas. */\nfunction whenVisible(element: Element, callback: () => void) {\n  if (typeof IntersectionObserver === \"undefined\") {\n    callback();\n    return () => {};\n  }\n  const observer = new IntersectionObserver((entries) => {\n    if (!entries.some((entry) => entry.isIntersecting)) return;\n    observer.disconnect();\n    callback();\n  });\n  observer.observe(element);\n  return () => observer.disconnect();\n}\n\nconst rootEl = useTemplateRef<HTMLSpanElement>(\"rootRef\");\nconst display = ref(props.value);\nlet current = props.from;\nlet frame = 0;\nlet stop = () => {};\n\nfunction cancel() {\n  stop();\n  cancelAnimationFrame(frame);\n}\n\nfunction run() {\n  cancel();\n  const element = rootEl.value;\n  if (!element || reducedMotion()) {\n    current = props.value;\n    display.value = props.value;\n    return;\n  }\n  const start = current;\n  const target = props.value;\n  display.value = start;\n  stop = whenVisible(element, () => {\n    let began: number | undefined;\n    const tick = (now: number) => {\n      began ??= now;\n      const progress = Math.min((now - began) / props.duration, 1);\n      current = start + (target - start) * easeOut(progress);\n      display.value = current;\n      if (progress < 1) frame = requestAnimationFrame(tick);\n    };\n    frame = requestAnimationFrame(tick);\n  });\n}\n\nonMounted(run);\nwatch(() => [props.value, props.duration], run);\nonBeforeUnmount(cancel);\n\nconst formatter = computed(\n  () =>\n    new Intl.NumberFormat(props.locale, {\n      minimumFractionDigits: props.decimals,\n      maximumFractionDigits: props.decimals,\n    }),\n);\nconst text = (n: number) =>\n  `${props.prefix}${formatter.value.format(n)}${props.suffix}`;\n</script>\n\n<template>\n  <span ref=\"rootRef\" :class=\"root\"\n    ><span class=\"sr-only\">{{ text(props.value) }}</span\n    ><span aria-hidden=\"true\" :class=\"holder\">{{ text(props.value) }}</span\n    ><span aria-hidden=\"true\" :class=\"layer\">{{ text(display) }}</span></span\n  >\n</template>\n"
+    },
+    "svelte": {
+      "file": "NumberTicker.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/NumberTicker.svelte",
+      "code": "<script lang=\"ts\">\n  import { untrack } from \"svelte\";\n  import type { HTMLAttributes } from \"svelte/elements\";\n\n  const root = \"inline-grid tabular-nums\";\n  const layer = \"col-start-1 row-start-1\";\n  const holder = \"invisible col-start-1 row-start-1\";\n\n  const reducedMotion = () =>\n    typeof matchMedia === \"function\" &&\n    matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n\n  /** Exponential ease-out: fast at first, slowing down near the final number. */\n  const easeOut = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));\n\n  /** Calls `callback` once, the first time the element is visible. Returns a cleanup function. */\n  function whenVisible(element: Element, callback: () => void) {\n    if (typeof IntersectionObserver === \"undefined\") {\n      callback();\n      return () => {};\n    }\n    const observer = new IntersectionObserver((entries) => {\n      if (!entries.some((entry) => entry.isIntersecting)) return;\n      observer.disconnect();\n      callback();\n    });\n    observer.observe(element);\n    return () => observer.disconnect();\n  }\n\n  type Props = Omit<HTMLAttributes<HTMLSpanElement>, \"children\" | \"prefix\"> & {\n    value: number;\n    from?: number;\n    /** Milliseconds from the start number to value. */\n    duration?: number;\n    decimals?: number;\n    locale?: string;\n    prefix?: string;\n    suffix?: string;\n  };\n\n  let {\n    value,\n    from = 0,\n    duration = 2000,\n    decimals = 0,\n    locale = \"en-US\",\n    prefix = \"\",\n    suffix = \"\",\n    class: className,\n    ...rest\n  }: Props = $props();\n\n  let element = $state<HTMLSpanElement>();\n  // The number the animation last reached; the next run starts from here.\n  let current = untrack(() => from);\n  let display = $state(untrack(() => value));\n\n  $effect(() => {\n    const target = value;\n    const ms = duration;\n    if (!element || reducedMotion()) {\n      current = target;\n      display = target;\n      return;\n    }\n    const start = current;\n    let frame = 0;\n    display = start;\n    const stop = whenVisible(element, () => {\n      let began: number | undefined;\n      const tick = (now: number) => {\n        began ??= now;\n        const progress = Math.min((now - began) / ms, 1);\n        current = start + (target - start) * easeOut(progress);\n        display = current;\n        if (progress < 1) frame = requestAnimationFrame(tick);\n      };\n      frame = requestAnimationFrame(tick);\n    });\n    return () => {\n      stop();\n      cancelAnimationFrame(frame);\n    };\n  });\n\n  const formatter = $derived(\n    new Intl.NumberFormat(locale, {\n      minimumFractionDigits: decimals,\n      maximumFractionDigits: decimals,\n    }),\n  );\n  const text = (n: number) => `${prefix}${formatter.format(n)}${suffix}`;\n</script>\n\n<span bind:this={element} {...rest} class={[root, className]}\n  ><span class=\"sr-only\">{text(value)}</span><span\n    aria-hidden=\"true\"\n    class={holder}>{text(value)}</span\n  ><span aria-hidden=\"true\" class={layer}>{text(display)}</span></span\n>\n"
+    },
+    "astro": {
+      "file": "NumberTicker.astro",
+      "deps": [],
+      "target": "src/components/markas/NumberTicker.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst root = \"inline-grid tabular-nums\";\nconst layer = \"col-start-1 row-start-1\";\nconst holder = \"invisible col-start-1 row-start-1\";\n\ntype Props = Omit<HTMLAttributes<\"span\">, \"prefix\"> & {\n  value: number;\n  from?: number;\n  /** Milliseconds from the start number to value. */\n  duration?: number;\n  decimals?: number;\n  locale?: string;\n  prefix?: string;\n  suffix?: string;\n};\n\nconst {\n  value,\n  from = 0,\n  duration = 2000,\n  decimals = 0,\n  locale = \"en-US\",\n  prefix = \"\",\n  suffix = \"\",\n  class: className,\n  ...rest\n} = Astro.props;\nconst formatter = new Intl.NumberFormat(locale, {\n  minimumFractionDigits: decimals,\n  maximumFractionDigits: decimals,\n});\n// The final number is rendered on the server; the script counts up to it once it is visible.\nconst text = `${prefix}${formatter.format(value)}${suffix}`;\n---\n\n<markas-number-ticker\n  class=\"contents\"\n  data-value={value}\n  data-from={from}\n  data-duration={duration}\n  data-decimals={decimals}\n  data-locale={locale}\n  data-prefix={prefix}\n  data-suffix={suffix}\n><span {...rest} class:list={[root, className]}><span class=\"sr-only\">{text}</span><span aria-hidden=\"true\" class={holder}>{text}</span><span aria-hidden=\"true\" class={layer}>{text}</span></span></markas-number-ticker>\n\n<script>\n  /** Exponential ease-out: fast at first, slowing down near the final number. */\n  const easeOut = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));\n\n  // One element per ticker: setup runs for markup added later and after view transitions.\n  class MarkasNumberTicker extends HTMLElement {\n    private cleanup = () => {};\n\n    connectedCallback() {\n      const display = this.firstElementChild?.lastElementChild;\n      if (!display || matchMedia(\"(prefers-reduced-motion: reduce)\").matches)\n        return;\n      const data = this.dataset;\n      const decimals = Number(data.decimals);\n      const formatter = new Intl.NumberFormat(data.locale, {\n        minimumFractionDigits: decimals,\n        maximumFractionDigits: decimals,\n      });\n      const show = (n: number) =>\n        (display.textContent = `${data.prefix ?? \"\"}${formatter.format(n)}${data.suffix ?? \"\"}`);\n      const start = Number(data.from);\n      const target = Number(data.value);\n      const duration = Number(data.duration);\n      let frame = 0;\n      show(start);\n      // Count from the start number to value the first time the ticker is visible.\n      const observer = new IntersectionObserver((entries) => {\n        if (!entries.some((entry) => entry.isIntersecting)) return;\n        observer.disconnect();\n        let began: number | undefined;\n        const tick = (now: number) => {\n          began ??= now;\n          const progress = Math.min((now - began) / duration, 1);\n          show(start + (target - start) * easeOut(progress));\n          if (progress < 1) frame = requestAnimationFrame(tick);\n        };\n        frame = requestAnimationFrame(tick);\n      });\n      observer.observe(this.firstElementChild!);\n      this.cleanup = () => {\n        observer.disconnect();\n        cancelAnimationFrame(frame);\n      };\n    }\n\n    disconnectedCallback() {\n      this.cleanup();\n    }\n  }\n\n  if (!customElements.get(\"markas-number-ticker\"))\n    customElements.define(\"markas-number-ticker\", MarkasNumberTicker);\n</script>\n"
+    },
+    "angular": {
+      "file": "number-ticker.component.ts",
+      "deps": [],
+      "target": "src/app/markas/number-ticker.component.ts",
+      "code": "import {\n  afterRenderEffect,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  ElementRef,\n  inject,\n  input,\n  numberAttribute,\n  linkedSignal,\n  untracked,\n} from \"@angular/core\";\n\nconst root = \"inline-grid tabular-nums\";\nconst layer = \"col-start-1 row-start-1\";\nconst holder = \"invisible col-start-1 row-start-1\";\n\nconst reducedMotion = () =>\n  typeof matchMedia === \"function\" &&\n  matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n\n/** Exponential ease-out: fast at first, slowing down near the final number. */\nconst easeOut = (t: number) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t));\n\n/** Calls `callback` once, the first time the element is visible. Returns a cleanup function. */\nfunction whenVisible(element: Element, callback: () => void) {\n  if (typeof IntersectionObserver === \"undefined\") {\n    callback();\n    return () => {};\n  }\n  const observer = new IntersectionObserver((entries) => {\n    if (!entries.some((entry) => entry.isIntersecting)) return;\n    observer.disconnect();\n    callback();\n  });\n  observer.observe(element);\n  return () => observer.disconnect();\n}\n\n/** Attribute selector on a span: class and other attributes stay on the root. */\n@Component({\n  selector: \"span[markas-number-ticker]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { \"[class]\": \"root\" },\n  template: `<span class=\"sr-only\">{{ text(value()) }}</span\n    ><span aria-hidden=\"true\" [class]=\"holder\">{{ text(value()) }}</span\n    ><span aria-hidden=\"true\" [class]=\"layer\">{{ text(display()) }}</span>`,\n})\nexport class NumberTicker {\n  readonly value = input.required({ transform: numberAttribute });\n  readonly from = input(0, { transform: numberAttribute });\n  /** Milliseconds from the start number to value. */\n  readonly duration = input(2000, { transform: numberAttribute });\n  readonly decimals = input(0, { transform: numberAttribute });\n  readonly locale = input(\"en-US\");\n  readonly prefix = input(\"\");\n  readonly suffix = input(\"\");\n\n  protected readonly root = root;\n  protected readonly layer = layer;\n  protected readonly holder = holder;\n  // Starts at the final value, like the server render of the other versions.\n  protected readonly display = linkedSignal(() => this.value());\n  private readonly formatter = computed(\n    () =>\n      new Intl.NumberFormat(this.locale(), {\n        minimumFractionDigits: this.decimals(),\n        maximumFractionDigits: this.decimals(),\n      }),\n  );\n  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);\n  /** The number the animation last reached; the next run starts from here. */\n  private current: number | undefined;\n\n  constructor() {\n    afterRenderEffect((onCleanup) => {\n      const target = this.value();\n      const duration = this.duration();\n      this.current ??= untracked(this.from);\n      if (reducedMotion()) {\n        this.current = target;\n        this.display.set(target);\n        return;\n      }\n      const start = this.current;\n      let frame = 0;\n      this.display.set(start);\n      const stop = whenVisible(this.host.nativeElement, () => {\n        let began: number | undefined;\n        const tick = (now: number) => {\n          began ??= now;\n          const progress = Math.min((now - began) / duration, 1);\n          this.current = start + (target - start) * easeOut(progress);\n          this.display.set(this.current);\n          if (progress < 1) frame = requestAnimationFrame(tick);\n        };\n        frame = requestAnimationFrame(tick);\n      });\n      onCleanup(() => {\n        stop();\n        cancelAnimationFrame(frame);\n      });\n    });\n  }\n\n  protected text(n: number) {\n    return `${this.prefix()}${this.formatter().format(n)}${this.suffix()}`;\n  }\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "value",
+      "type": "number",
+      "default": "-",
+      "description": "Final number. Changing it later counts from the current number to the new one."
+    },
+    {
+      "name": "from",
+      "type": "number",
+      "default": "0",
+      "description": "Starting number. Set it higher than value to count down."
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "default": "2000",
+      "description": "Length of the count in milliseconds."
+    },
+    {
+      "name": "decimals",
+      "type": "number",
+      "default": "0",
+      "description": "Number of decimal places shown."
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "default": "en-US",
+      "description": "Locale for Intl.NumberFormat, such as id-ID for dots as thousands separators."
+    },
+    {
+      "name": "prefix",
+      "type": "string",
+      "default": "''",
+      "description": "Text before the number, such as $."
+    },
+    {
+      "name": "suffix",
+      "type": "string",
+      "default": "''",
+      "description": "Text after the number, such as % or +."
+    }
+  ],
+  "a11y": [
+    "Screen readers get the final value from a visually hidden copy; the counting digits are aria-hidden.",
+    "An invisible copy of the final value reserves the width, so the layout does not shift while counting.",
+    "With reduced motion, the final value is shown right away."
+  ],
+  "ai": {
+    "whenToUse": "Highlighting a statistic on a landing page or a dashboard card when it comes into view.",
+    "rules": [
+      "Put text size and weight on the parent element; the ticker inherits them",
+      "Use prefix and suffix for currency and units instead of writing them next to the component",
+      "Use it for a few key numbers, not for every value in a table",
+      "Blade needs Alpine.js"
+    ]
+  },
+  "addedAt": "2026-11-05",
+  "updatedAt": "2026-11-11",
+  "i18n": {
+    "id": {
+      "description": "Angka yang berhitung naik ke nilainya saat masuk layar, dengan pemisah ribuan, desimal, serta prefix atau suffix.",
+      "props": {
+        "value": "Angka akhir. Kalau diubah kemudian, hitungan berjalan dari angka sekarang ke angka baru.",
+        "from": "Angka awal. Isi lebih besar dari value untuk hitung mundur.",
+        "duration": "Lama hitungan dalam milidetik.",
+        "decimals": "Jumlah angka di belakang koma yang ditampilkan.",
+        "locale": "Locale untuk Intl.NumberFormat, misalnya id-ID agar pemisah ribuan memakai titik.",
+        "prefix": "Teks sebelum angka, misalnya Rp.",
+        "suffix": "Teks setelah angka, misalnya % atau +."
+      },
+      "a11y": [
+        "Screen reader membaca nilai akhir dari salinan tersembunyi; digit yang berhitung memakai aria-hidden.",
+        "Salinan nilai akhir yang tidak terlihat menjaga lebar, jadi tata letak tidak bergeser saat berhitung.",
+        "Dengan reduced motion, nilai akhir langsung tampil."
+      ],
+      "ai": {
+        "whenToUse": "Menonjolkan statistik di landing page atau kartu dashboard saat masuk layar.",
+        "rules": [
+          "Atur ukuran dan ketebalan teks di elemen induk; ticker mewarisinya",
+          "Pakai prefix dan suffix untuk mata uang dan satuan, jangan ditulis di samping komponen",
+          "Pakai untuk beberapa angka penting, bukan setiap nilai di tabel",
+          "Blade butuh Alpine.js"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<p class=\"text-4xl font-semibold\">\n    <x-markas.number-ticker :value=\"84200000\" prefix=\"Rp\" locale=\"id-ID\" />\n</p>\n<x-markas.number-ticker :value=\"99.9\" :decimals=\"1\" suffix=\"%\" locale=\"id-ID\" />\n<x-markas.number-ticker :value=\"12\" :from=\"100\" />\n```\n\n## React\n\n```tsx\nimport { NumberTicker } from \"@/components/markas/NumberTicker\";\n\n<p className=\"text-4xl font-semibold\">\n  <NumberTicker value={84200000} prefix=\"Rp\" locale=\"id-ID\" />\n</p>\n<NumberTicker value={99.9} decimals={1} suffix=\"%\" locale=\"id-ID\" />\n<NumberTicker value={12} from={100} />\n```\n\n## Vue\n\n```vue\n<template>\n  <p class=\"text-4xl font-semibold\">\n    <NumberTicker :value=\"84200000\" prefix=\"Rp\" locale=\"id-ID\" />\n  </p>\n  <NumberTicker :value=\"99.9\" :decimals=\"1\" suffix=\"%\" locale=\"id-ID\" />\n  <NumberTicker :value=\"12\" :from=\"100\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import NumberTicker from \"$lib/components/markas/NumberTicker.svelte\";\n</script>\n\n<p class=\"text-4xl font-semibold\">\n  <NumberTicker value={84200} prefix=\"$\" />\n</p>\n<NumberTicker value={99.9} decimals={1} suffix=\"%\" />\n```\n\n## Astro\n\n```astro\n---\nimport NumberTicker from \"@/components/markas/NumberTicker.astro\";\n---\n\n<p class=\"text-4xl font-semibold\">\n  <NumberTicker value={84200} prefix=\"$\" />\n</p>\n<NumberTicker value={12} from={100} />\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { NumberTicker } from \"./markas/number-ticker.component\";\n\n@Component({\n  selector: \"app-revenue\",\n  imports: [NumberTicker],\n  template: `\n    <p class=\"text-4xl font-semibold\">\n      <span markas-number-ticker [value]=\"revenue\" prefix=\"$\"></span>\n    </p>\n    <span markas-number-ticker value=\"99.9\" decimals=\"1\" suffix=\"%\"></span>\n  `,\n})\nexport class Revenue {\n  revenue = 84200;\n}\n```\n\n## Catatan\n\n- Hitungan dimulai saat angka pertama kali masuk layar dan melambat menjelang akhir.\n- Server merender nilai akhir, jadi angka tetap benar tanpa JavaScript dan untuk mesin pencari.\n- Format memakai `Intl.NumberFormat` dengan `locale` (bawaan `en-US`). Isi `id-ID` agar pemisah ribuan berupa titik. Versi Blade butuh Alpine.js.\n- Dengan reduced motion, nilai akhir langsung tampil.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<p class=\"text-4xl font-semibold\">\n    <x-markas.number-ticker :value=\"84200\" prefix=\"$\" />\n</p>\n<x-markas.number-ticker :value=\"99.9\" :decimals=\"1\" suffix=\"%\" />\n<x-markas.number-ticker :value=\"12\" :from=\"100\" />\n```\n\n## React\n\n```tsx\nimport { NumberTicker } from \"@/components/markas/NumberTicker\";\n\n<p className=\"text-4xl font-semibold\">\n  <NumberTicker value={84200} prefix=\"$\" />\n</p>\n<NumberTicker value={99.9} decimals={1} suffix=\"%\" />\n<NumberTicker value={12} from={100} />\n```\n\n## Vue\n\n```vue\n<template>\n  <p class=\"text-4xl font-semibold\">\n    <NumberTicker :value=\"84200\" prefix=\"$\" />\n  </p>\n  <NumberTicker :value=\"99.9\" :decimals=\"1\" suffix=\"%\" />\n  <NumberTicker :value=\"12\" :from=\"100\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import NumberTicker from \"$lib/components/markas/NumberTicker.svelte\";\n</script>\n\n<p class=\"text-4xl font-semibold\">\n  <NumberTicker value={84200} prefix=\"$\" />\n</p>\n<NumberTicker value={99.9} decimals={1} suffix=\"%\" />\n```\n\n## Astro\n\n```astro\n---\nimport NumberTicker from \"@/components/markas/NumberTicker.astro\";\n---\n\n<p class=\"text-4xl font-semibold\">\n  <NumberTicker value={84200} prefix=\"$\" />\n</p>\n<NumberTicker value={12} from={100} />\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { NumberTicker } from \"./markas/number-ticker.component\";\n\n@Component({\n  selector: \"app-revenue\",\n  imports: [NumberTicker],\n  template: `\n    <p class=\"text-4xl font-semibold\">\n      <span markas-number-ticker [value]=\"revenue\" prefix=\"$\"></span>\n    </p>\n    <span markas-number-ticker value=\"99.9\" decimals=\"1\" suffix=\"%\"></span>\n  `,\n})\nexport class Revenue {\n  revenue = 84200;\n}\n```\n\n## Notes\n\n- The count starts the first time the number scrolls into view and eases out toward the end.\n- The server renders the final value, so the number is correct without JavaScript and for search engines.\n- Formatting uses `Intl.NumberFormat` with `locale` (default `en-US`). The Blade version needs Alpine.js.\n- With reduced motion, the final value is shown immediately.\n"
+}

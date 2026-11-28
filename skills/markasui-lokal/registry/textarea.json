@@ -1,0 +1,131 @@
+{
+  "name": "textarea",
+  "title": "Textarea",
+  "description": "Multi-line text field with a label, hint, and error message linked through ARIA.",
+  "category": "form",
+  "tags": [
+    "textarea",
+    "form",
+    "text",
+    "field",
+    "multiline"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "textarea.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/textarea.blade.php",
+      "code": "@props([\n    'label' => null,\n    'hint' => null,\n    'error' => null,\n    'value' => null,\n    'rows' => 4,\n])\n\n@php\n    $wrapper = 'grid gap-1.5';\n    $labelClass = 'text-sm font-medium text-ink';\n    $field = 'block w-full resize-y rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink transition-colors duration-150 ease-out placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none';\n    $hintClass = 'text-sm text-muted';\n    $errorClass = 'text-sm text-danger';\n\n    // Same id on every render, so Livewire's morph (which matches elements by id) keeps the element. Pass `id` to set it.\n    $idKey = 'markas-textarea|'.(isset($this) && $this instanceof \\Livewire\\Component ? $this->getId() : '').'|'.($attributes->get('wire:key') ?? $attributes->whereStartsWith('wire:model')->first() ?? $attributes->get('name')).'|';\n    for ($idIndex = 0; $__env->hasRenderedOnce($idKey.$idIndex); $idIndex++);\n    $__env->markAsRenderedOnce($idKey.$idIndex);\n    $id = $attributes->get('id') ?? 'markas-textarea-'.hash('xxh32', $idKey.$idIndex);\n    $describedBy = $error ? $id.'-error' : ($hint ? $id.'-hint' : null);\n@endphp\n\n<div class=\"{{ $wrapper }}\">\n    @if ($label)\n        <label for=\"{{ $id }}\" class=\"{{ $labelClass }}\">{{ $label }}</label>\n    @endif\n    <textarea {{ $attributes->merge(['id' => $id, 'rows' => $rows, 'aria-invalid' => $error ? 'true' : null, 'aria-describedby' => $describedBy])->class([$field]) }}>{{ $value }}</textarea>\n    @if ($error)\n        <p id=\"{{ $id }}-error\" class=\"{{ $errorClass }}\">{{ $error }}</p>\n    @elseif ($hint)\n        <p id=\"{{ $id }}-hint\" class=\"{{ $hintClass }}\">{{ $hint }}</p>\n    @endif\n</div>\n"
+    },
+    "react": {
+      "file": "Textarea.tsx",
+      "deps": [],
+      "target": "src/components/markas/Textarea.tsx",
+      "code": "import { useId, type ComponentProps, type ReactNode } from \"react\";\n\nconst wrapper = \"grid gap-1.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst field =\n  \"block w-full resize-y rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink transition-colors duration-150 ease-out placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\nconst hintClass = \"text-sm text-muted\";\nconst errorClass = \"text-sm text-danger\";\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type TextareaProps = ComponentProps<\"textarea\"> & {\n  label?: ReactNode;\n  hint?: ReactNode;\n  error?: ReactNode;\n};\n\nexport function Textarea({\n  label,\n  hint,\n  error,\n  id,\n  rows = 4,\n  className,\n  ...props\n}: TextareaProps) {\n  const generatedId = useId();\n  const textareaId = id ?? generatedId;\n  const describedBy = error\n    ? `${textareaId}-error`\n    : hint\n      ? `${textareaId}-hint`\n      : undefined;\n\n  return (\n    <div className={wrapper}>\n      {label && (\n        <label htmlFor={textareaId} className={labelClass}>\n          {label}\n        </label>\n      )}\n      <textarea\n        id={textareaId}\n        rows={rows}\n        aria-invalid={error ? true : undefined}\n        aria-describedby={describedBy}\n        className={cx(field, className)}\n        {...props}\n      />\n      {error ? (\n        <p id={`${textareaId}-error`} className={errorClass}>\n          {error}\n        </p>\n      ) : hint ? (\n        <p id={`${textareaId}-hint`} className={hintClass}>\n          {hint}\n        </p>\n      ) : null}\n    </div>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Textarea.vue",
+      "deps": [],
+      "target": "src/components/markas/Textarea.vue",
+      "code": "<script setup lang=\"ts\">\nimport { computed, useId } from \"vue\";\n\ndefineOptions({ inheritAttrs: false });\n\nconst props = withDefaults(\n  defineProps<{\n    label?: string;\n    hint?: string;\n    error?: string;\n    id?: string;\n    rows?: number;\n  }>(),\n  {\n    label: undefined,\n    hint: undefined,\n    error: undefined,\n    id: undefined,\n    rows: 4,\n  },\n);\nconst model = defineModel<string>();\n\nconst wrapper = \"grid gap-1.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst field =\n  \"block w-full resize-y rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink transition-colors duration-150 ease-out placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\nconst hintClass = \"text-sm text-muted\";\nconst errorClass = \"text-sm text-danger\";\n\nconst generatedId = useId();\nconst textareaId = computed(() => props.id ?? generatedId);\nconst describedBy = computed(() =>\n  props.error\n    ? `${textareaId.value}-error`\n    : props.hint\n      ? `${textareaId.value}-hint`\n      : undefined,\n);\n</script>\n\n<template>\n  <div :class=\"wrapper\">\n    <label v-if=\"props.label\" :for=\"textareaId\" :class=\"labelClass\">{{\n      props.label\n    }}</label>\n    <textarea\n      :id=\"textareaId\"\n      v-model=\"model\"\n      :rows=\"props.rows\"\n      :aria-invalid=\"props.error ? 'true' : undefined\"\n      :aria-describedby=\"describedBy\"\n      :class=\"field\"\n      v-bind=\"$attrs\"\n    />\n    <p v-if=\"props.error\" :id=\"`${textareaId}-error`\" :class=\"errorClass\">\n      {{ props.error }}\n    </p>\n    <p v-else-if=\"props.hint\" :id=\"`${textareaId}-hint`\" :class=\"hintClass\">\n      {{ props.hint }}\n    </p>\n  </div>\n</template>\n"
+    },
+    "svelte": {
+      "file": "Textarea.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Textarea.svelte",
+      "code": "<script lang=\"ts\">\n  import type { HTMLTextareaAttributes } from \"svelte/elements\";\n\n  const wrapper = \"grid gap-1.5\";\n  const labelClass = \"text-sm font-medium text-ink\";\n  const field =\n    \"block w-full resize-y rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink transition-colors duration-150 ease-out placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\n  const hintClass = \"text-sm text-muted\";\n  const errorClass = \"text-sm text-danger\";\n\n  type Props = HTMLTextareaAttributes & {\n    label?: string;\n    hint?: string;\n    error?: string;\n  };\n\n  let {\n    label,\n    hint,\n    error,\n    id,\n    rows = 4,\n    value = $bindable(),\n    class: className,\n    ...rest\n  }: Props = $props();\n\n  const generatedId = $props.id();\n  const textareaId = $derived(id ?? generatedId);\n  const describedBy = $derived(\n    error ? `${textareaId}-error` : hint ? `${textareaId}-hint` : undefined,\n  );\n</script>\n\n<div class={wrapper}>\n  {#if label}\n    <label for={textareaId} class={labelClass}>{label}</label>\n  {/if}\n  <textarea\n    id={textareaId}\n    {rows}\n    bind:value\n    aria-invalid={error ? \"true\" : undefined}\n    aria-describedby={describedBy}\n    class={[field, className]}\n    {...rest}></textarea>\n  {#if error}\n    <p id={`${textareaId}-error`} class={errorClass}>{error}</p>\n  {:else if hint}\n    <p id={`${textareaId}-hint`} class={hintClass}>{hint}</p>\n  {/if}\n</div>\n"
+    },
+    "astro": {
+      "file": "Textarea.astro",
+      "deps": [],
+      "target": "src/components/markas/Textarea.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst wrapper = \"grid gap-1.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst field =\n  \"block w-full resize-y rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink transition-colors duration-150 ease-out placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\nconst hintClass = \"text-sm text-muted\";\nconst errorClass = \"text-sm text-danger\";\n\ntype Props = HTMLAttributes<\"textarea\"> & {\n  label?: string;\n  hint?: string;\n  error?: string;\n  /** Initial text. A textarea has no value attribute, so it is rendered as content. */\n  value?: string;\n};\n\nconst {\n  label,\n  hint,\n  error,\n  id,\n  rows = 4,\n  value,\n  class: className,\n  ...rest\n} = Astro.props;\nconst textareaId = id ?? `markas-textarea-${crypto.randomUUID().slice(0, 8)}`;\nconst describedBy = error\n  ? `${textareaId}-error`\n  : hint\n    ? `${textareaId}-hint`\n    : undefined;\n---\n\n<div class={wrapper}>\n  {\n    label && (\n      <label for={textareaId} class={labelClass}>\n        {label}\n      </label>\n    )\n  }\n  <textarea\n    id={textareaId}\n    rows={rows}\n    aria-invalid={error ? \"true\" : undefined}\n    aria-describedby={describedBy}\n    class:list={[field, className]}\n    {...rest}>{value}</textarea>\n  {\n    error ? (\n      <p id={`${textareaId}-error`} class={errorClass}>\n        {error}\n      </p>\n    ) : hint ? (\n      <p id={`${textareaId}-hint`} class={hintClass}>\n        {hint}\n      </p>\n    ) : null\n  }\n</div>\n"
+    },
+    "angular": {
+      "file": "textarea.component.ts",
+      "deps": [],
+      "target": "src/app/markas/textarea.component.ts",
+      "code": "import {\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n  model,\n  numberAttribute,\n} from \"@angular/core\";\n\nconst wrapper = \"grid gap-1.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst field =\n  \"block w-full resize-y rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink transition-colors duration-150 ease-out placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\nconst hintClass = \"text-sm text-muted\";\nconst errorClass = \"text-sm text-danger\";\n\nlet nextId = 0;\n\n/**\n * Host stays out of layout (display: contents). id, name, aria-label, aria-invalid,\n * aria-describedby, placeholder, and class move to the textarea, so the host attributes are cleared.\n */\n@Component({\n  selector: \"markas-textarea\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: {\n    class: \"contents\",\n    \"[attr.id]\": \"null\",\n    \"[attr.name]\": \"null\",\n    \"[attr.aria-label]\": \"null\",\n    \"[attr.aria-invalid]\": \"null\",\n    \"[attr.aria-describedby]\": \"null\",\n    \"[attr.placeholder]\": \"null\",\n  },\n  template: `\n    <div [class]=\"wrapper\">\n      @if (label()) {\n        <label [for]=\"textareaId()\" [class]=\"labelClass\">{{ label() }}</label>\n      }\n      <textarea\n        #field\n        [id]=\"textareaId()\"\n        [rows]=\"rows()\"\n        [value]=\"value()\"\n        [disabled]=\"disabled()\"\n        [readOnly]=\"readonly()\"\n        [required]=\"required()\"\n        [attr.name]=\"name() ?? null\"\n        [attr.placeholder]=\"placeholder() ?? null\"\n        [attr.maxlength]=\"maxlength() ?? null\"\n        [attr.aria-label]=\"ariaLabel() ?? null\"\n        [attr.aria-invalid]=\"invalid()\"\n        [attr.aria-describedby]=\"describedBy()\"\n        [class]=\"fieldClass()\"\n        (input)=\"value.set(field.value)\"\n      ></textarea>\n      @if (error()) {\n        <p [id]=\"textareaId() + '-error'\" [class]=\"errorClass\">{{ error() }}</p>\n      } @else if (hint()) {\n        <p [id]=\"textareaId() + '-hint'\" [class]=\"hintClass\">{{ hint() }}</p>\n      }\n    </div>\n  `,\n})\nexport class Textarea {\n  readonly label = input<string>();\n  readonly hint = input<string>();\n  readonly error = input<string>();\n  readonly id = input<string>();\n  readonly rows = input(4, { transform: numberAttribute });\n  readonly name = input<string>();\n  readonly placeholder = input<string>();\n  readonly maxlength = input<number | undefined, unknown>(undefined, {\n    transform: (value: unknown) =>\n      value == null ? undefined : numberAttribute(value),\n  });\n  readonly disabled = input(false, { transform: booleanAttribute });\n  readonly readonly = input(false, { transform: booleanAttribute });\n  readonly required = input(false, { transform: booleanAttribute });\n  readonly ariaLabel = input<string | undefined>(undefined, {\n    alias: \"aria-label\",\n  });\n  /** Marks the field invalid without an error text, for example when the message sits elsewhere. */\n  readonly ariaInvalid = input<boolean | \"true\" | \"false\" | undefined>(\n    undefined,\n    { alias: \"aria-invalid\" },\n  );\n  /** Extra description id, used when there is no error or hint. */\n  readonly ariaDescribedby = input<string | undefined>(undefined, {\n    alias: \"aria-describedby\",\n  });\n  readonly userClass = input(\"\", { alias: \"class\" });\n  /** Two-way bindable with [(value)]. */\n  readonly value = model(\"\");\n\n  protected readonly wrapper = wrapper;\n  protected readonly labelClass = labelClass;\n  protected readonly hintClass = hintClass;\n  protected readonly errorClass = errorClass;\n  private readonly generatedId = `markas-textarea-${nextId++}`;\n  protected readonly textareaId = computed(() => this.id() ?? this.generatedId);\n  protected readonly describedBy = computed(() =>\n    this.error()\n      ? `${this.textareaId()}-error`\n      : this.hint()\n        ? `${this.textareaId()}-hint`\n        : (this.ariaDescribedby() ?? null),\n  );\n  protected readonly invalid = computed(() =>\n    this.error() ? \"true\" : (this.ariaInvalid()?.toString() ?? null),\n  );\n  protected readonly fieldClass = computed(() =>\n    [field, this.userClass()].filter(Boolean).join(\" \"),\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "default": "-",
+      "description": "Label text linked to the textarea through for/id."
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "default": "-",
+      "description": "Hint text below the textarea. Hidden while an error is shown."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "default": "-",
+      "description": "Error message. Turns on aria-invalid and the danger border."
+    },
+    {
+      "name": "rows",
+      "type": "number",
+      "default": "4",
+      "description": "Number of visible rows. Users can still resize the height vertically."
+    },
+    {
+      "name": "value / defaultValue / v-model / bind:value / [(value)]",
+      "type": "string",
+      "default": "-",
+      "description": "Initial content. Blade and Astro use the value prop, React value or defaultValue, Vue v-model, Svelte bind:value, Angular value or [(value)]."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "default": "auto",
+      "description": "Textarea id. Generated when empty."
+    }
+  ],
+  "a11y": [
+    "The label is linked to the textarea through the for and id attributes.",
+    "Error and hint text are announced by screen readers through aria-describedby.",
+    "aria-invalid is set when the error prop is filled."
+  ],
+  "ai": {
+    "whenToUse": "Long text input in a form: bio, address, notes, message.",
+    "rules": [
+      "Always set a label, never rely on placeholder alone",
+      "Use Input for single-line text"
+    ]
+  },
+  "addedAt": "2026-11-04",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Kolom teks beberapa baris dengan label, petunjuk, dan pesan error yang terhubung lewat ARIA.",
+      "props": {
+        "label": "Teks label yang terhubung ke textarea lewat for/id.",
+        "hint": "Teks petunjuk di bawah textarea. Disembunyikan saat ada error.",
+        "error": "Pesan error. Mengaktifkan aria-invalid dan border danger.",
+        "rows": "Jumlah baris yang terlihat. Pengguna tetap bisa mengubah tinggi secara vertikal.",
+        "id": "Id textarea. Dibuat otomatis kalau kosong.",
+        "value / defaultValue / v-model / bind:value / [(value)]": "Isi awal. Blade dan Astro memakai prop value, React value atau defaultValue, Vue v-model, Svelte bind:value, Angular value atau [(value)]."
+      },
+      "a11y": [
+        "Label terhubung ke textarea lewat atribut for dan id.",
+        "Pesan error dan petunjuk dibacakan screen reader lewat aria-describedby.",
+        "aria-invalid aktif saat prop error terisi."
+      ],
+      "ai": {
+        "whenToUse": "Isian teks panjang di form: bio, alamat, catatan, pesan.",
+        "rules": [
+          "Selalu isi label, jangan hanya placeholder",
+          "Pakai Input untuk teks satu baris"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.textarea name=\"bio\" label=\"Bio singkat\" hint=\"Maksimal 200 karakter.\" />\n<x-markas.textarea name=\"alamat\" label=\"Alamat\" :rows=\"2\" :value=\"old('alamat')\" :error=\"$errors->first('alamat')\" />\n```\n\n## React\n\n```tsx\nimport { Textarea } from \"@/components/markas/Textarea\";\n\n<Textarea name=\"bio\" label=\"Bio singkat\" hint=\"Maksimal 200 karakter.\" />\n<Textarea name=\"alamat\" label=\"Alamat\" rows={2} error={errors.alamat} />\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Textarea from \"@/components/markas/Textarea.vue\";\n\nconst bio = ref(\"\");\n</script>\n\n<template>\n  <Textarea\n    v-model=\"bio\"\n    name=\"bio\"\n    label=\"Bio singkat\"\n    hint=\"Maksimal 200 karakter.\"\n  />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Textarea from \"$lib/components/markas/Textarea.svelte\";\n\n  let bio = $state(\"\");\n</script>\n\n<Textarea\n  bind:value={bio}\n  name=\"bio\"\n  label=\"Bio singkat\"\n  hint=\"Maksimal 200 karakter.\"\n/>\n```\n\n## Astro\n\n```astro\n---\nimport Textarea from \"@/components/markas/Textarea.astro\";\n---\n\n<Textarea name=\"bio\" label=\"Bio singkat\" hint=\"Maksimal 200 karakter.\" />\n<Textarea name=\"address\" label=\"Alamat\" rows={2} value=\"Jl. Merdeka 12\" error=\"Alamat belum lengkap.\" />\n```\n\nTanpa script klien. Isi awal dikirim lewat `value`, sama seperti Blade.\n\n## Angular\n\n```ts\nimport { Component, signal } from \"@angular/core\";\nimport { Textarea } from \"./markas/textarea.component\";\n\n@Component({\n  selector: \"app-profile\",\n  imports: [Textarea],\n  template: `\n    <markas-textarea\n      [(value)]=\"bio\"\n      name=\"bio\"\n      label=\"Bio singkat\"\n      hint=\"Maksimal 200 karakter.\"\n    />\n  `,\n})\nexport class Profile {\n  readonly bio = signal(\"\");\n}\n```\n\n## Catatan\n\n- Atribut tambahan (`name`, `placeholder`, `maxlength`, `class`) diteruskan ke elemen `<textarea>`, bukan ke pembungkusnya.\n- Di Blade, isi awal diberikan lewat prop `value` karena textarea tidak punya atribut value.\n- Komponen ini tidak punya teks bawaan. Semua teks berasal dari prop, jadi cukup isi `label`, `hint`, dan `error` dalam Bahasa Indonesia.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.textarea name=\"bio\" label=\"Short bio\" hint=\"Up to 200 characters.\" />\n<x-markas.textarea name=\"address\" label=\"Address\" :rows=\"2\" :value=\"old('address')\" :error=\"$errors->first('address')\" />\n```\n\n## React\n\n```tsx\nimport { Textarea } from \"@/components/markas/Textarea\";\n\n<Textarea name=\"bio\" label=\"Short bio\" hint=\"Up to 200 characters.\" />\n<Textarea name=\"address\" label=\"Address\" rows={2} error={errors.address} />\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Textarea from \"@/components/markas/Textarea.vue\";\n\nconst bio = ref(\"\");\n</script>\n\n<template>\n  <Textarea\n    v-model=\"bio\"\n    name=\"bio\"\n    label=\"Short bio\"\n    hint=\"Up to 200 characters.\"\n  />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Textarea from \"$lib/components/markas/Textarea.svelte\";\n\n  let bio = $state(\"\");\n</script>\n\n<Textarea\n  bind:value={bio}\n  name=\"bio\"\n  label=\"Short bio\"\n  hint=\"Up to 200 characters.\"\n/>\n```\n\n## Astro\n\n```astro\n---\nimport Textarea from \"@/components/markas/Textarea.astro\";\n---\n\n<Textarea name=\"bio\" label=\"Short bio\" hint=\"Up to 200 characters.\" />\n<Textarea name=\"address\" label=\"Address\" rows={2} value=\"12 Main Street\" error=\"Address is incomplete.\" />\n```\n\nNo client script. Pass the initial content through `value`, as in Blade.\n\n## Angular\n\n```ts\nimport { Component, signal } from \"@angular/core\";\nimport { Textarea } from \"./markas/textarea.component\";\n\n@Component({\n  selector: \"app-profile\",\n  imports: [Textarea],\n  template: `\n    <markas-textarea\n      [(value)]=\"bio\"\n      name=\"bio\"\n      label=\"Short bio\"\n      hint=\"Up to 200 characters.\"\n    />\n  `,\n})\nexport class Profile {\n  readonly bio = signal(\"\");\n}\n```\n\n## Notes\n\n- Extra attributes (`name`, `placeholder`, `maxlength`, `class`) go to the `<textarea>` element, not its wrapper.\n- In Blade, pass the initial content through the `value` prop because textarea has no value attribute.\n- The component has no built-in text. Every visible string comes from your props, so translate `label`, `hint`, and `error` directly.\n"
+}

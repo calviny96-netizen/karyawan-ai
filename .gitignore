@@ -1,0 +1,18 @@
+# ── RAHASIA & DATA PRIBADI LAPTOP (jangan pernah di-commit) ──
+.env
+.env.*
+instansi.json
+data/
+# Ingatan pribadi, aset klien, hasil kerja, folder agen per laptop
+karyawan/
+perpustakaan/
+shared-deliverables/
+Hermes/
+API Notion/Bearer Token.txt
+*.pem
+rclone.conf
+# Sampah sistem
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/

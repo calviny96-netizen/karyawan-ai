@@ -1,0 +1,20 @@
+{
+  "name": "konek",
+  "accent": "red",
+  "kind": "page",
+  "title": "Konek",
+  "headline": {
+    "en": "Telecom & ISP Landing Page",
+    "id": "Landing Page Telko & ISP"
+  },
+  "description": {
+    "en": "Konek is a landing page for mobile operators, internet providers, and mobile apps: compare prepaid, postpaid, and home internet plans, let visitors check coverage in their city, answer questions, and promote careers.",
+    "id": "Konek adalah landing page untuk operator seluler, penyedia internet, dan aplikasi mobile: bandingkan paket prabayar, pascabayar, dan internet rumah, cek jangkauan per kota, jawab pertanyaan, dan promosikan lowongan karier."
+  },
+  "sectors": {
+    "en": ["Mobile operators", "ISPs", "Mobile apps"],
+    "id": ["Operator seluler", "ISP", "Aplikasi mobile"]
+  },
+  "components": ["button", "faq", "input", "switch", "toast"],
+  "addedAt": "2026-11-09"
+}

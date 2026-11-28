@@ -1,0 +1,130 @@
+{
+  "name": "input",
+  "title": "Input",
+  "description": "Text field with a label, hint, and error message wired up through ARIA.",
+  "category": "form",
+  "tags": [
+    "input",
+    "form",
+    "text",
+    "field"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "input.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/input.blade.php",
+      "code": "@props([\n    'label' => null,\n    'hint' => null,\n    'error' => null,\n])\n\n@php\n    $wrapper = 'grid gap-1.5';\n    $labelClass = 'text-sm font-medium text-ink';\n    $field = 'h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink transition-colors duration-150 ease-out placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none';\n    $hintClass = 'text-sm text-muted';\n    $errorClass = 'text-sm text-danger';\n\n    // Same id on every render, so Livewire's morph (which matches elements by id) keeps the element. Pass `id` to set it.\n    $idKey = 'markas-input|'.(isset($this) && $this instanceof \\Livewire\\Component ? $this->getId() : '').'|'.($attributes->get('wire:key') ?? $attributes->whereStartsWith('wire:model')->first() ?? $attributes->get('name')).'|';\n    for ($idIndex = 0; $__env->hasRenderedOnce($idKey.$idIndex); $idIndex++);\n    $__env->markAsRenderedOnce($idKey.$idIndex);\n    $id = $attributes->get('id') ?? 'markas-input-'.hash('xxh32', $idKey.$idIndex);\n    $describedBy = $error ? $id.'-error' : ($hint ? $id.'-hint' : null);\n@endphp\n\n<div class=\"{{ $wrapper }}\">\n    @if ($label)\n        <label for=\"{{ $id }}\" class=\"{{ $labelClass }}\">{{ $label }}</label>\n    @endif\n    <input {{ $attributes->merge(['id' => $id, 'type' => 'text', 'aria-invalid' => $error ? 'true' : null, 'aria-describedby' => $describedBy])->class([$field]) }} />\n    @if ($error)\n        <p id=\"{{ $id }}-error\" class=\"{{ $errorClass }}\">{{ $error }}</p>\n    @elseif ($hint)\n        <p id=\"{{ $id }}-hint\" class=\"{{ $hintClass }}\">{{ $hint }}</p>\n    @endif\n</div>\n"
+    },
+    "react": {
+      "file": "Input.tsx",
+      "deps": [],
+      "target": "src/components/markas/Input.tsx",
+      "code": "import { useId, type ComponentProps, type ReactNode } from \"react\";\n\nconst wrapper = \"grid gap-1.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst field =\n  \"h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink transition-colors duration-150 ease-out placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\nconst hintClass = \"text-sm text-muted\";\nconst errorClass = \"text-sm text-danger\";\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type InputProps = ComponentProps<\"input\"> & {\n  label?: ReactNode;\n  hint?: ReactNode;\n  error?: ReactNode;\n};\n\nexport function Input({\n  label,\n  hint,\n  error,\n  id,\n  type = \"text\",\n  className,\n  ...props\n}: InputProps) {\n  const generatedId = useId();\n  const inputId = id ?? generatedId;\n  const describedBy = error\n    ? `${inputId}-error`\n    : hint\n      ? `${inputId}-hint`\n      : undefined;\n\n  return (\n    <div className={wrapper}>\n      {label && (\n        <label htmlFor={inputId} className={labelClass}>\n          {label}\n        </label>\n      )}\n      <input\n        id={inputId}\n        type={type}\n        aria-invalid={error ? true : undefined}\n        aria-describedby={describedBy}\n        className={cx(field, className)}\n        {...props}\n      />\n      {error ? (\n        <p id={`${inputId}-error`} className={errorClass}>\n          {error}\n        </p>\n      ) : hint ? (\n        <p id={`${inputId}-hint`} className={hintClass}>\n          {hint}\n        </p>\n      ) : null}\n    </div>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Input.vue",
+      "deps": [],
+      "target": "src/components/markas/Input.vue",
+      "code": "<script setup lang=\"ts\">\nimport { computed, useId } from \"vue\";\n\ndefineOptions({ inheritAttrs: false });\n\nconst props = defineProps<{\n  label?: string;\n  hint?: string;\n  error?: string;\n  id?: string;\n}>();\nconst model = defineModel<string | number>();\n\nconst wrapper = \"grid gap-1.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst field =\n  \"h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink transition-colors duration-150 ease-out placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\nconst hintClass = \"text-sm text-muted\";\nconst errorClass = \"text-sm text-danger\";\n\nconst generatedId = useId();\nconst inputId = computed(() => props.id ?? generatedId);\nconst describedBy = computed(() =>\n  props.error\n    ? `${inputId.value}-error`\n    : props.hint\n      ? `${inputId.value}-hint`\n      : undefined,\n);\n</script>\n\n<template>\n  <div :class=\"wrapper\">\n    <label v-if=\"props.label\" :for=\"inputId\" :class=\"labelClass\">{{\n      props.label\n    }}</label>\n    <input\n      :id=\"inputId\"\n      v-model=\"model\"\n      type=\"text\"\n      :aria-invalid=\"props.error ? 'true' : undefined\"\n      :aria-describedby=\"describedBy\"\n      :class=\"field\"\n      v-bind=\"$attrs\"\n    />\n    <p v-if=\"props.error\" :id=\"`${inputId}-error`\" :class=\"errorClass\">\n      {{ props.error }}\n    </p>\n    <p v-else-if=\"props.hint\" :id=\"`${inputId}-hint`\" :class=\"hintClass\">\n      {{ props.hint }}\n    </p>\n  </div>\n</template>\n"
+    },
+    "svelte": {
+      "file": "Input.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Input.svelte",
+      "code": "<script lang=\"ts\">\n  import type { HTMLInputAttributes } from \"svelte/elements\";\n\n  const wrapper = \"grid gap-1.5\";\n  const labelClass = \"text-sm font-medium text-ink\";\n  const field =\n    \"h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink transition-colors duration-150 ease-out placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\n  const hintClass = \"text-sm text-muted\";\n  const errorClass = \"text-sm text-danger\";\n\n  type Props = HTMLInputAttributes & {\n    label?: string;\n    hint?: string;\n    error?: string;\n  };\n\n  let {\n    label,\n    hint,\n    error,\n    id,\n    type = \"text\",\n    value = $bindable(),\n    class: className,\n    ...rest\n  }: Props = $props();\n\n  const generatedId = $props.id();\n  const inputId = $derived(id ?? generatedId);\n  const describedBy = $derived(\n    error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined,\n  );\n</script>\n\n<div class={wrapper}>\n  {#if label}\n    <label for={inputId} class={labelClass}>{label}</label>\n  {/if}\n  <input\n    id={inputId}\n    {type}\n    bind:value\n    aria-invalid={error ? \"true\" : undefined}\n    aria-describedby={describedBy}\n    class={[field, className]}\n    {...rest}\n  />\n  {#if error}\n    <p id={`${inputId}-error`} class={errorClass}>{error}</p>\n  {:else if hint}\n    <p id={`${inputId}-hint`} class={hintClass}>{hint}</p>\n  {/if}\n</div>\n"
+    },
+    "astro": {
+      "file": "Input.astro",
+      "deps": [],
+      "target": "src/components/markas/Input.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst wrapper = \"grid gap-1.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst field =\n  \"h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink transition-colors duration-150 ease-out placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\nconst hintClass = \"text-sm text-muted\";\nconst errorClass = \"text-sm text-danger\";\n\ntype Props = HTMLAttributes<\"input\"> & {\n  label?: string;\n  hint?: string;\n  error?: string;\n};\n\nconst {\n  label,\n  hint,\n  error,\n  id,\n  type = \"text\",\n  class: className,\n  ...rest\n} = Astro.props;\nconst inputId = id ?? `markas-input-${crypto.randomUUID().slice(0, 8)}`;\nconst describedBy = error\n  ? `${inputId}-error`\n  : hint\n    ? `${inputId}-hint`\n    : undefined;\n---\n\n<div class={wrapper}>\n  {\n    label && (\n      <label for={inputId} class={labelClass}>\n        {label}\n      </label>\n    )\n  }\n  <input\n    id={inputId}\n    type={type}\n    aria-invalid={error ? \"true\" : undefined}\n    aria-describedby={describedBy}\n    class:list={[field, className]}\n    {...rest}\n  />\n  {\n    error ? (\n      <p id={`${inputId}-error`} class={errorClass}>\n        {error}\n      </p>\n    ) : hint ? (\n      <p id={`${inputId}-hint`} class={hintClass}>\n        {hint}\n      </p>\n    ) : null\n  }\n</div>\n"
+    },
+    "angular": {
+      "file": "input.component.ts",
+      "deps": [],
+      "target": "src/app/markas/input.component.ts",
+      "code": "import {\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n  model,\n} from \"@angular/core\";\n\nconst wrapper = \"grid gap-1.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst field =\n  \"h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink transition-colors duration-150 ease-out placeholder:text-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger motion-reduce:transition-none\";\nconst hintClass = \"text-sm text-muted\";\nconst errorClass = \"text-sm text-danger\";\n\nlet nextId = 0;\n\n/**\n * Host stays out of layout (display: contents). id, name, aria-label, aria-invalid,\n * aria-describedby, placeholder, and class move to the input, so the host attributes are cleared.\n */\n@Component({\n  selector: \"markas-input\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: {\n    class: \"contents\",\n    \"[attr.id]\": \"null\",\n    \"[attr.name]\": \"null\",\n    \"[attr.aria-label]\": \"null\",\n    \"[attr.aria-invalid]\": \"null\",\n    \"[attr.aria-describedby]\": \"null\",\n    \"[attr.placeholder]\": \"null\",\n  },\n  template: `\n    <div [class]=\"wrapper\">\n      @if (label()) {\n        <label [for]=\"inputId()\" [class]=\"labelClass\">{{ label() }}</label>\n      }\n      <input\n        #field\n        [id]=\"inputId()\"\n        [type]=\"type()\"\n        [value]=\"value()\"\n        [disabled]=\"disabled()\"\n        [readOnly]=\"readonly()\"\n        [required]=\"required()\"\n        [attr.name]=\"name() ?? null\"\n        [attr.placeholder]=\"placeholder() ?? null\"\n        [attr.autocomplete]=\"autocomplete() ?? null\"\n        [attr.inputmode]=\"inputmode() ?? null\"\n        [attr.aria-label]=\"ariaLabel() ?? null\"\n        [attr.aria-invalid]=\"invalid()\"\n        [attr.aria-describedby]=\"describedBy()\"\n        [class]=\"fieldClass()\"\n        (input)=\"value.set(field.value)\"\n      />\n      @if (error()) {\n        <p [id]=\"inputId() + '-error'\" [class]=\"errorClass\">{{ error() }}</p>\n      } @else if (hint()) {\n        <p [id]=\"inputId() + '-hint'\" [class]=\"hintClass\">{{ hint() }}</p>\n      }\n    </div>\n  `,\n})\nexport class Input {\n  readonly label = input<string>();\n  readonly hint = input<string>();\n  readonly error = input<string>();\n  readonly id = input<string>();\n  readonly type = input(\"text\");\n  readonly name = input<string>();\n  readonly placeholder = input<string>();\n  readonly autocomplete = input<string>();\n  readonly disabled = input(false, { transform: booleanAttribute });\n  readonly readonly = input(false, { transform: booleanAttribute });\n  readonly required = input(false, { transform: booleanAttribute });\n  /** Virtual keyboard hint, for example decimal or numeric. */\n  readonly inputmode = input<string>();\n  readonly ariaLabel = input<string | undefined>(undefined, {\n    alias: \"aria-label\",\n  });\n  /** Marks the field invalid without an error text, for example when the message sits elsewhere. */\n  readonly ariaInvalid = input<boolean | \"true\" | \"false\" | undefined>(\n    undefined,\n    { alias: \"aria-invalid\" },\n  );\n  /** Extra description id, used when there is no error or hint. */\n  readonly ariaDescribedby = input<string | undefined>(undefined, {\n    alias: \"aria-describedby\",\n  });\n  readonly userClass = input(\"\", { alias: \"class\" });\n  /** Two-way bindable with [(value)]. */\n  readonly value = model(\"\");\n\n  protected readonly wrapper = wrapper;\n  protected readonly labelClass = labelClass;\n  protected readonly hintClass = hintClass;\n  protected readonly errorClass = errorClass;\n  private readonly generatedId = `markas-input-${nextId++}`;\n  protected readonly inputId = computed(() => this.id() ?? this.generatedId);\n  protected readonly describedBy = computed(() =>\n    this.error()\n      ? `${this.inputId()}-error`\n      : this.hint()\n        ? `${this.inputId()}-hint`\n        : (this.ariaDescribedby() ?? null),\n  );\n  protected readonly invalid = computed(() =>\n    this.error() ? \"true\" : (this.ariaInvalid()?.toString() ?? null),\n  );\n  protected readonly fieldClass = computed(() =>\n    [field, this.userClass()].filter(Boolean).join(\" \"),\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "default": "-",
+      "description": "Label text, linked to the input through for and id."
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "default": "-",
+      "description": "Hint text below the input. Hidden while an error is shown."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "default": "-",
+      "description": "Error message. Turns on aria-invalid and the danger border."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "default": "auto",
+      "description": "Input id. Generated automatically when empty."
+    },
+    {
+      "name": "type",
+      "type": "string",
+      "default": "text",
+      "description": "Native type attribute (email, password, and so on)."
+    },
+    {
+      "name": "value / v-model / bind:value / [(value)]",
+      "type": "string",
+      "default": "-",
+      "description": "Current text. Blade and Astro use the value attribute, React value or defaultValue, Vue v-model, Svelte bind:value, Angular value or [(value)]."
+    }
+  ],
+  "a11y": [
+    "The label is linked to the input through the for and id attributes.",
+    "Screen readers announce the error and hint through aria-describedby.",
+    "aria-invalid is set when the error prop is filled."
+  ],
+  "ai": {
+    "whenToUse": "Single-line text fields in forms: name, email, password, search.",
+    "rules": [
+      "Always set a label, never rely on the placeholder alone",
+      "Pass server validation messages to the error prop"
+    ]
+  },
+  "addedAt": "2026-11-04",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Kolom teks dengan label, petunjuk, dan pesan error yang terhubung lewat ARIA.",
+      "props": {
+        "label": "Teks label yang terhubung ke input lewat for/id.",
+        "hint": "Teks petunjuk di bawah input. Disembunyikan saat ada error.",
+        "error": "Pesan error. Mengaktifkan aria-invalid dan border danger.",
+        "id": "Id input. Dibuat otomatis kalau kosong.",
+        "type": "Atribut type native (email, password, dan seterusnya).",
+        "value / v-model / bind:value / [(value)]": "Teks saat ini. Blade dan Astro memakai atribut value, React value atau defaultValue, Vue v-model, Svelte bind:value, Angular value atau [(value)]."
+      },
+      "a11y": [
+        "Label terhubung ke input lewat atribut for dan id.",
+        "Pesan error dan petunjuk dibacakan screen reader lewat aria-describedby.",
+        "aria-invalid aktif saat prop error terisi."
+      ],
+      "ai": {
+        "whenToUse": "Input teks satu baris di form: nama, email, kata sandi, pencarian.",
+        "rules": [
+          "Selalu isi label, jangan hanya placeholder",
+          "Teruskan pesan validasi server ke prop error"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.input name=\"email\" type=\"email\" label=\"Email\" hint=\"Kami tidak membagikan email Anda.\" />\n<x-markas.input name=\"password\" type=\"password\" label=\"Kata sandi\" :error=\"$errors->first('password')\" />\n```\n\n## React\n\n```tsx\nimport { Input } from \"@/components/markas/Input\";\n\n<Input name=\"email\" type=\"email\" label=\"Email\" hint=\"Kami tidak membagikan email Anda.\" />\n<Input name=\"password\" type=\"password\" label=\"Kata sandi\" error={errors.password} />\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Input from \"@/components/markas/Input.vue\";\n\nconst email = ref(\"\");\n</script>\n\n<template>\n  <Input\n    v-model=\"email\"\n    name=\"email\"\n    type=\"email\"\n    label=\"Email\"\n    hint=\"Kami tidak membagikan email Anda.\"\n  />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Input from \"$lib/components/markas/Input.svelte\";\n\n  let email = $state(\"\");\n</script>\n\n<Input\n  bind:value={email}\n  name=\"email\"\n  type=\"email\"\n  label=\"Email\"\n  hint=\"Email kamu tidak akan dibagikan.\"\n/>\n```\n\n## Astro\n\n```astro\n---\nimport Input from \"@/components/markas/Input.astro\";\n---\n\n<Input name=\"email\" type=\"email\" label=\"Email\" hint=\"Email kamu tidak akan dibagikan.\" />\n<Input name=\"password\" type=\"password\" label=\"Kata sandi\" error=\"Kata sandi terlalu pendek.\" />\n```\n\nTanpa script klien: kolomnya input native.\n\n## Angular\n\n```ts\nimport { Component, signal } from \"@angular/core\";\nimport { Input } from \"./markas/input.component\";\n\n@Component({\n  selector: \"app-sign-in\",\n  imports: [Input],\n  template: `\n    <markas-input\n      [(value)]=\"email\"\n      name=\"email\"\n      type=\"email\"\n      label=\"Email\"\n      hint=\"Email kamu tidak akan dibagikan.\"\n    />\n  `,\n})\nexport class SignIn {\n  readonly email = signal(\"\");\n}\n```\n\n## Catatan\n\n- Atribut tambahan (`name`, `placeholder`, `required`, `class`) diteruskan ke elemen `<input>`, bukan ke pembungkusnya.\n- Input tidak punya teks bawaan. Semua teks berasal dari `label`, `hint`, dan `error`, jadi isi langsung dalam Bahasa Indonesia.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.input name=\"email\" type=\"email\" label=\"Email\" hint=\"We never share your email.\" />\n<x-markas.input name=\"password\" type=\"password\" label=\"Password\" :error=\"$errors->first('password')\" />\n```\n\n## React\n\n```tsx\nimport { Input } from \"@/components/markas/Input\";\n\n<Input name=\"email\" type=\"email\" label=\"Email\" hint=\"We never share your email.\" />\n<Input name=\"password\" type=\"password\" label=\"Password\" error={errors.password} />\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Input from \"@/components/markas/Input.vue\";\n\nconst email = ref(\"\");\n</script>\n\n<template>\n  <Input\n    v-model=\"email\"\n    name=\"email\"\n    type=\"email\"\n    label=\"Email\"\n    hint=\"We never share your email.\"\n  />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Input from \"$lib/components/markas/Input.svelte\";\n\n  let email = $state(\"\");\n</script>\n\n<Input\n  bind:value={email}\n  name=\"email\"\n  type=\"email\"\n  label=\"Email\"\n  hint=\"We never share your email.\"\n/>\n```\n\n## Astro\n\n```astro\n---\nimport Input from \"@/components/markas/Input.astro\";\n---\n\n<Input name=\"email\" type=\"email\" label=\"Email\" hint=\"We never share your email.\" />\n<Input name=\"password\" type=\"password\" label=\"Password\" error=\"Password is too short.\" />\n```\n\nNo client script: the field is a native input.\n\n## Angular\n\n```ts\nimport { Component, signal } from \"@angular/core\";\nimport { Input } from \"./markas/input.component\";\n\n@Component({\n  selector: \"app-sign-in\",\n  imports: [Input],\n  template: `\n    <markas-input\n      [(value)]=\"email\"\n      name=\"email\"\n      type=\"email\"\n      label=\"Email\"\n      hint=\"We never share your email.\"\n    />\n  `,\n})\nexport class SignIn {\n  readonly email = signal(\"\");\n}\n```\n\n## Notes\n\n- Extra attributes (`name`, `placeholder`, `required`, `class`) go to the `<input>` element, not its wrapper.\n- Input has no built-in text. All visible text comes from `label`, `hint`, and `error`, so pass them in your site's language.\n"
+}

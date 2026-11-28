@@ -1,0 +1,28 @@
+{
+  "name": "rambu",
+  "accent": "amber",
+  "title": "Rambu",
+  "headline": {
+    "en": "Error & Maintenance Pages",
+    "id": "Halaman Error & Maintenance"
+  },
+  "description": {
+    "en": "Rambu is a set of error and maintenance pages for Laravel apps, SaaS products, and government services: 404, 403, 419, 429, 500, 503, and offline pages that explain what happened and give visitors a clear next step.",
+    "id": "Rambu adalah kumpulan halaman error dan maintenance untuk aplikasi Laravel, produk SaaS, dan layanan pemerintah: 404, 403, 419, 429, 500, 503, dan offline yang menjelaskan masalahnya dan memberi pengunjung langkah berikutnya."
+  },
+  "sectors": {
+    "en": ["Laravel apps", "SaaS", "Government services"],
+    "id": ["Aplikasi Laravel", "SaaS", "Layanan pemerintah"]
+  },
+  "components": [
+    "badge",
+    "button",
+    "copy-button",
+    "input",
+    "modal",
+    "progress",
+    "textarea",
+    "toast"
+  ],
+  "addedAt": "2026-11-05"
+}

@@ -1,0 +1,26 @@
+{
+  "enabledMcpjsonServers": [
+    "memory"
+  ],
+  "permissions": {
+    "allow": [
+      "mcp__autoaudit",
+      "mcp__browseros-neo",
+      "mcp__memory",
+      "mcp__n8n"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/../../memory-mcp/cli.py\" hook-context",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard</title>
+<!-- Font Instrument Sans (Fontsource, variable) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/instrument-sans@5.1.0/index.css">
+<!-- Tailwind CSS v4 (kompilasi di browser, tanpa build) -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.0.0"></script>
+<style type="text/tailwindcss">
+  /* ── TOKEN INTI (jangan diubah tanpa arahan PM) ── */
+  @theme {
+    --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    --color-bg: #F9FAFB;
+    --color-card: #FFFFFF;
+    --color-line: #E5E7EB;
+    --color-ink: #111827;
+    --color-muted: #6B7280;
+    --color-accent: #3B82F6;
+    --color-accent-soft: #EFF6FF;
+    --color-amber-from: #F59E0B;
+    --color-amber-to: #FBBF24;
+    --radius-card: 12px;
+  }
+  @layer base {
+    html, body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); }
+    body { position: relative; }   /* wajib untuk liftFrame (body digeser saat modal terbuka) */
+  }
+  /* Kelas komponen: di Tailwind v4 WAJIB @utility (bukan @layer components) agar bisa saling @apply */
+  @utility card { @apply bg-card border border-line rounded-card shadow-[0_1px_2px_rgba(16,24,40,.04)]; }
+  @utility card-hero { @apply rounded-card text-white shadow-sm; background: linear-gradient(135deg, var(--color-amber-from), var(--color-amber-to)); }
+  @utility btn { @apply inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm font-medium border border-line bg-card transition; &:hover { background: var(--color-bg); } }
+  @utility btn-primary { @apply inline-flex items-center gap-2 h-9 px-3 rounded-lg text-sm font-medium border border-accent bg-accent text-white transition; &:hover { filter: brightness(.95); } }
+  @utility input { @apply h-9 px-3 rounded-lg border border-line bg-card text-sm outline-none; &:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px rgb(59 130 246 / .25); } }
+  /* Toast Sonner: di iframe CRM, "fixed" = pucuk iframe → ikutkan ke bagian yang sedang terlihat (--vb-top) */
+  [data-sonner-toaster][data-y-position="top"] { top: calc(var(--vb-top, 0px) + 16px) !important; }
+  /* calm-pulse & bellShake */
+  @keyframes calm-pulse { 0%,100% { box-shadow: 0 0 0 0 rgb(59 130 246 / .35) } 50% { box-shadow: 0 0 0 6px rgb(59 130 246 / 0) } }
+  @keyframes bellShake { 0%,100% { transform: rotate(0) } 20% { transform: rotate(14deg) } 40% { transform: rotate(-12deg) } 60% { transform: rotate(8deg) } 80% { transform: rotate(-4deg) } }
+  .calm-pulse { animation: calm-pulse 2.4s ease-in-out infinite; }
+  .bell-shake { animation: bellShake .9s ease-in-out; transform-origin: top center; }
+</style>
+<!-- Semua library React di-pin & berbagi SATU React (external=react,react-dom) -->
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react/": "https://esm.sh/react@18.3.1/",
+    "react-dom": "https://esm.sh/react-dom@18.3.1?external=react",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?external=react",
+    "htm": "https://esm.sh/htm@3.1.1",
+    "recharts": "https://esm.sh/recharts@2.12.7?external=react,react-dom",
+    "@tanstack/react-table": "https://esm.sh/@tanstack/react-table@8.20.5?external=react,react-dom",
+    "motion/react": "https://esm.sh/motion@11.11.17/react?external=react,react-dom",
+    "sonner": "https://esm.sh/sonner@1.5.0?external=react,react-dom",
+    "lucide-react": "https://esm.sh/lucide-react@0.453.0?external=react",
+    "@radix-ui/react-dialog": "https://esm.sh/@radix-ui/react-dialog@1.1.2?external=react,react-dom",
+    "date-fns": "https://esm.sh/date-fns@3.6.0",
+    "date-fns/locale": "https://esm.sh/date-fns@3.6.0/locale"
+  }
+}
+</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module">
+import React, { useEffect, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
+import htm from "htm";
+import { ResponsiveContainer, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
+import { useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel, getPaginationRowModel, flexRender } from "@tanstack/react-table";
+import { motion, animate } from "motion/react";
+import { Toaster, toast } from "sonner";
+import * as Dialog from "@radix-ui/react-dialog";
+import { LayoutDashboard, TrendingUp, Users, FileText, Bell, Search, ChevronUp, ChevronDown, ChevronLeft, ChevronRight, X, CalendarDays } from "lucide-react";
+import { startOfMonth, endOfMonth, format, isWithinInterval, parseISO } from "date-fns";
+import { id as localeId } from "date-fns/locale";
+
+const html = htm.bind(React.createElement);
+const ICON = { size: 20, strokeWidth: 1.75 };            // ikon Lucide 20px
+const BLUE = "#3B82F6", AMBER = "#F59E0B";
+const rupiah = (n) => "Rp " + Math.round(n || 0).toLocaleString("id-ID");
+
+/* ═════════ IFRAME KIT — WAJIB untuk CRM Page AutoAudit (halaman hidup di <iframe scrolling="no"> setinggi kontennya) ═════════
+   Pola resmi AutoAudit (dipelajari dari CRM "Funnel Ads Meta"):
+   • Selama modal/dialog/drawer terbuka → liftFrame(): iframe dibuat position:fixed penuh layar di halaman induk,
+     isi halaman digeser ke posisi aslinya & dipotong (clip-path) agar tidak menimpa navbar. Modal position:fixed
+     jadi benar-benar di tengah layar, latar induk otomatis tidak bisa digulung.
+   • Saat ditutup (JALUR APA PUN: X, Batal, Escape, klik luar, setelah simpan) → dropFrame(): semua dikembalikan,
+     termasuk posisi gulung induk.
+   • Toast/notifikasi: ikuti bagian iframe yang terlihat (visibleTop → CSS var --vb-top).
+   • Semua akses ke induk dalam try/catch: dibuka langsung / beda origin → diam-diam pakai perilaku biasa. */
+const IFRAME = (() => {
+  let lifted = null;
+  const frameEl = () => { try { return window.frameElement; } catch { return null; } };
+  function lift() {
+    const frame = frameEl();
+    if (!frame || lifted) return;
+    const app = document.getElementById("root");
+    const scrolls = [];
+    for (let el = frame.parentElement; el; el = el.parentElement) if (el.scrollTop) scrolls.push([el, el.scrollTop]);
+    const pdoc = frame.ownerDocument, win = pdoc.defaultView, r = frame.getBoundingClientRect();
+    const html = document.documentElement, body = document.body;
+    const view = { top: Math.max(0, r.top), bottom: Math.min(win.innerHeight, r.bottom), left: Math.max(0, r.left), right: Math.min(win.innerWidth, r.right) };
+    for (let el = frame.parentElement; el && el !== pdoc.documentElement; el = el.parentElement) {
+      const cs = win.getComputedStyle(el);
+      if (!/auto|scroll|hidden|clip/.test(cs.overflowX + cs.overflowY)) continue;
+      const b = el.getBoundingClientRect();
+      view.top = Math.max(view.top, b.top); view.bottom = Math.min(view.bottom, b.bottom);
+      view.left = Math.max(view.left, b.left); view.right = Math.min(view.right, b.right);
+    }
+    const midX = (view.left + view.right) / 2;   // buang bagian yang tertutup navbar induk
+    while (view.top < view.bottom && pdoc.elementFromPoint(midX, view.top + 0.5) !== frame) view.top += 1;
+    while (view.bottom > view.top && pdoc.elementFromPoint(midX, view.bottom - 0.5) !== frame) view.bottom -= 1;
+    const holder = pdoc.createElement("div");      // pengganti agar tata letak induk tidak kempis
+    holder.setAttribute("aria-hidden", "true");
+    holder.style.cssText = `display:block;width:${r.width}px;height:${frame.offsetHeight}px;background:${getComputedStyle(body).backgroundColor}`;
+    frame.before(holder);
+    lifted = { frame, holder, css: frame.style.cssText, htmlCss: html.style.cssText, bodyCss: body.style.cssText,
+               scrolls, winY: win.scrollY, innerY: window.scrollY, app, appClip: app?.style.clipPath };
+    [["position", "fixed"], ["top", "0"], ["left", "0"], ["margin", "0"], ["width", "100vw"], ["height", "100vh"],
+     ["min-height", "100vh"], ["max-height", "100vh"], ["z-index", "2147483000"], ["background", "transparent"]]
+      .forEach(([k, v]) => frame.style.setProperty(k, v, "important"));
+    html.style.background = "transparent";
+    Object.assign(body.style, { background: "transparent", left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px` });
+    window.scrollTo(0, 0);
+    if (app) {  // hanya #root yang dipotong; portal (dialog, toast, popover) tidak
+      const b = app.getBoundingClientRect();
+      app.style.clipPath = `inset(${Math.max(0, view.top - b.top)}px ${Math.max(0, b.right - view.right)}px ${Math.max(0, b.bottom - view.bottom)}px ${Math.max(0, view.left - b.left)}px)`;
+    }
+    document.documentElement.style.setProperty("--vb-top", "0px");
+  }
+  function drop() {
+    if (!lifted) return;
+    const { frame, holder, css, htmlCss, bodyCss, scrolls, winY, innerY, app, appClip } = lifted;
+    lifted = null;
+    if (app) app.style.clipPath = appClip || "";
+    document.documentElement.style.cssText = htmlCss;
+    document.body.style.cssText = bodyCss;
+    // Ukur ulang tinggi konten SETELAH body kembali normal. Jangan pakai tinggi yang dicatat induk selama lift
+    // (body sedang digeser left/top → tinggi melar, dan auto-resize induk tidak bisa mengecil lagi).
+    const tinggi = document.documentElement.offsetHeight;
+    frame.style.cssText = css;
+    if (frame.style.height) frame.style.height = tinggi + "px";
+    holder.remove();
+    window.scrollTo(0, innerY);
+    scrolls.forEach(([el, y]) => { el.scrollTop = y; });
+    frame.ownerDocument.defaultView.scrollTo(0, winY);
+    syncTop();
+  }
+  /* Bagian atas iframe yang sedang terlihat (koordinat dokumen iframe). */
+  function visibleTop() {
+    const frame = frameEl();
+    if (!frame) return window.scrollY || 0;
+    if (lifted) return 0;
+    try {
+      const win = frame.ownerDocument.defaultView, r = frame.getBoundingClientRect();
+      let top = 0;
+      for (let el = frame.parentElement; el; el = el.parentElement) {
+        const cs = win.getComputedStyle(el);
+        if (/(auto|scroll|overlay)/.test(cs.overflowY)) { top = Math.max(top, el.getBoundingClientRect().top); break; }
+      }
+      return Math.max(0, top - r.top);
+    } catch { return 0; }
+  }
+  function syncTop() { document.documentElement.style.setProperty("--vb-top", Math.round(visibleTop()) + "px"); }
+  function watch() {
+    syncTop();
+    window.addEventListener("resize", syncTop);
+    try { frameEl()?.ownerDocument.addEventListener("scroll", syncTop, true); } catch {}
+  }
+  return { lift, drop, watch, visibleTop, get lifted() { return !!lifted; } };
+})();
+IFRAME.watch();
+/** Pakai di SETIAP modal/dialog/drawer/sheet: useLiftFrame(open). Lepas otomatis saat open=false atau unmount. */
+function useLiftFrame(open) {
+  useEffect(() => { if (!open) return; IFRAME.lift(); return () => IFRAME.drop(); }, [open]);
+}
+
+/* ═════════ BAGIAN 1 — DATA: ubah payload → array datar ═════════
+   CRM Page AutoAudit: data disisipkan aplikasi (window.__CRM_PAGE_DATA__ + event "crm-page-data").
+   JANGAN fetch API, JANGAN simpan token/ID memory, JANGAN isi data palsu saat payload kosong. */
+function barisDariPayload(p) {
+  if (!p) return [];
+  const src = p.rows || p.data || p.items || (Array.isArray(p) ? p : []);
+  return src.map((r, i) => ({
+    id: r.id ?? i,
+    nama: r.nama ?? r.name ?? "-",
+    sales: r.sales ?? "-",
+    status: r.status ?? "-",
+    nilai: Number(r.nilai ?? r.total ?? 0),
+    tanggal: r.tanggal ?? r.date ?? null,               // ISO yyyy-mm-dd
+  }));
+}
+// Contoh data HANYA untuk pratinjau lokal: buka file dengan #demo di URL.
+const DEMO = Array.from({ length: 36 }, (_, i) => ({
+  id: "Q-" + (1001 + i), nama: ["PT Sinar", "CV Maju", "Toko Abadi", "PT Nusantara"][i % 4] + " " + (i + 1),
+  sales: ["Andi", "Sari", "Budi"][i % 3], status: ["Draft", "Terkirim", "Deal", "Batal"][i % 4],
+  nilai: 2_500_000 + ((i * 7919) % 18_000_000), tanggal: format(new Date(2026, 10, 1 + (i % 27)), "yyyy-MM-dd"),
+}));
+
+function usePayload() {
+  const [p, setP] = useState(() => window.__CRM_PAGE_DATA__ ?? (location.hash.includes("demo") ? { rows: DEMO } : null));
+  useEffect(() => {
+    const on = (e) => setP(e.detail);
+    window.addEventListener("crm-page-data", on);
+    return () => window.removeEventListener("crm-page-data", on);
+  }, []);
+  return p;
+}
+
+/* ═════════ BAGIAN 2 — KOMPONEN (gaya shadcn/ui + Tremor, ditulis inline) ═════════ */
+function CountUp({ value, fmt = (v) => Math.round(v).toLocaleString("id-ID") }) {
+  const [v, setV] = useState(0);
+  useEffect(() => { const c = animate(0, value, { duration: 0.9, ease: "easeOut", onUpdate: setV }); return () => c.stop(); }, [value]);
+  return html`<span>${fmt(v)}</span>`;
+}
+
+function Kpi({ label, value, fmt, icon: Icon, hero, sub, i = 0 }) {
+  return html`<${motion.div} initial=${{ opacity: 0, y: 8 }} animate=${{ opacity: 1, y: 0 }}
+      transition=${{ delay: i * 0.06, duration: 0.35 }} className=${(hero ? "card-hero" : "card") + " p-5"}>
+    <div className="flex items-center justify-between">
+      <span className=${"text-sm " + (hero ? "text-white/90" : "text-muted")}>${label}</span>
+      <span className=${"grid place-items-center size-9 rounded-lg " + (hero ? "bg-white/20" : "bg-accent-soft text-accent")}>
+        <${Icon} ...${ICON} /></span>
+    </div>
+    <div className="mt-3 text-2xl font-semibold tracking-tight"><${CountUp} value=${value} fmt=${fmt} /></div>
+    ${sub && html`<div className=${"mt-1 text-xs " + (hero ? "text-white/85" : "text-muted")}>${sub}</div>`}
+  <//>`;
+}
+
+function Panel({ title, children, right }) {
+  return html`<section className="card p-5">
+    <div className="mb-4 flex items-center justify-between"><h3 className="font-semibold">${title}</h3>${right}</div>
+    ${children}
+  </section>`;
+}
+
+const Badge = ({ s }) => {
+  const c = { Deal: "bg-emerald-50 text-emerald-700", Terkirim: "bg-accent-soft text-accent", Draft: "bg-gray-100 text-gray-600",
+              Batal: "bg-rose-50 text-rose-600" }[s] || "bg-gray-100 text-gray-600";
+  return html`<span className=${"inline-flex rounded-full px-2 py-0.5 text-xs font-medium " + c}>${s}</span>`;
+};
+
+function DetailDialog({ row, onClose }) {
+  useLiftFrame(!!row);
+  return html`<${Dialog.Root} open=${!!row} onOpenChange=${(o) => !o && onClose()}>
+    <${Dialog.Portal}>
+      <${Dialog.Overlay} className="fixed inset-0 bg-black/30 backdrop-blur-[1px]" />
+      <${Dialog.Content} className="card fixed left-1/2 top-1/2 w-[min(92vw,440px)] -translate-x-1/2 -translate-y-1/2 p-6 focus:outline-none">
+        <div className="flex items-start justify-between">
+          <${Dialog.Title} className="text-lg font-semibold">${row?.nama}<//>
+          <${Dialog.Close} className="text-muted hover:text-ink"><${X} ...${ICON} /><//>
+        </div>
+        <${Dialog.Description} className="mt-1 text-sm text-muted">Quotation ${row?.id}<//>
+        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+          <dt className="text-muted">Sales</dt><dd>${row?.sales}</dd>
+          <dt className="text-muted">Status</dt><dd>${row && html`<${Badge} s=${row.status} />`}</dd>
+          <dt className="text-muted">Nilai</dt><dd className="font-medium">${rupiah(row?.nilai)}</dd>
+          <dt className="text-muted">Tanggal</dt><dd>${row?.tanggal && format(parseISO(row.tanggal), "d MMM yyyy", { locale: localeId })}</dd>
+        </dl>
+        <div className="mt-6 flex justify-end gap-2">
+          <${Dialog.Close} className="btn">Tutup<//>
+          <button className="btn-primary" onClick=${() => { toast.success("Ditandai untuk follow-up"); onClose(); }}>Follow-up</button>
+        </div>
+      <//>
+    <//>
+  <//>`;
+}
+
+function TabelQuotation({ data, onOpen }) {
+  const [sorting, setSorting] = useState([{ id: "tanggal", desc: true }]);
+  const [q, setQ] = useState("");
+  const columns = useMemo(() => [
+    { accessorKey: "id", header: "No." },
+    { accessorKey: "nama", header: "Pelanggan" },
+    { accessorKey: "sales", header: "Sales" },
+    { accessorKey: "status", header: "Status", cell: (c) => html`<${Badge} s=${c.getValue()} />` },
+    { accessorKey: "nilai", header: "Nilai", cell: (c) => rupiah(c.getValue()), meta: { right: true } },
+    { accessorKey: "tanggal", header: "Tanggal", cell: (c) => c.getValue() ? format(parseISO(c.getValue()), "d MMM", { locale: localeId }) : "-" },
+  ], []);
+  const t = useReactTable({ data, columns, state: { sorting, globalFilter: q }, onSortingChange: setSorting,
+    onGlobalFilterChange: setQ, getCoreRowModel: getCoreRowModel(), getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(), getPaginationRowModel: getPaginationRowModel(),
+    initialState: { pagination: { pageSize: 8 } } });
+  return html`<${Panel} title="Quotation" right=${html`<label className="relative">
+      <${Search} size=${16} className="absolute left-2.5 top-2.5 text-muted" />
+      <input className="input pl-8 w-48" placeholder="Cari…" value=${q} onChange=${(e) => setQ(e.target.value)} /></label>`}>
+    <div className="overflow-x-auto -mx-5"><table className="w-full text-sm">
+      <thead>${t.getHeaderGroups().map((g) => html`<tr key=${g.id} className="border-y border-line bg-bg text-muted">
+        ${g.headers.map((h) => html`<th key=${h.id} onClick=${h.column.getToggleSortingHandler()}
+            className=${"px-5 py-2.5 font-medium select-none cursor-pointer " + (h.column.columnDef.meta?.right ? "text-right" : "text-left")}>
+          <span className="inline-flex items-center gap-1">${flexRender(h.column.columnDef.header, h.getContext())}
+            ${{ asc: html`<${ChevronUp} size=${14} />`, desc: html`<${ChevronDown} size=${14} />` }[h.column.getIsSorted()] ?? null}</span>
+        </th>`)}</tr>`)}</thead>
+      <tbody>${t.getRowModel().rows.map((r) => html`<tr key=${r.id} onClick=${() => onOpen(r.original)}
+          className="border-b border-line last:border-0 hover:bg-bg cursor-pointer">
+        ${r.getVisibleCells().map((c) => html`<td key=${c.id} className=${"px-5 py-3 " + (c.column.columnDef.meta?.right ? "text-right tabular-nums" : "")}>
+          ${flexRender(c.column.columnDef.cell, c.getContext())}</td>`)}</tr>`)}</tbody>
+    </table></div>
+    <div className="mt-4 flex items-center justify-between text-sm text-muted">
+      <span>${t.getFilteredRowModel().rows.length} data</span>
+      <div className="flex items-center gap-2">
+        <button className="btn h-8 px-2" disabled=${!t.getCanPreviousPage()} onClick=${() => t.previousPage()}><${ChevronLeft} size=${16} /></button>
+        <span>Hal ${t.getState().pagination.pageIndex + 1} / ${Math.max(1, t.getPageCount())}</span>
+        <button className="btn h-8 px-2" disabled=${!t.getCanNextPage()} onClick=${() => t.nextPage()}><${ChevronRight} size=${16} /></button>
+      </div>
+    </div>
+  <//>`;
+}
+
+function Kosong() {
+  return html`<div className="card mx-auto mt-16 max-w-md p-8 text-center">
+    <div className="mx-auto grid size-12 place-items-center rounded-full bg-accent-soft text-accent"><${FileText} ...${ICON} /></div>
+    <h2 className="mt-4 font-semibold">Data belum diterima</h2>
+    <p className="mt-1 text-sm text-muted">Halaman menunggu data dari aplikasi. Pastikan Active Memory & mapping sudah disimpan lalu muat ulang.</p>
+  </div>`;
+}
+
+/* ═════════ BAGIAN 3 — HALAMAN ═════════ */
+function App() {
+  const payload = usePayload();
+  const semua = useMemo(() => barisDariPayload(payload), [payload]);
+  const [periode] = useState(() => ({ start: startOfMonth(new Date(2026, 10, 1)), end: endOfMonth(new Date(2026, 10, 1)) }));
+  const [buka, setBuka] = useState(null);
+  const [bell, setBell] = useState(false);
+  const rows = useMemo(() => semua.filter((r) => !r.tanggal || isWithinInterval(parseISO(r.tanggal), periode)), [semua, periode]);
+  const total = rows.reduce((s, r) => s + r.nilai, 0);
+  const deal = rows.filter((r) => r.status === "Deal");
+  const perHari = useMemo(() => {
+    const m = {};
+    rows.forEach((r) => { const k = r.tanggal?.slice(8, 10) || "-"; m[k] = (m[k] || 0) + r.nilai / 1e6; });
+    return Object.entries(m).sort().map(([hari, juta]) => ({ hari, juta: +juta.toFixed(1) }));
+  }, [rows]);
+  const perSales = useMemo(() => {
+    const m = {};
+    rows.forEach((r) => { m[r.sales] ??= { sales: r.sales, quotation: 0, deal: 0 }; m[r.sales].quotation++; if (r.status === "Deal") m[r.sales].deal++; });
+    return Object.values(m);
+  }, [rows]);
+
+  return html`<div className="min-h-screen">
+    <${Toaster} position="top-right" richColors=${false} toastOptions=${{ className: "font-sans" }} />
+    <header className="border-b border-line bg-card">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
+        <span className="grid size-9 place-items-center rounded-lg bg-accent text-white"><${LayoutDashboard} ...${ICON} /></span>
+        <div className="min-w-0"><h1 className="truncate font-semibold leading-tight">Dashboard Penjualan</h1>
+          <p className="text-xs text-muted">Diperbarui otomatis dari data CRM</p></div>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="btn pointer-events-none"><${CalendarDays} size=${16} />Bulan ini · ${format(periode.start, "MMMM yyyy", { locale: localeId })}</span>
+          <button className=${"btn calm-pulse " + (bell ? "bell-shake" : "")} onAnimationEnd=${() => setBell(false)}
+            onClick=${() => { setBell(true); toast("3 quotation menunggu follow-up"); }}><${Bell} size=${18} /></button>
+        </div>
+      </div>
+    </header>
+    ${!payload ? html`<${Kosong} />` : html`<main className="mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <${Kpi} hero i=${0} label="Total nilai quotation" value=${total} fmt=${rupiah} icon=${TrendingUp} sub=${rows.length + " quotation bulan ini"} />
+        <${Kpi} i=${1} label="Deal" value=${deal.length} icon=${FileText} sub=${rupiah(deal.reduce((s, r) => s + r.nilai, 0))} />
+        <${Kpi} i=${2} label="Rasio deal" value=${rows.length ? (deal.length / rows.length) * 100 : 0} fmt=${(v) => v.toFixed(0) + "%"} icon=${TrendingUp} />
+        <${Kpi} i=${3} label="Sales aktif" value=${perSales.length} icon=${Users} />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-5">
+        <div className="lg:col-span-3"><${Panel} title="Nilai quotation per hari (juta)">
+          <div className="h-64"><${ResponsiveContainer}><${LineChart} data=${perHari} margin=${{ left: -16, right: 8 }}>
+            <${CartesianGrid} stroke="#E5E7EB" vertical=${false} />
+            <${XAxis} dataKey="hari" tickLine=${false} axisLine=${false} fontSize=${12} stroke="#6B7280" />
+            <${YAxis} tickLine=${false} axisLine=${false} fontSize=${12} stroke="#6B7280" />
+            <${Tooltip} contentStyle=${{ borderRadius: 12, border: "1px solid #E5E7EB" }} />
+            <${Line} type="monotone" dataKey="juta" stroke=${BLUE} strokeWidth=${2} dot=${false} />
+          <//><//></div><//></div>
+        <div className="lg:col-span-2"><${Panel} title="Per sales">
+          <div className="h-64"><${ResponsiveContainer}><${BarChart} data=${perSales} margin=${{ left: -16, right: 8 }}>
+            <${CartesianGrid} stroke="#E5E7EB" vertical=${false} />
+            <${XAxis} dataKey="sales" tickLine=${false} axisLine=${false} fontSize=${12} stroke="#6B7280" />
+            <${YAxis} tickLine=${false} axisLine=${false} fontSize=${12} stroke="#6B7280" allowDecimals=${false} />
+            <${Tooltip} cursor=${{ fill: "#F9FAFB" }} contentStyle=${{ borderRadius: 12, border: "1px solid #E5E7EB" }} />
+            <${Bar} dataKey="quotation" name="Quotation" fill=${BLUE} radius=${[6, 6, 0, 0]} />
+            <${Bar} dataKey="deal" name="Deal" fill=${AMBER} radius=${[6, 6, 0, 0]} />
+          <//><//></div><//></div>
+      </div>
+      <${TabelQuotation} data=${rows} onOpen=${setBuka} />
+    </main>`}
+    <${DetailDialog} row=${buka} onClose=${() => setBuka(null)} />
+  </div>`;
+}
+
+createRoot(document.getElementById("root")).render(html`<${App} />`);
+window.__DASHBOARD_READY__ = true;
+</script>
+</body>
+</html>

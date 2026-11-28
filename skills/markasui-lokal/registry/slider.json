@@ -1,0 +1,162 @@
+{
+  "name": "slider",
+  "title": "Slider",
+  "description": "Range slider built on a native input type range, with a primary fill, a round thumb, and the current value shown next to the label.",
+  "category": "form",
+  "tags": [
+    "slider",
+    "range",
+    "form",
+    "number"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "slider.blade.php",
+      "deps": [
+        "alpinejs"
+      ],
+      "target": "resources/views/components/markas/slider.blade.php",
+      "code": "@props([\n    'label' => null,\n    'min' => 0,\n    'max' => 100,\n    'step' => 1,\n    'value' => null,\n    'showValue' => true,\n])\n\n@php\n    // wire:model.live without its own timing gets the 150 ms debounce Livewire gives text inputs, so a burst of changes sends one request, not one per change.\n    $liveModel = fn (string $key) => preg_match('/^wire:model(\\.[\\w-]+)*\\.live(\\.|$)/', $key) && ! preg_match('/\\.(debounce|throttle|blur|change|lazy|enter)(\\.|$)/', $key);\n    $attributes = new \\Illuminate\\View\\ComponentAttributeBag(collect($attributes->getAttributes())->mapWithKeys(fn ($bound, $key) => [$liveModel($key) ? $key.'.debounce.150ms' : $key => $bound])->all());\n\n    $root = 'group grid gap-3 has-disabled:cursor-not-allowed';\n    $header = 'flex items-center justify-between gap-4 text-sm';\n    $labelClass = 'font-medium text-ink group-has-disabled:opacity-50';\n    $valueClass = 'ml-auto text-muted tabular-nums group-has-disabled:text-faint';\n    $range = 'h-4 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-surface [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[linear-gradient(to_right,var(--color-primary)_var(--value),var(--color-line)_var(--value))] [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--color-primary)_var(--value),var(--color-line)_var(--value))] [&::-webkit-slider-thumb]:-mt-[5px] [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-surface';\n\n    $current = $value ?? $min;\n    $percent = $max > $min ? (($current - $min) / ($max - $min)) * 100 : 0;\n    // Same id on every render, so Livewire's morph (which matches elements by id) keeps the element. Pass `id` to set it.\n    $idKey = 'markas-slider|'.(isset($this) && $this instanceof \\Livewire\\Component ? $this->getId() : '').'|'.($attributes->get('wire:key') ?? $attributes->whereStartsWith('wire:model')->first() ?? $attributes->get('name')).'|';\n    for ($idIndex = 0; $__env->hasRenderedOnce($idKey.$idIndex); $idIndex++);\n    $__env->markAsRenderedOnce($idKey.$idIndex);\n    $id = $attributes->get('id') ?? 'markas-slider-'.hash('xxh32', $idKey.$idIndex);\n@endphp\n\n{{-- wire:model and x-model bind to `value` on the root (x-modelable); other attributes land on the range input. --}}\n<div\n    x-data=\"{\n        value: @js($current),\n        min: @js($min),\n        max: @js($max),\n        get percent() {\n            return this.max > this.min ? ((this.value - this.min) / (this.max - this.min)) * 100 : 0;\n        },\n    }\"\n    x-modelable=\"value\"\n    {{ $attributes->whereStartsWith(['wire:model', 'x-model']) }}\n    class=\"{{ $root }}\"\n>\n    @if ($label || $showValue)\n        <div class=\"{{ $header }}\">\n            @if ($label)\n                <label for=\"{{ $id }}\" class=\"{{ $labelClass }}\">{{ $label }}</label>\n            @endif\n            @if ($showValue)\n                <span class=\"{{ $valueClass }}\" aria-hidden=\"true\" x-text=\"value\">{{ $current }}</span>\n            @endif\n        </div>\n    @endif\n    <input\n        type=\"range\"\n        min=\"{{ $min }}\"\n        max=\"{{ $max }}\"\n        step=\"{{ $step }}\"\n        value=\"{{ $current }}\"\n        style=\"--value: {{ $percent }}%\"\n        x-bind:value=\"value\"\n        x-bind:style=\"'--value: ' + percent + '%'\"\n        x-on:input=\"value = $event.target.valueAsNumber\"\n        {{ $attributes->whereDoesntStartWith(['wire:model', 'x-model'])->merge(['id' => $id])->class([$range]) }}\n    />\n</div>\n"
+    },
+    "react": {
+      "file": "Slider.tsx",
+      "deps": [],
+      "target": "src/components/markas/Slider.tsx",
+      "code": "\"use client\";\n\nimport {\n  useId,\n  useState,\n  type ChangeEvent,\n  type ComponentProps,\n  type CSSProperties,\n  type ReactNode,\n} from \"react\";\n\nconst root = \"group grid gap-3 has-disabled:cursor-not-allowed\";\nconst header = \"flex items-center justify-between gap-4 text-sm\";\nconst labelClass = \"font-medium text-ink group-has-disabled:opacity-50\";\nconst valueClass =\n  \"ml-auto text-muted tabular-nums group-has-disabled:text-faint\";\nconst range =\n  \"h-4 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-surface [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[linear-gradient(to_right,var(--color-primary)_var(--value),var(--color-line)_var(--value))] [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--color-primary)_var(--value),var(--color-line)_var(--value))] [&::-webkit-slider-thumb]:-mt-[5px] [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-surface\";\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nconst toPercent = (value: number, min: number, max: number) =>\n  max > min ? ((value - min) / (max - min)) * 100 : 0;\n\nexport type SliderProps = Omit<\n  ComponentProps<\"input\">,\n  \"type\" | \"value\" | \"defaultValue\" | \"min\" | \"max\" | \"step\"\n> & {\n  label?: ReactNode;\n  min?: number;\n  max?: number;\n  step?: number;\n  value?: number;\n  defaultValue?: number;\n  showValue?: boolean;\n  onValueChange?: (value: number) => void;\n};\n\nexport function Slider({\n  label,\n  min = 0,\n  max = 100,\n  step = 1,\n  value,\n  defaultValue,\n  showValue = true,\n  onValueChange,\n  onChange,\n  id,\n  className,\n  style,\n  ...props\n}: SliderProps) {\n  const generatedId = useId();\n  const sliderId = id ?? generatedId;\n  const [internal, setInternal] = useState(defaultValue ?? min);\n  const current = value ?? internal;\n\n  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {\n    const next = event.currentTarget.valueAsNumber;\n    setInternal(next);\n    onChange?.(event);\n    onValueChange?.(next);\n  };\n\n  return (\n    <div className={root}>\n      {(label || showValue) && (\n        <div className={header}>\n          {label && (\n            <label htmlFor={sliderId} className={labelClass}>\n              {label}\n            </label>\n          )}\n          {showValue && (\n            <span className={valueClass} aria-hidden=\"true\">\n              {current}\n            </span>\n          )}\n        </div>\n      )}\n      <input\n        id={sliderId}\n        min={min}\n        max={max}\n        step={step}\n        value={current}\n        style={\n          {\n            ...style,\n            \"--value\": `${toPercent(current, min, max)}%`,\n          } as CSSProperties\n        }\n        onChange={handleChange}\n        className={cx(range, className)}\n        {...props}\n        type=\"range\"\n      />\n    </div>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Slider.vue",
+      "deps": [],
+      "target": "src/components/markas/Slider.vue",
+      "code": "<script setup lang=\"ts\">\nimport { computed, useId } from \"vue\";\n\ndefineOptions({ inheritAttrs: false });\n\nconst props = withDefaults(\n  defineProps<{\n    label?: string;\n    min?: number;\n    max?: number;\n    step?: number;\n    defaultValue?: number;\n    showValue?: boolean;\n    id?: string;\n  }>(),\n  {\n    label: undefined,\n    min: 0,\n    max: 100,\n    step: 1,\n    defaultValue: undefined,\n    showValue: true,\n    id: undefined,\n  },\n);\nconst model = defineModel<number>();\n\nconst root = \"group grid gap-3 has-disabled:cursor-not-allowed\";\nconst header = \"flex items-center justify-between gap-4 text-sm\";\nconst labelClass = \"font-medium text-ink group-has-disabled:opacity-50\";\nconst valueClass =\n  \"ml-auto text-muted tabular-nums group-has-disabled:text-faint\";\nconst range =\n  \"h-4 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-surface [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[linear-gradient(to_right,var(--color-primary)_var(--value),var(--color-line)_var(--value))] [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--color-primary)_var(--value),var(--color-line)_var(--value))] [&::-webkit-slider-thumb]:-mt-[5px] [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-surface\";\n\nconst generatedId = useId();\nconst sliderId = computed(() => props.id ?? generatedId);\nconst current = computed(() => model.value ?? props.defaultValue ?? props.min);\nconst percent = computed(() =>\n  props.max > props.min\n    ? ((current.value - props.min) / (props.max - props.min)) * 100\n    : 0,\n);\n\nfunction onInput(event: Event) {\n  model.value = (event.target as HTMLInputElement).valueAsNumber;\n}\n</script>\n\n<template>\n  <div :class=\"root\">\n    <div v-if=\"props.label || props.showValue\" :class=\"header\">\n      <label v-if=\"props.label\" :for=\"sliderId\" :class=\"labelClass\">{{\n        props.label\n      }}</label>\n      <span v-if=\"props.showValue\" :class=\"valueClass\" aria-hidden=\"true\">{{\n        current\n      }}</span>\n    </div>\n    <input\n      :id=\"sliderId\"\n      :min=\"props.min\"\n      :max=\"props.max\"\n      :step=\"props.step\"\n      :value=\"current\"\n      :style=\"{ '--value': `${percent}%` }\"\n      :class=\"range\"\n      v-bind=\"$attrs\"\n      type=\"range\"\n      @input=\"onInput\"\n    />\n  </div>\n</template>\n"
+    },
+    "svelte": {
+      "file": "Slider.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Slider.svelte",
+      "code": "<script lang=\"ts\">\n  import type { HTMLInputAttributes } from \"svelte/elements\";\n\n  const root = \"group grid gap-3 has-disabled:cursor-not-allowed\";\n  const header = \"flex items-center justify-between gap-4 text-sm\";\n  const labelClass = \"font-medium text-ink group-has-disabled:opacity-50\";\n  const valueClass =\n    \"ml-auto text-muted tabular-nums group-has-disabled:text-faint\";\n  const range =\n    \"h-4 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-surface [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[linear-gradient(to_right,var(--color-primary)_var(--value),var(--color-line)_var(--value))] [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--color-primary)_var(--value),var(--color-line)_var(--value))] [&::-webkit-slider-thumb]:-mt-[5px] [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-surface\";\n\n  const toPercent = (value: number, min: number, max: number) =>\n    max > min ? ((value - min) / (max - min)) * 100 : 0;\n\n  type Props = Omit<\n    HTMLInputAttributes,\n    \"type\" | \"value\" | \"min\" | \"max\" | \"step\"\n  > & {\n    label?: string;\n    min?: number;\n    max?: number;\n    step?: number;\n    /** Current value, bindable with bind:value. */\n    value?: number;\n    showValue?: boolean;\n  };\n\n  let {\n    label,\n    min = 0,\n    max = 100,\n    step = 1,\n    value = $bindable(),\n    showValue = true,\n    id,\n    class: className,\n    oninput,\n    ...rest\n  }: Props = $props();\n\n  const generatedId = $props.id();\n  const sliderId = $derived(id ?? generatedId);\n  const current = $derived(value ?? min);\n\n  function handleInput(\n    event: Event & { currentTarget: EventTarget & HTMLInputElement },\n  ) {\n    value = event.currentTarget.valueAsNumber;\n    oninput?.(event);\n  }\n</script>\n\n<div class={root}>\n  {#if label || showValue}\n    <div class={header}>\n      {#if label}\n        <label for={sliderId} class={labelClass}>{label}</label>\n      {/if}\n      {#if showValue}\n        <span class={valueClass} aria-hidden=\"true\">{current}</span>\n      {/if}\n    </div>\n  {/if}\n  <input\n    id={sliderId}\n    {min}\n    {max}\n    {step}\n    value={current}\n    style:--value={`${toPercent(current, min, max)}%`}\n    oninput={handleInput}\n    class={[range, className]}\n    {...rest}\n    type=\"range\"\n  />\n</div>\n"
+    },
+    "astro": {
+      "file": "Slider.astro",
+      "deps": [],
+      "target": "src/components/markas/Slider.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst root = \"group grid gap-3 has-disabled:cursor-not-allowed\";\nconst header = \"flex items-center justify-between gap-4 text-sm\";\nconst labelClass = \"font-medium text-ink group-has-disabled:opacity-50\";\nconst valueClass =\n  \"ml-auto text-muted tabular-nums group-has-disabled:text-faint\";\nconst range =\n  \"h-4 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-surface [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[linear-gradient(to_right,var(--color-primary)_var(--value),var(--color-line)_var(--value))] [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--color-primary)_var(--value),var(--color-line)_var(--value))] [&::-webkit-slider-thumb]:-mt-[5px] [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-surface\";\n\nconst toPercent = (value: number, min: number, max: number) =>\n  max > min ? ((value - min) / (max - min)) * 100 : 0;\n\ntype Props = Omit<\n  HTMLAttributes<\"input\">,\n  \"type\" | \"value\" | \"min\" | \"max\" | \"step\"\n> & {\n  label?: string;\n  min?: number;\n  max?: number;\n  step?: number;\n  value?: number;\n  showValue?: boolean;\n};\n\nconst {\n  label,\n  min = 0,\n  max = 100,\n  step = 1,\n  value,\n  showValue = true,\n  id,\n  class: className,\n  ...rest\n} = Astro.props;\nconst sliderId = id ?? `markas-slider-${crypto.randomUUID().slice(0, 8)}`;\nconst current = value ?? min;\n---\n\n<div class={root} data-markas-slider>\n  {\n    (label || showValue) && (\n      <div class={header}>\n        {label && (\n          <label for={sliderId} class={labelClass}>\n            {label}\n          </label>\n        )}\n        {showValue && (\n          <span class={valueClass} aria-hidden=\"true\" data-markas-slider-value>\n            {current}\n          </span>\n        )}\n      </div>\n    )\n  }\n  <input\n    id={sliderId}\n    min={min}\n    max={max}\n    step={step}\n    value={current}\n    style={`--value: ${toPercent(current, min, max)}%`}\n    class:list={[range, className]}\n    {...rest}\n    type=\"range\"\n  />\n</div>\n\n<script>\n  // One listener per page serves every slider: it updates the track fill and the number.\n  document.addEventListener(\"input\", (event) => {\n    const input = event.target;\n    if (!(input instanceof HTMLInputElement) || input.type !== \"range\") return;\n    const root = input.parentElement;\n    if (!root?.hasAttribute(\"data-markas-slider\")) return;\n    const min = Number(input.min);\n    const max = Number(input.max);\n    const value = input.valueAsNumber;\n    const percent = max > min ? ((value - min) / (max - min)) * 100 : 0;\n    input.style.setProperty(\"--value\", `${percent}%`);\n    const output = root.querySelector(\"[data-markas-slider-value]\");\n    if (output) output.textContent = String(value);\n  });\n</script>\n"
+    },
+    "angular": {
+      "file": "slider.component.ts",
+      "deps": [],
+      "target": "src/app/markas/slider.component.ts",
+      "code": "import {\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n  linkedSignal,\n  numberAttribute,\n  output,\n} from \"@angular/core\";\n\nconst root = \"group grid gap-3 has-disabled:cursor-not-allowed\";\nconst header = \"flex items-center justify-between gap-4 text-sm\";\nconst labelClass = \"font-medium text-ink group-has-disabled:opacity-50\";\nconst valueClass =\n  \"ml-auto text-muted tabular-nums group-has-disabled:text-faint\";\nconst range =\n  \"h-4 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-surface [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[linear-gradient(to_right,var(--color-primary)_var(--value),var(--color-line)_var(--value))] [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--color-primary)_var(--value),var(--color-line)_var(--value))] [&::-webkit-slider-thumb]:-mt-[5px] [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-surface\";\n\nconst toPercent = (value: number, min: number, max: number) =>\n  max > min ? ((value - min) / (max - min)) * 100 : 0;\nconst optionalNumber = (value: unknown) =>\n  value === undefined || value === null || value === \"\"\n    ? undefined\n    : numberAttribute(value);\n\nlet nextId = 0;\n\n/**\n * Host stays out of layout (display: contents). id, name, aria-label, and class move to the\n * input, so the host attributes are cleared.\n */\n@Component({\n  selector: \"markas-slider\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: {\n    class: \"contents\",\n    \"[attr.id]\": \"null\",\n    \"[attr.name]\": \"null\",\n    \"[attr.label]\": \"null\",\n    \"[attr.aria-label]\": \"null\",\n  },\n  template: `\n    <div [class]=\"root\">\n      @if (label() || showValue()) {\n        <div [class]=\"header\">\n          @if (label()) {\n            <label [for]=\"sliderId()\" [class]=\"labelClass\">{{ label() }}</label>\n          }\n          @if (showValue()) {\n            <span [class]=\"valueClass\" aria-hidden=\"true\">{{ current() }}</span>\n          }\n        </div>\n      }\n      <input\n        #field\n        type=\"range\"\n        [id]=\"sliderId()\"\n        [min]=\"min()\"\n        [max]=\"max()\"\n        [step]=\"step()\"\n        [value]=\"current()\"\n        [disabled]=\"disabled()\"\n        [attr.name]=\"name() ?? null\"\n        [attr.aria-label]=\"ariaLabel() ?? null\"\n        [style.--value]=\"percent()\"\n        [class]=\"rangeClass()\"\n        (input)=\"update(field.valueAsNumber)\"\n      />\n    </div>\n  `,\n})\nexport class Slider {\n  readonly label = input<string>();\n  readonly min = input(0, { transform: numberAttribute });\n  readonly max = input(100, { transform: numberAttribute });\n  readonly step = input(1, { transform: numberAttribute });\n  readonly value = input<number | undefined, unknown>(undefined, {\n    transform: optionalNumber,\n  });\n  readonly showValue = input(true, { transform: booleanAttribute });\n  readonly disabled = input(false, { transform: booleanAttribute });\n  readonly id = input<string>();\n  readonly name = input<string>();\n  readonly ariaLabel = input<string | undefined>(undefined, {\n    alias: \"aria-label\",\n  });\n  readonly userClass = input(\"\", { alias: \"class\" });\n  /** Emits the new number; together with `value` this enables `[(value)]`. */\n  readonly valueChange = output<number>();\n\n  protected readonly root = root;\n  protected readonly header = header;\n  protected readonly labelClass = labelClass;\n  protected readonly valueClass = valueClass;\n  private readonly generatedId = `markas-slider-${nextId++}`;\n  protected readonly sliderId = computed(() => this.id() ?? this.generatedId);\n  protected readonly current = linkedSignal(() => this.value() ?? this.min());\n  protected readonly percent = computed(\n    () => `${toPercent(this.current(), this.min(), this.max())}%`,\n  );\n  protected readonly rangeClass = computed(() =>\n    [range, this.userClass()].filter(Boolean).join(\" \"),\n  );\n\n  protected update(value: number) {\n    this.current.set(value);\n    this.valueChange.emit(value);\n  }\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "default": "-",
+      "description": "Label text above the slider, linked through for/id. Without it, pass aria-label."
+    },
+    {
+      "name": "min",
+      "type": "number",
+      "default": "0",
+      "description": "Lowest value."
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "100",
+      "description": "Highest value."
+    },
+    {
+      "name": "step",
+      "type": "number",
+      "default": "1",
+      "description": "Increment used by dragging and the arrow keys."
+    },
+    {
+      "name": "value / defaultValue / v-model / bind:value",
+      "type": "number",
+      "default": "min",
+      "description": "Current value. Blade and Astro use value, React value or defaultValue, Vue v-model or defaultValue, Svelte bind:value, Angular value or [(value)]."
+    },
+    {
+      "name": "onValueChange",
+      "type": "(value: number) => void",
+      "default": "-",
+      "description": "React only. Called with the new number on every input."
+    },
+    {
+      "name": "valueChange",
+      "type": "output<number>",
+      "default": "-",
+      "description": "Angular only. Emits the new number on every input."
+    },
+    {
+      "name": "showValue",
+      "type": "boolean",
+      "default": "true",
+      "description": "Shows the current value on the right of the label with tabular numbers."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "Disables the slider and dims the label."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "default": "auto",
+      "description": "Input id. Generated when empty."
+    }
+  ],
+  "a11y": [
+    "A native input type range, so screen readers announce the role slider and the current value.",
+    "Arrow keys, Page Up, Page Down, Home, and End change the value natively.",
+    "The visible value is aria-hidden because the slider already announces it."
+  ],
+  "ai": {
+    "whenToUse": "Picking an approximate number in a known range where the exact value matters less than the position, such as volume, brightness, or a price limit.",
+    "rules": [
+      "Use Input type number when users need to type an exact value",
+      "Always give a label, or aria-label when the label is not visible",
+      "Keep the step coarse enough to reach every value with the keyboard"
+    ]
+  },
+  "addedAt": "2026-11-05",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Slider rentang dari input type range native, dengan isian primary, thumb bulat, dan nilai saat ini di samping label.",
+      "props": {
+        "label": "Teks label di atas slider, terhubung lewat for/id. Tanpa label, isi aria-label.",
+        "min": "Nilai terendah.",
+        "max": "Nilai tertinggi.",
+        "step": "Kenaikan nilai saat digeser dan saat memakai tombol panah.",
+        "onValueChange": "Khusus React. Dipanggil dengan angka baru setiap kali digeser.",
+        "showValue": "Menampilkan nilai saat ini di kanan label dengan angka tabular.",
+        "disabled": "Menonaktifkan slider dan meredupkan label.",
+        "id": "Id input. Dibuat otomatis kalau kosong.",
+        "value / defaultValue / v-model / bind:value": "Nilai saat ini. Blade dan Astro memakai value, React value atau defaultValue, Vue v-model atau defaultValue, Svelte bind:value, Angular value atau [(value)].",
+        "valueChange": "Khusus Angular. Memancarkan angka baru setiap kali digeser."
+      },
+      "a11y": [
+        "Input type range native, sehingga screen reader membacakan peran slider dan nilainya.",
+        "Tombol panah, Page Up, Page Down, Home, dan End mengubah nilai secara native.",
+        "Nilai yang tampil diberi aria-hidden karena slider sudah membacakannya."
+      ],
+      "ai": {
+        "whenToUse": "Memilih angka perkiraan dalam rentang yang diketahui, saat posisi lebih penting dari nilai persis, misalnya volume, kecerahan, atau batas harga.",
+        "rules": [
+          "Pakai Input type number kalau pengguna perlu mengetik nilai persis",
+          "Selalu beri label, atau aria-label kalau label tidak terlihat",
+          "Pilih step yang cukup kasar agar semua nilai bisa dicapai dengan keyboard"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.slider name=\"volume\" label=\"Volume\" :value=\"60\" />\n<x-markas.slider name=\"anggaran\" label=\"Anggaran\" :min=\"0\" :max=\"500\" :step=\"25\" :value=\"250\" />\n```\n\nButuh Alpine.js untuk memperbarui isian dan nilai saat digeser.\n\n### Livewire\n\n```blade\n<x-markas.slider label=\"Volume\" wire:model.live=\"volume\" />\n```\n\n`wire:model` terhubung ke nilai slider lewat `x-modelable` di pembungkus, jadi label angka ikut berubah saat server mengubah nilai. Pakai `wire:model.live.debounce.300ms` agar request lebih sedikit saat menggeser. Atribut lain jatuh ke input range.\n\n## React\n\n```tsx\nimport { Slider } from \"@/components/markas/Slider\";\n\n<Slider\n  name=\"volume\"\n  label=\"Volume\"\n  defaultValue={60}\n  onValueChange={(value) => console.log(value)}\n/>;\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Slider from \"@/components/markas/Slider.vue\";\n\nconst volume = ref(60);\n</script>\n\n<template>\n  <Slider v-model=\"volume\" name=\"volume\" label=\"Volume\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Slider from \"$lib/components/markas/Slider.svelte\";\n\n  let volume = $state(60);\n</script>\n\n<Slider bind:value={volume} name=\"volume\" label=\"Volume suara\" />\n<Slider name=\"budget\" label=\"Anggaran\" max={500} step={25} value={250} />\n```\n\n## Astro\n\n```astro\n---\nimport Slider from \"@/components/markas/Slider.astro\";\n---\n\n<Slider name=\"volume\" label=\"Volume suara\" value={60} />\n```\n\nScript kecil di halaman memperbarui isian dan angka saat digeser.\n\n## Angular\n\n```ts\nimport { Component, signal } from \"@angular/core\";\nimport { Slider } from \"./markas/slider.component\";\n\n@Component({\n  selector: \"app-suara\",\n  imports: [Slider],\n  template: `\n    <markas-slider [(value)]=\"volume\" name=\"volume\" label=\"Volume suara\" />\n    <markas-slider\n      name=\"budget\"\n      label=\"Anggaran\"\n      max=\"500\"\n      step=\"25\"\n      value=\"250\"\n    />\n  `,\n})\nexport class Suara {\n  readonly volume = signal(60);\n}\n```\n\n## Catatan\n\n- Slider adalah `<input type=\"range\">`, jadi nilainya ikut terkirim bersama form dan keyboard bekerja secara native.\n- Isian berasal dari variabel CSS `--value` (persentase) yang diperbarui komponen setiap kali digeser.\n- Tanpa label yang terlihat, isi `aria-label` dan matikan `showValue` kalau angkanya tidak perlu.\n- Komponen ini tidak punya teks bawaan. Cukup isi `label` dalam Bahasa Indonesia.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.slider name=\"volume\" label=\"Volume\" :value=\"60\" />\n<x-markas.slider name=\"budget\" label=\"Budget\" :min=\"0\" :max=\"500\" :step=\"25\" :value=\"250\" />\n```\n\nNeeds Alpine.js to update the fill and the value while dragging.\n\n### Livewire\n\n```blade\n<x-markas.slider label=\"Volume\" wire:model.live=\"volume\" />\n```\n\n`wire:model` binds to the slider value through `x-modelable` on the wrapper, so the number label follows server changes too. Use `wire:model.live.debounce.300ms` to send fewer requests while dragging. Other attributes land on the range input.\n\n## React\n\n```tsx\nimport { Slider } from \"@/components/markas/Slider\";\n\n<Slider\n  name=\"volume\"\n  label=\"Volume\"\n  defaultValue={60}\n  onValueChange={(value) => console.log(value)}\n/>;\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Slider from \"@/components/markas/Slider.vue\";\n\nconst volume = ref(60);\n</script>\n\n<template>\n  <Slider v-model=\"volume\" name=\"volume\" label=\"Volume\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Slider from \"$lib/components/markas/Slider.svelte\";\n\n  let volume = $state(60);\n</script>\n\n<Slider bind:value={volume} name=\"volume\" label=\"Volume\" />\n<Slider name=\"budget\" label=\"Budget\" max={500} step={25} value={250} />\n```\n\n## Astro\n\n```astro\n---\nimport Slider from \"@/components/markas/Slider.astro\";\n---\n\n<Slider name=\"volume\" label=\"Volume\" value={60} />\n```\n\nA small page script updates the fill and the value while dragging.\n\n## Angular\n\n```ts\nimport { Component, signal } from \"@angular/core\";\nimport { Slider } from \"./markas/slider.component\";\n\n@Component({\n  selector: \"app-sound\",\n  imports: [Slider],\n  template: `\n    <markas-slider [(value)]=\"volume\" name=\"volume\" label=\"Volume\" />\n    <markas-slider\n      name=\"budget\"\n      label=\"Budget\"\n      max=\"500\"\n      step=\"25\"\n      value=\"250\"\n    />\n  `,\n})\nexport class Sound {\n  readonly volume = signal(60);\n}\n```\n\n## Notes\n\n- Slider is an `<input type=\"range\">`, so its value is submitted with the form and the keyboard works natively.\n- The fill comes from the CSS variable `--value` (a percentage) that the component updates on every input.\n- Without a visible label, pass `aria-label` and set `showValue` to false if the number is not needed.\n- The component has no built-in text. Translate `label` directly.\n"
+}

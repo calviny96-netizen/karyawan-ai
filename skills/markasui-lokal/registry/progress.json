@@ -1,0 +1,118 @@
+{
+  "name": "progress",
+  "title": "Progress",
+  "description": "Progress bar built on the native progress element, with a label, percentage, and indeterminate mode.",
+  "category": "feedback",
+  "tags": [
+    "progress",
+    "loading",
+    "upload",
+    "bar"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "progress.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/progress.blade.php",
+      "code": "@props([\n    'value' => null,\n    'max' => 100,\n    'label' => null,\n])\n\n@php\n    $wrapper = 'grid gap-1.5';\n    $header = 'flex items-center justify-between gap-4 text-sm';\n    $labelClass = 'font-medium text-ink';\n    $valueClass = 'text-muted tabular-nums';\n    $bar = 'block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-subtle [&::-webkit-progress-bar]:bg-subtle [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary [&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-200 [&::-webkit-progress-value]:ease-out [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary indeterminate:animate-pulse indeterminate:bg-primary/30 indeterminate:[&::-webkit-progress-bar]:bg-primary/30 motion-reduce:animate-none motion-reduce:[&::-webkit-progress-value]:transition-none';\n\n    // Same id on every render, so Livewire's morph (which matches elements by id) keeps the element. Pass `id` to set it.\n    $idKey = 'markas-progress|'.(isset($this) && $this instanceof \\Livewire\\Component ? $this->getId() : '').'|'.($attributes->get('wire:key') ?? $attributes->whereStartsWith('wire:model')->first() ?? $attributes->get('name')).'|';\n    for ($idIndex = 0; $__env->hasRenderedOnce($idKey.$idIndex); $idIndex++);\n    $__env->markAsRenderedOnce($idKey.$idIndex);\n    $id = $attributes->get('id') ?? 'markas-progress-'.hash('xxh32', $idKey.$idIndex);\n    $percent = $value === null ? null : (int) min(100, max(0, round($value / $max * 100)));\n@endphp\n\n<div class=\"{{ $wrapper }}\">\n    @if ($label)\n        <div class=\"{{ $header }}\">\n            <label for=\"{{ $id }}\" class=\"{{ $labelClass }}\">{{ $label }}</label>\n            @if ($percent !== null)\n                <span class=\"{{ $valueClass }}\">{{ $percent }}%</span>\n            @endif\n        </div>\n    @endif\n    <progress {{ $attributes->merge(['id' => $id, 'value' => $value, 'max' => $max])->class([$bar]) }}></progress>\n</div>\n"
+    },
+    "react": {
+      "file": "Progress.tsx",
+      "deps": [],
+      "target": "src/components/markas/Progress.tsx",
+      "code": "import { useId, type ComponentProps, type ReactNode } from \"react\";\n\nconst wrapper = \"grid gap-1.5\";\nconst header = \"flex items-center justify-between gap-4 text-sm\";\nconst labelClass = \"font-medium text-ink\";\nconst valueClass = \"text-muted tabular-nums\";\nconst bar =\n  \"block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-subtle [&::-webkit-progress-bar]:bg-subtle [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary [&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-200 [&::-webkit-progress-value]:ease-out [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary indeterminate:animate-pulse indeterminate:bg-primary/30 indeterminate:[&::-webkit-progress-bar]:bg-primary/30 motion-reduce:animate-none motion-reduce:[&::-webkit-progress-value]:transition-none\";\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nconst percentOf = (value: number, max: number): number =>\n  Math.min(100, Math.max(0, Math.round((value / max) * 100)));\n\nexport type ProgressProps = Omit<ComponentProps<\"progress\">, \"value\"> & {\n  value?: number | null;\n  max?: number;\n  label?: ReactNode;\n};\n\nexport function Progress({\n  value = null,\n  max = 100,\n  label,\n  id,\n  className,\n  ...props\n}: ProgressProps) {\n  const generatedId = useId();\n  const progressId = id ?? generatedId;\n\n  return (\n    <div className={wrapper}>\n      {label && (\n        <div className={header}>\n          <label htmlFor={progressId} className={labelClass}>\n            {label}\n          </label>\n          {value !== null && (\n            <span className={valueClass}>{percentOf(value, max)}%</span>\n          )}\n        </div>\n      )}\n      <progress\n        id={progressId}\n        value={value ?? undefined}\n        max={max}\n        className={cx(bar, className)}\n        {...props}\n      />\n    </div>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Progress.vue",
+      "deps": [],
+      "target": "src/components/markas/Progress.vue",
+      "code": "<script setup lang=\"ts\">\nimport { computed, useId } from \"vue\";\n\ndefineOptions({ inheritAttrs: false });\n\nconst props = withDefaults(\n  defineProps<{\n    value?: number | null;\n    max?: number;\n    label?: string;\n    id?: string;\n  }>(),\n  { value: null, max: 100, label: undefined, id: undefined },\n);\n\nconst wrapper = \"grid gap-1.5\";\nconst header = \"flex items-center justify-between gap-4 text-sm\";\nconst labelClass = \"font-medium text-ink\";\nconst valueClass = \"text-muted tabular-nums\";\nconst bar =\n  \"block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-subtle [&::-webkit-progress-bar]:bg-subtle [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary [&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-200 [&::-webkit-progress-value]:ease-out [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary indeterminate:animate-pulse indeterminate:bg-primary/30 indeterminate:[&::-webkit-progress-bar]:bg-primary/30 motion-reduce:animate-none motion-reduce:[&::-webkit-progress-value]:transition-none\";\n\nconst generatedId = useId();\nconst progressId = computed(() => props.id ?? generatedId);\nconst percent = computed(() =>\n  props.value === null\n    ? null\n    : Math.min(100, Math.max(0, Math.round((props.value / props.max) * 100))),\n);\n</script>\n\n<template>\n  <div :class=\"wrapper\">\n    <div v-if=\"props.label\" :class=\"header\">\n      <label :for=\"progressId\" :class=\"labelClass\">{{ props.label }}</label>\n      <span v-if=\"percent !== null\" :class=\"valueClass\">{{ percent }}%</span>\n    </div>\n    <progress\n      :id=\"progressId\"\n      :value=\"props.value ?? undefined\"\n      :max=\"props.max\"\n      :class=\"bar\"\n      v-bind=\"$attrs\"\n    />\n  </div>\n</template>\n"
+    },
+    "svelte": {
+      "file": "Progress.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Progress.svelte",
+      "code": "<script lang=\"ts\">\n  import type { HTMLProgressAttributes } from \"svelte/elements\";\n\n  const wrapper = \"grid gap-1.5\";\n  const header = \"flex items-center justify-between gap-4 text-sm\";\n  const labelClass = \"font-medium text-ink\";\n  const valueClass = \"text-muted tabular-nums\";\n  const bar =\n    \"block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-subtle [&::-webkit-progress-bar]:bg-subtle [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary [&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-200 [&::-webkit-progress-value]:ease-out [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary indeterminate:animate-pulse indeterminate:bg-primary/30 indeterminate:[&::-webkit-progress-bar]:bg-primary/30 motion-reduce:animate-none motion-reduce:[&::-webkit-progress-value]:transition-none\";\n\n  const percentOf = (value: number, max: number): number =>\n    Math.min(100, Math.max(0, Math.round((value / max) * 100)));\n\n  type Props = Omit<HTMLProgressAttributes, \"value\" | \"max\"> & {\n    /** Empty (null) shows an indeterminate bar. */\n    value?: number | null;\n    max?: number;\n    label?: string;\n  };\n\n  let {\n    value = null,\n    max = 100,\n    label,\n    id,\n    class: className,\n    ...rest\n  }: Props = $props();\n\n  const generatedId = $props.id();\n  const progressId = $derived(id ?? generatedId);\n</script>\n\n<div class={wrapper}>\n  {#if label}\n    <div class={header}>\n      <label for={progressId} class={labelClass}>{label}</label>\n      {#if value !== null}\n        <span class={valueClass}>{percentOf(value, max)}%</span>\n      {/if}\n    </div>\n  {/if}\n  <progress\n    id={progressId}\n    value={value ?? undefined}\n    {max}\n    class={[bar, className]}\n    {...rest}\n  ></progress>\n</div>\n"
+    },
+    "astro": {
+      "file": "Progress.astro",
+      "deps": [],
+      "target": "src/components/markas/Progress.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst wrapper = \"grid gap-1.5\";\nconst header = \"flex items-center justify-between gap-4 text-sm\";\nconst labelClass = \"font-medium text-ink\";\nconst valueClass = \"text-muted tabular-nums\";\nconst bar =\n  \"block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-subtle [&::-webkit-progress-bar]:bg-subtle [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary [&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-200 [&::-webkit-progress-value]:ease-out [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary indeterminate:animate-pulse indeterminate:bg-primary/30 indeterminate:[&::-webkit-progress-bar]:bg-primary/30 motion-reduce:animate-none motion-reduce:[&::-webkit-progress-value]:transition-none\";\n\nconst percentOf = (value: number, max: number): number =>\n  Math.min(100, Math.max(0, Math.round((value / max) * 100)));\n\ntype Props = Omit<HTMLAttributes<\"progress\">, \"value\" | \"max\"> & {\n  /** Empty (null) shows an indeterminate bar. */\n  value?: number | null;\n  max?: number;\n  label?: string;\n};\n\nconst {\n  value = null,\n  max = 100,\n  label,\n  id,\n  class: className,\n  ...rest\n} = Astro.props;\nconst progressId = id ?? `markas-progress-${crypto.randomUUID().slice(0, 8)}`;\n---\n\n<div class={wrapper}>\n  {\n    label && (\n      <div class={header}>\n        <label for={progressId} class={labelClass}>\n          {label}\n        </label>\n        {value !== null && (\n          <span class={valueClass}>{percentOf(value, max)}%</span>\n        )}\n      </div>\n    )\n  }\n  <progress\n    id={progressId}\n    value={value ?? undefined}\n    max={max}\n    class:list={[bar, className]}\n    {...rest}></progress>\n</div>\n"
+    },
+    "angular": {
+      "file": "progress.component.ts",
+      "deps": [],
+      "target": "src/app/markas/progress.component.ts",
+      "code": "import {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n  numberAttribute,\n} from \"@angular/core\";\n\nconst wrapper = \"grid gap-1.5\";\nconst header = \"flex items-center justify-between gap-4 text-sm\";\nconst labelClass = \"font-medium text-ink\";\nconst valueClass = \"text-muted tabular-nums\";\nconst bar =\n  \"block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-subtle [&::-webkit-progress-bar]:bg-subtle [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-primary [&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-200 [&::-webkit-progress-value]:ease-out [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-primary indeterminate:animate-pulse indeterminate:bg-primary/30 indeterminate:[&::-webkit-progress-bar]:bg-primary/30 motion-reduce:animate-none motion-reduce:[&::-webkit-progress-value]:transition-none\";\n\nconst percentOf = (value: number, max: number): number =>\n  Math.min(100, Math.max(0, Math.round((value / max) * 100)));\n\n/** Empty (null or undefined) stays null, so the bar is indeterminate. */\nconst optionalNumber = (value: unknown): number | null =>\n  value === null || value === undefined ? null : numberAttribute(value);\n\nlet nextId = 0;\n\n/**\n * Host stays out of layout (display: contents). id, aria-label, and class move to the\n * progress element, so the host attributes are cleared to avoid duplicate ids and labels.\n */\n@Component({\n  selector: \"markas-progress\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: {\n    class: \"contents\",\n    \"[attr.id]\": \"null\",\n    \"[attr.aria-label]\": \"null\",\n  },\n  template: `\n    <div [class]=\"wrapper\">\n      @if (label()) {\n        <div [class]=\"header\">\n          <label [for]=\"progressId()\" [class]=\"labelClass\">{{ label() }}</label>\n          @if (percent() !== null) {\n            <span [class]=\"valueClass\">{{ percent() }}%</span>\n          }\n        </div>\n      }\n      <progress\n        [id]=\"progressId()\"\n        [attr.value]=\"value()\"\n        [attr.max]=\"max()\"\n        [attr.aria-label]=\"ariaLabel() ?? null\"\n        [class]=\"barClasses()\"\n      ></progress>\n    </div>\n  `,\n})\nexport class Progress {\n  /** Empty (null) shows an indeterminate bar. */\n  readonly value = input<number | null, unknown>(null, {\n    transform: optionalNumber,\n  });\n  readonly max = input(100, { transform: numberAttribute });\n  readonly label = input<string>();\n  readonly id = input<string>();\n  readonly ariaLabel = input<string | undefined>(undefined, {\n    alias: \"aria-label\",\n  });\n  readonly userClass = input(\"\", { alias: \"class\" });\n\n  protected readonly wrapper = wrapper;\n  protected readonly header = header;\n  protected readonly labelClass = labelClass;\n  protected readonly valueClass = valueClass;\n  private readonly generatedId = `markas-progress-${nextId++}`;\n  protected readonly progressId = computed(() => this.id() ?? this.generatedId);\n  protected readonly percent = computed(() => {\n    const value = this.value();\n    return value === null ? null : percentOf(value, this.max());\n  });\n  protected readonly barClasses = computed(() =>\n    [bar, this.userClass()].filter(Boolean).join(\" \"),\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "value",
+      "type": "number | null",
+      "default": "null",
+      "description": "Current value. null makes the progress indeterminate with a pulse animation."
+    },
+    {
+      "name": "max",
+      "type": "number",
+      "default": "100",
+      "description": "Maximum value."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "-",
+      "description": "Label above the bar, linked with label for. The percentage shows on the right when value is set."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "default": "auto",
+      "description": "Id of the progress element."
+    }
+  ],
+  "a11y": [
+    "Uses the native progress element, so the progressbar role and its value are exposed automatically.",
+    "The label is linked with label for. Without a label, set aria-label.",
+    "The indeterminate animation is turned off under prefers-reduced-motion."
+  ],
+  "ai": {
+    "whenToUse": "Showing the progress of a measurable process, such as a file upload or onboarding steps.",
+    "rules": [
+      "Leave value empty when the duration is unknown",
+      "Always provide a label or aria-label",
+      "For placeholders of loading content use Skeleton"
+    ]
+  },
+  "addedAt": "2026-11-04",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Bilah kemajuan berbasis elemen progress native dengan label, persentase, dan mode tak tentu.",
+      "props": {
+        "value": "Nilai saat ini. null membuat progress tak tentu (indeterminate) dengan animasi denyut.",
+        "max": "Nilai maksimum.",
+        "label": "Label di atas bilah, dihubungkan lewat label for. Persentase tampil di kanan bila value terisi.",
+        "id": "Id elemen progress."
+      },
+      "a11y": [
+        "Memakai elemen progress native, jadi role progressbar dan nilainya terbaca otomatis.",
+        "Label terhubung lewat label for. Tanpa label, isi aria-label.",
+        "Animasi mode tak tentu dimatikan saat prefers-reduced-motion."
+      ],
+      "ai": {
+        "whenToUse": "Menampilkan kemajuan proses yang terukur seperti unggah berkas atau langkah onboarding.",
+        "rules": [
+          "Biarkan value kosong bila durasi proses tidak diketahui",
+          "Selalu beri label atau aria-label",
+          "Untuk placeholder konten yang sedang dimuat gunakan Skeleton"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.progress label=\"Mengunggah berkas\" :value=\"60\" />\n<x-markas.progress label=\"Penyimpanan terpakai\" :value=\"3\" :max=\"4\" />\n<x-markas.progress label=\"Menyiapkan laporan\" />\n```\n\n## React\n\n```tsx\nimport { Progress } from \"@/components/markas/Progress\";\n\n<Progress label=\"Mengunggah berkas\" value={60} />\n<Progress label=\"Penyimpanan terpakai\" value={3} max={4} />\n<Progress label=\"Menyiapkan laporan\" />\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport Progress from \"@/components/markas/Progress.vue\";\n</script>\n\n<template>\n  <Progress label=\"Mengunggah berkas\" :value=\"60\" />\n  <Progress label=\"Penyimpanan terpakai\" :value=\"3\" :max=\"4\" />\n  <Progress label=\"Menyiapkan laporan\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Progress from \"$lib/components/markas/Progress.svelte\";\n</script>\n\n<Progress label=\"Uploading file\" value={60} />\n<Progress aria-label=\"Preparing export\" />\n```\n\n## Astro\n\n```astro\n---\nimport Progress from \"@/components/markas/Progress.astro\";\n---\n\n<Progress label=\"Uploading file\" value={60} />\n<Progress aria-label=\"Preparing export\" />\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Progress } from \"./markas/progress.component\";\n\n@Component({\n  selector: \"app-upload\",\n  imports: [Progress],\n  template: `\n    <markas-progress label=\"Uploading file\" [value]=\"60\" />\n    <markas-progress aria-label=\"Preparing export\" />\n  `,\n})\nexport class Upload {}\n```\n\n## Catatan\n\n- Tanpa `value`, progress menjadi tak tentu dan berdenyut. Animasi mati saat `prefers-reduced-motion`.\n- Tanpa `label`, isi `aria-label` supaya progress punya nama.\n- Persentase dibulatkan dan dibatasi 0 sampai 100.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.progress label=\"Uploading file\" :value=\"60\" />\n<x-markas.progress label=\"Storage used\" :value=\"3\" :max=\"4\" />\n<x-markas.progress label=\"Preparing report\" />\n```\n\n## React\n\n```tsx\nimport { Progress } from \"@/components/markas/Progress\";\n\n<Progress label=\"Uploading file\" value={60} />\n<Progress label=\"Storage used\" value={3} max={4} />\n<Progress label=\"Preparing report\" />\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport Progress from \"@/components/markas/Progress.vue\";\n</script>\n\n<template>\n  <Progress label=\"Uploading file\" :value=\"60\" />\n  <Progress label=\"Storage used\" :value=\"3\" :max=\"4\" />\n  <Progress label=\"Preparing report\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Progress from \"$lib/components/markas/Progress.svelte\";\n</script>\n\n<Progress label=\"Uploading file\" value={60} />\n<Progress aria-label=\"Preparing export\" />\n```\n\n## Astro\n\n```astro\n---\nimport Progress from \"@/components/markas/Progress.astro\";\n---\n\n<Progress label=\"Uploading file\" value={60} />\n<Progress aria-label=\"Preparing export\" />\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Progress } from \"./markas/progress.component\";\n\n@Component({\n  selector: \"app-upload\",\n  imports: [Progress],\n  template: `\n    <markas-progress label=\"Uploading file\" [value]=\"60\" />\n    <markas-progress aria-label=\"Preparing export\" />\n  `,\n})\nexport class Upload {}\n```\n\n## Notes\n\n- Without `value`, the progress is indeterminate and pulses. The animation stops under `prefers-reduced-motion`.\n- Without `label`, set `aria-label` so the progress has a name.\n- The percentage is rounded and clamped between 0 and 100.\n"
+}

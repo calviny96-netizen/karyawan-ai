@@ -1,0 +1,37 @@
+{
+  "name": "larisa",
+  "accent": "orange",
+  "title": "Larisa",
+  "headline": {
+    "en": "E-commerce Store Dashboard",
+    "id": "Dashboard Toko E-commerce"
+  },
+  "description": {
+    "en": "Larisa is a store dashboard for online shops, retail, UMKM, and F&B businesses: track sales and best sellers, read traffic and funnel analytics, segment customers, answer messages and reviews, and connect sales channels.",
+    "id": "Larisa adalah dashboard toko untuk toko online, ritel, UMKM, dan bisnis F&B: pantau penjualan dan produk terlaris, baca analitik trafik dan funnel, kelompokkan pelanggan, balas pesan dan ulasan, serta hubungkan kanal penjualan."
+  },
+  "sectors": {
+    "en": ["Online stores", "Retail", "UMKM", "F&B"],
+    "id": ["Toko online", "Ritel", "UMKM", "F&B"]
+  },
+  "components": [
+    "accordion",
+    "alert-dialog",
+    "avatar",
+    "badge",
+    "breadcrumb",
+    "button",
+    "card",
+    "drawer",
+    "dropdown-menu",
+    "input",
+    "modal",
+    "progress",
+    "select",
+    "switch",
+    "textarea",
+    "toast",
+    "toggle-group"
+  ],
+  "addedAt": "2026-11-05"
+}

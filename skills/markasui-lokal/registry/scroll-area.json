@@ -1,0 +1,111 @@
+{
+  "name": "scroll-area",
+  "title": "Scroll Area",
+  "description": "Scrollable container with a thin token-styled scrollbar that keyboard users can focus and scroll. No JavaScript.",
+  "category": "data",
+  "tags": [
+    "scroll",
+    "overflow",
+    "scrollbar",
+    "container"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "scroll-area.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/scroll-area.blade.php",
+      "code": "@props([\n    'orientation' => 'vertical',\n    'label' => 'Scrollable content',\n])\n\n@php\n    $base = 'rounded-lg [scrollbar-color:var(--markas-line)_transparent] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-scrollbar]:size-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line [&::-webkit-scrollbar-track]:bg-transparent';\n    $orientations = [\n        'vertical' => 'overflow-x-hidden overflow-y-auto',\n        'horizontal' => 'overflow-x-auto overflow-y-hidden',\n        'both' => 'overflow-auto',\n    ];\n@endphp\n\n<div {{ $attributes->merge(['role' => 'region', 'aria-label' => $label, 'tabindex' => '0', 'data-orientation' => $orientation])->class([$base, $orientations[$orientation] ?? $orientations['vertical']]) }}>{{ $slot }}</div>\n"
+    },
+    "react": {
+      "file": "ScrollArea.tsx",
+      "deps": [],
+      "target": "src/components/markas/ScrollArea.tsx",
+      "code": "import type { ComponentProps } from \"react\";\n\nconst base =\n  \"rounded-lg [scrollbar-color:var(--markas-line)_transparent] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-scrollbar]:size-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line [&::-webkit-scrollbar-track]:bg-transparent\";\nconst orientations = {\n  vertical: \"overflow-x-hidden overflow-y-auto\",\n  horizontal: \"overflow-x-auto overflow-y-hidden\",\n  both: \"overflow-auto\",\n};\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type ScrollAreaProps = ComponentProps<\"div\"> & {\n  orientation?: keyof typeof orientations;\n  label?: string;\n};\n\nexport function ScrollArea({\n  orientation = \"vertical\",\n  label = \"Scrollable content\",\n  className,\n  ...props\n}: ScrollAreaProps) {\n  return (\n    <div\n      role=\"region\"\n      aria-label={label}\n      tabIndex={0}\n      data-orientation={orientation}\n      className={cx(base, orientations[orientation], className)}\n      {...props}\n    />\n  );\n}\n"
+    },
+    "vue": {
+      "file": "ScrollArea.vue",
+      "deps": [],
+      "target": "src/components/markas/ScrollArea.vue",
+      "code": "<script setup lang=\"ts\">\nconst props = withDefaults(\n  defineProps<{\n    orientation?: \"vertical\" | \"horizontal\" | \"both\";\n    label?: string;\n  }>(),\n  { orientation: \"vertical\", label: \"Scrollable content\" },\n);\n\nconst base =\n  \"rounded-lg [scrollbar-color:var(--markas-line)_transparent] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-scrollbar]:size-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line [&::-webkit-scrollbar-track]:bg-transparent\";\nconst orientations = {\n  vertical: \"overflow-x-hidden overflow-y-auto\",\n  horizontal: \"overflow-x-auto overflow-y-hidden\",\n  both: \"overflow-auto\",\n};\n</script>\n\n<template>\n  <div\n    role=\"region\"\n    :aria-label=\"props.label\"\n    tabindex=\"0\"\n    :data-orientation=\"props.orientation\"\n    :class=\"[base, orientations[props.orientation]]\"\n  >\n    <slot />\n  </div>\n</template>\n"
+    },
+    "svelte": {
+      "file": "ScrollArea.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/ScrollArea.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLAttributes } from \"svelte/elements\";\n\n  const base =\n    \"rounded-lg [scrollbar-color:var(--markas-line)_transparent] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-scrollbar]:size-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line [&::-webkit-scrollbar-track]:bg-transparent\";\n  const orientations = {\n    vertical: \"overflow-x-hidden overflow-y-auto\",\n    horizontal: \"overflow-x-auto overflow-y-hidden\",\n    both: \"overflow-auto\",\n  };\n\n  type Props = HTMLAttributes<HTMLDivElement> & {\n    orientation?: keyof typeof orientations;\n    /** Accessible name of the scrollable region. */\n    label?: string;\n    children?: Snippet;\n  };\n\n  let {\n    orientation = \"vertical\",\n    label = \"Scrollable content\",\n    class: className,\n    children,\n    ...rest\n  }: Props = $props();\n</script>\n\n<!-- svelte-ignore a11y_no_noninteractive_tabindex -->\n<div\n  role=\"region\"\n  aria-label={label}\n  tabindex=\"0\"\n  data-orientation={orientation}\n  class={[base, orientations[orientation], className]}\n  {...rest}\n>\n  {@render children?.()}\n</div>\n"
+    },
+    "astro": {
+      "file": "ScrollArea.astro",
+      "deps": [],
+      "target": "src/components/markas/ScrollArea.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base =\n  \"rounded-lg [scrollbar-color:var(--markas-line)_transparent] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-scrollbar]:size-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line [&::-webkit-scrollbar-track]:bg-transparent\";\nconst orientations = {\n  vertical: \"overflow-x-hidden overflow-y-auto\",\n  horizontal: \"overflow-x-auto overflow-y-hidden\",\n  both: \"overflow-auto\",\n};\n\ntype Props = HTMLAttributes<\"div\"> & {\n  orientation?: keyof typeof orientations;\n  /** Accessible name of the scrollable region. */\n  label?: string;\n};\n\nconst {\n  orientation = \"vertical\",\n  label = \"Scrollable content\",\n  class: className,\n  ...rest\n} = Astro.props;\n---\n\n<div\n  role=\"region\"\n  aria-label={label}\n  tabindex=\"0\"\n  data-orientation={orientation}\n  class:list={[base, orientations[orientation], className]}\n  {...rest}\n>\n  <slot />\n</div>\n"
+    },
+    "angular": {
+      "file": "scroll-area.component.ts",
+      "deps": [],
+      "target": "src/app/markas/scroll-area.component.ts",
+      "code": "import {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n} from \"@angular/core\";\n\nconst base =\n  \"rounded-lg [scrollbar-color:var(--markas-line)_transparent] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary [&::-webkit-scrollbar]:size-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line [&::-webkit-scrollbar-track]:bg-transparent\";\nconst orientations = {\n  vertical: \"overflow-x-hidden overflow-y-auto\",\n  horizontal: \"overflow-x-auto overflow-y-hidden\",\n  both: \"overflow-auto\",\n};\n\nexport type ScrollAreaOrientation = keyof typeof orientations;\n\n/**\n * Attribute selector on a native div, so the user's class and attributes stay on the region.\n * Usage: `<div markas-scroll-area label=\"Releases\">...</div>`.\n */\n@Component({\n  selector: \"div[markas-scroll-area]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: {\n    role: \"region\",\n    tabindex: \"0\",\n    \"[attr.aria-label]\": \"label()\",\n    \"[attr.data-orientation]\": \"orientation()\",\n    \"[class]\": \"classes()\",\n  },\n  template: `<ng-content />`,\n})\nexport class ScrollArea {\n  readonly orientation = input<ScrollAreaOrientation>(\"vertical\");\n  /** Accessible name of the scrollable region. */\n  readonly label = input(\"Scrollable content\");\n\n  protected readonly classes = computed(\n    () => `${base} ${orientations[this.orientation()]}`,\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "orientation",
+      "type": "\"vertical\" | \"horizontal\" | \"both\"",
+      "default": "\"vertical\"",
+      "description": "Direction the content can scroll. The other direction is clipped unless you pick both."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "Scrollable content",
+      "description": "Accessible name of the region. Describe the content, for example Releases."
+    },
+    {
+      "name": "class",
+      "type": "string",
+      "default": "-",
+      "description": "Set the size limit here, for example max-h-64 or max-w-sm, plus any border or background."
+    }
+  ],
+  "a11y": [
+    "Uses role=region with aria-label so screen reader users can find and identify the scrollable area.",
+    "Has tabindex=0, so keyboard users can focus it and scroll with the arrow keys, Page Up, and Page Down.",
+    "Shows a visible focus outline and keeps the native scrollbar, only thinner and in token colors."
+  ],
+  "ai": {
+    "whenToUse": "Long content inside a fixed-size box, such as a list of releases, a notification panel, or a wide schedule.",
+    "rules": [
+      "Always set a max height or max width through class, otherwise nothing scrolls",
+      "Give every scroll area a label that describes its content",
+      "Do not nest scroll areas that scroll in the same direction"
+    ]
+  },
+  "addedAt": "2026-11-05",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Kontainer bergulir dengan scrollbar tipis berwarna token yang bisa difokus dan digulir lewat keyboard. Tanpa JavaScript.",
+      "props": {
+        "orientation": "Arah konten bisa digulir. Arah lainnya dipotong kecuali memilih both.",
+        "label": "Nama aksesibel region. Jelaskan isinya, misalnya Rilis.",
+        "class": "Atur batas ukuran di sini, misalnya max-h-64 atau max-w-sm, beserta border atau latar."
+      },
+      "a11y": [
+        "Memakai role=region dengan aria-label sehingga pengguna pembaca layar bisa menemukan dan mengenali area bergulir.",
+        "Punya tabindex=0, jadi pengguna keyboard bisa memfokusnya lalu menggulir dengan panah, Page Up, dan Page Down.",
+        "Menampilkan outline fokus yang jelas dan tetap memakai scrollbar native, hanya lebih tipis dan berwarna token."
+      ],
+      "ai": {
+        "whenToUse": "Konten panjang di dalam kotak berukuran tetap, seperti daftar rilis, panel notifikasi, atau jadwal yang lebar.",
+        "rules": [
+          "Selalu atur tinggi atau lebar maksimum lewat class, kalau tidak tidak ada yang tergulir",
+          "Beri setiap scroll area label yang menjelaskan isinya",
+          "Jangan menumpuk scroll area yang bergulir ke arah yang sama"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.scroll-area label=\"Rilis\" class=\"max-h-56 border border-line\">\n    <div class=\"p-4\">...</div>\n</x-markas.scroll-area>\n```\n\n## React\n\n```tsx\nimport { ScrollArea } from \"@/components/markas/ScrollArea\";\n\n<ScrollArea label=\"Rilis\" className=\"max-h-56 border border-line\">\n  <div className=\"p-4\">...</div>\n</ScrollArea>;\n```\n\n## Vue\n\n```vue\n<template>\n  <ScrollArea label=\"Rilis\" class=\"max-h-56 border border-line\">\n    <div class=\"p-4\">...</div>\n  </ScrollArea>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import ScrollArea from \"$lib/components/markas/ScrollArea.svelte\";\n</script>\n\n<ScrollArea label=\"Releases\" class=\"max-h-56 border border-line\">\n  <div class=\"p-4\">...</div>\n</ScrollArea>\n```\n\n## Astro\n\n```astro\n---\nimport ScrollArea from \"@/components/markas/ScrollArea.astro\";\n---\n\n<ScrollArea label=\"Releases\" class=\"max-h-56 border border-line\">\n  <div class=\"p-4\">...</div>\n</ScrollArea>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { ScrollArea } from \"./markas/scroll-area.component\";\n\n@Component({\n  selector: \"app-example\",\n  imports: [ScrollArea],\n  template: `\n    <div\n      markas-scroll-area\n      label=\"Releases\"\n      class=\"max-h-56 border border-line\"\n    >\n      <div class=\"p-4\">...</div>\n    </div>\n  `,\n})\nexport class Example {}\n```\n\nAngular memakai attribute selector pada `div` native, jadi class ukuran tetap di region.\n\n## Catatan\n\n- Atur batas ukuran dengan class seperti `max-h-56` atau `max-w-sm`. Tanpa itu tidak ada yang tergulir.\n- Pakai `orientation=\"horizontal\"` untuk deretan kartu dan `orientation=\"both\"` untuk grid yang lebar.\n- Label default \"Scrollable content\". Isi `label` dalam Bahasa Indonesia sesuai isi area.\n- Scrollbar tetap native, hanya lebih tipis dan berwarna token, jadi tidak butuh JavaScript.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.scroll-area label=\"Releases\" class=\"max-h-56 border border-line\">\n    <div class=\"p-4\">...</div>\n</x-markas.scroll-area>\n```\n\n## React\n\n```tsx\nimport { ScrollArea } from \"@/components/markas/ScrollArea\";\n\n<ScrollArea label=\"Releases\" className=\"max-h-56 border border-line\">\n  <div className=\"p-4\">...</div>\n</ScrollArea>;\n```\n\n## Vue\n\n```vue\n<template>\n  <ScrollArea label=\"Releases\" class=\"max-h-56 border border-line\">\n    <div class=\"p-4\">...</div>\n  </ScrollArea>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import ScrollArea from \"$lib/components/markas/ScrollArea.svelte\";\n</script>\n\n<ScrollArea label=\"Releases\" class=\"max-h-56 border border-line\">\n  <div class=\"p-4\">...</div>\n</ScrollArea>\n```\n\n## Astro\n\n```astro\n---\nimport ScrollArea from \"@/components/markas/ScrollArea.astro\";\n---\n\n<ScrollArea label=\"Releases\" class=\"max-h-56 border border-line\">\n  <div class=\"p-4\">...</div>\n</ScrollArea>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { ScrollArea } from \"./markas/scroll-area.component\";\n\n@Component({\n  selector: \"app-example\",\n  imports: [ScrollArea],\n  template: `\n    <div\n      markas-scroll-area\n      label=\"Releases\"\n      class=\"max-h-56 border border-line\"\n    >\n      <div class=\"p-4\">...</div>\n    </div>\n  `,\n})\nexport class Example {}\n```\n\nAngular uses an attribute selector on a native `div`, so the size classes stay on the region.\n\n## Notes\n\n- Set the size limit with a class such as `max-h-56` or `max-w-sm`. Without it nothing scrolls.\n- Use `orientation=\"horizontal\"` for a row of cards and `orientation=\"both\"` for wide grids.\n- The scrollbar is native, only thinner and in token colors, so no JavaScript is needed.\n"
+}

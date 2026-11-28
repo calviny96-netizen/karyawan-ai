@@ -1,0 +1,126 @@
+{
+  "name": "label",
+  "title": "Label",
+  "description": "Form label with consistent styling and optional required or optional markers that screen readers announce correctly.",
+  "category": "form",
+  "tags": [
+    "label",
+    "form",
+    "required",
+    "optional",
+    "field"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "label.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/label.blade.php",
+      "code": "@props([\n    'required' => false,\n    'optional' => false,\n    'requiredLabel' => 'required',\n    'optionalLabel' => 'Optional',\n])\n\n@php\n    $base = 'text-sm font-medium text-ink';\n    $marker = 'ms-0.5 text-danger';\n    $srOnly = 'sr-only';\n    $optionalClass = 'font-normal text-muted';\n@endphp\n\n<label {{ $attributes->class([$base]) }}>{{ $slot }}@if ($required)<span aria-hidden=\"true\" class=\"{{ $marker }}\">*</span>{{ ' ' }}<span class=\"{{ $srOnly }}\">{{ $requiredLabel }}</span>@elseif ($optional){{ ' ' }}<span class=\"{{ $optionalClass }}\">{{ $optionalLabel }}</span>@endif</label>\n"
+    },
+    "react": {
+      "file": "Label.tsx",
+      "deps": [],
+      "target": "src/components/markas/Label.tsx",
+      "code": "import type { ComponentProps } from \"react\";\n\nconst base = \"text-sm font-medium text-ink\";\nconst marker = \"ms-0.5 text-danger\";\nconst srOnly = \"sr-only\";\nconst optionalClass = \"font-normal text-muted\";\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type LabelProps = ComponentProps<\"label\"> & {\n  required?: boolean;\n  optional?: boolean;\n  requiredLabel?: string;\n  optionalLabel?: string;\n};\n\nexport function Label({\n  required = false,\n  optional = false,\n  requiredLabel = \"required\",\n  optionalLabel = \"Optional\",\n  className,\n  children,\n  ...props\n}: LabelProps) {\n  return (\n    <label className={cx(base, className)} {...props}>\n      {children}\n      {required ? (\n        <>\n          <span aria-hidden=\"true\" className={marker}>\n            *\n          </span>{\" \"}\n          <span className={srOnly}>{requiredLabel}</span>\n        </>\n      ) : optional ? (\n        <>\n          {\" \"}\n          <span className={optionalClass}>{optionalLabel}</span>\n        </>\n      ) : null}\n    </label>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Label.vue",
+      "deps": [],
+      "target": "src/components/markas/Label.vue",
+      "code": "<script setup lang=\"ts\">\nconst props = withDefaults(\n  defineProps<{\n    required?: boolean;\n    optional?: boolean;\n    requiredLabel?: string;\n    optionalLabel?: string;\n  }>(),\n  {\n    required: false,\n    optional: false,\n    requiredLabel: \"required\",\n    optionalLabel: \"Optional\",\n  },\n);\n\nconst base = \"text-sm font-medium text-ink\";\nconst marker = \"ms-0.5 text-danger\";\nconst srOnly = \"sr-only\";\nconst optionalClass = \"font-normal text-muted\";\n</script>\n\n<template>\n  <label :class=\"base\"\n    ><slot /><template v-if=\"props.required\"\n      ><span aria-hidden=\"true\" :class=\"marker\">*</span>{{ \" \"\n      }}<span :class=\"srOnly\">{{ props.requiredLabel }}</span></template\n    ><template v-else-if=\"props.optional\"\n      >{{ \" \"\n      }}<span :class=\"optionalClass\">{{ props.optionalLabel }}</span></template\n    ></label\n  >\n</template>\n"
+    },
+    "svelte": {
+      "file": "Label.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Label.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLLabelAttributes } from \"svelte/elements\";\n\n  const base = \"text-sm font-medium text-ink\";\n  const marker = \"ms-0.5 text-danger\";\n  const srOnly = \"sr-only\";\n  const optionalClass = \"font-normal text-muted\";\n\n  type Props = HTMLLabelAttributes & {\n    required?: boolean;\n    optional?: boolean;\n    requiredLabel?: string;\n    optionalLabel?: string;\n    children?: Snippet;\n  };\n\n  let {\n    required = false,\n    optional = false,\n    requiredLabel = \"required\",\n    optionalLabel = \"Optional\",\n    class: className,\n    children,\n    ...rest\n  }: Props = $props();\n</script>\n\n<label class={[base, className]} {...rest}\n  >{@render children?.()}{#if required}<span aria-hidden=\"true\" class={marker}\n      >*</span\n    >{\" \"}<span class={srOnly}>{requiredLabel}</span\n    >{:else if optional}{\" \"}<span class={optionalClass}>{optionalLabel}</span\n    >{/if}</label\n>\n"
+    },
+    "astro": {
+      "file": "Label.astro",
+      "deps": [],
+      "target": "src/components/markas/Label.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base = \"text-sm font-medium text-ink\";\nconst marker = \"ms-0.5 text-danger\";\nconst srOnly = \"sr-only\";\nconst optionalClass = \"font-normal text-muted\";\n\ntype Props = HTMLAttributes<\"label\"> & {\n  required?: boolean;\n  optional?: boolean;\n  requiredLabel?: string;\n  optionalLabel?: string;\n};\n\nconst {\n  required = false,\n  optional = false,\n  requiredLabel = \"required\",\n  optionalLabel = \"Optional\",\n  class: className,\n  ...rest\n} = Astro.props;\n---\n\n<label class:list={[base, className]} {...rest}><slot />{required ? <Fragment><span aria-hidden=\"true\" class={marker}>*</span>{\" \"}<span class={srOnly}>{requiredLabel}</span></Fragment> : optional ? <Fragment>{\" \"}<span class={optionalClass}>{optionalLabel}</span></Fragment> : null}</label>\n"
+    },
+    "angular": {
+      "file": "label.component.ts",
+      "deps": [],
+      "target": "src/app/markas/label.component.ts",
+      "code": "import {\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  input,\n} from \"@angular/core\";\n\nconst base = \"text-sm font-medium text-ink\";\nconst marker = \"ms-0.5 text-danger\";\nconst srOnly = \"sr-only\";\nconst optionalClass = \"font-normal text-muted\";\n\n/**\n * Attribute selector on the native label: for, id, and the user's class stay on the label\n * itself, so nothing has to be forwarded.\n */\n@Component({\n  selector: \"label[markas-label]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { \"[class]\": \"base\" },\n  // Kept on one line: formatting would add whitespace text around the marker and the optional text.\n  // prettier-ignore\n  template: `<ng-content />@if (required()) {<span aria-hidden=\"true\" [class]=\"marker\">*</span>{{ \" \" }}<span [class]=\"srOnly\">{{ requiredLabel() }}</span>} @else if (optional()) {{{ \" \" }}<span [class]=\"optionalClass\">{{ optionalLabel() }}</span>}`,\n})\nexport class Label {\n  readonly required = input(false, { transform: booleanAttribute });\n  readonly optional = input(false, { transform: booleanAttribute });\n  /** Screen reader text after the required marker. */\n  readonly requiredLabel = input(\"required\");\n  /** Visible text after an optional label. */\n  readonly optionalLabel = input(\"Optional\");\n\n  protected readonly base = base;\n  protected readonly marker = marker;\n  protected readonly srOnly = srOnly;\n  protected readonly optionalClass = optionalClass;\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "for / htmlFor",
+      "type": "string",
+      "default": "-",
+      "description": "Id of the form control this label names. React uses htmlFor. In Angular, Label is an attribute on a native label (<label markas-label for=\"...\">)."
+    },
+    {
+      "name": "required",
+      "type": "boolean",
+      "default": "false",
+      "description": "Shows a red asterisk (hidden from screen readers) and a screen reader only text from requiredLabel. Takes priority over optional."
+    },
+    {
+      "name": "optional",
+      "type": "boolean",
+      "default": "false",
+      "description": "Shows muted text from optionalLabel after the label text."
+    },
+    {
+      "name": "requiredLabel",
+      "type": "string",
+      "default": "required",
+      "description": "Screen reader text announced for required fields."
+    },
+    {
+      "name": "optionalLabel",
+      "type": "string",
+      "default": "Optional",
+      "description": "Visible text shown for optional fields."
+    }
+  ],
+  "a11y": [
+    "Renders a native label element, so clicking it focuses or toggles the linked control.",
+    "The asterisk is aria-hidden; the required state is announced through screen reader only text instead.",
+    "The optional text is part of the label, so it is included in the accessible name of the control."
+  ],
+  "ai": {
+    "whenToUse": "Labels for form controls that do not render their own label, or for custom controls and field groups.",
+    "rules": [
+      "Always link the label to a control with for and id, or wrap the control inside the label",
+      "Also set the required attribute on the control itself; the label marker is only visual and spoken text",
+      "Mark either required or optional fields in one form, whichever group is smaller, not both"
+    ]
+  },
+  "addedAt": "2026-11-05",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Label form dengan gaya konsisten serta penanda wajib atau opsional yang dibacakan screen reader dengan benar.",
+      "props": {
+        "required": "Menampilkan tanda bintang merah (disembunyikan dari screen reader) dan teks khusus screen reader dari requiredLabel. Lebih diutamakan daripada optional.",
+        "optional": "Menampilkan teks redup dari optionalLabel setelah teks label.",
+        "requiredLabel": "Teks screen reader untuk kolom wajib. Isi misalnya \"wajib\".",
+        "optionalLabel": "Teks terlihat untuk kolom opsional. Isi misalnya \"Opsional\".",
+        "for / htmlFor": "Id kontrol form yang diberi nama oleh label ini. React memakai htmlFor. Di Angular, Label adalah atribut pada label native (<label markas-label for=\"...\">)."
+      },
+      "a11y": [
+        "Merender elemen label native, jadi mengekliknya memfokuskan atau mengubah kontrol yang terhubung.",
+        "Tanda bintang memakai aria-hidden; status wajib dibacakan lewat teks khusus screen reader.",
+        "Teks opsional adalah bagian label, jadi ikut masuk nama aksesibel kontrol."
+      ],
+      "ai": {
+        "whenToUse": "Label untuk kontrol form yang tidak merender label sendiri, atau untuk kontrol kustom dan grup kolom.",
+        "rules": [
+          "Selalu hubungkan label ke kontrol lewat for dan id, atau bungkus kontrol di dalam label",
+          "Tetap pasang atribut required di kontrolnya; penanda di label hanya tampilan dan teks yang dibacakan",
+          "Dalam satu form tandai kolom wajib atau kolom opsional saja, pilih kelompok yang lebih sedikit"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.label for=\"full_name\" required required-label=\"wajib\">Nama lengkap</x-markas.label>\n<input id=\"full_name\" name=\"full_name\" required />\n\n<x-markas.label for=\"company\" optional optional-label=\"Opsional\">Perusahaan</x-markas.label>\n<input id=\"company\" name=\"company\" />\n```\n\n## React\n\n```tsx\nimport { Label } from \"@/components/markas/Label\";\n\n<Label htmlFor=\"full_name\" required requiredLabel=\"wajib\">Nama lengkap</Label>\n<input id=\"full_name\" name=\"full_name\" required />\n\n<Label htmlFor=\"company\" optional optionalLabel=\"Opsional\">Perusahaan</Label>\n<input id=\"company\" name=\"company\" />\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport Label from \"@/components/markas/Label.vue\";\n</script>\n\n<template>\n  <Label for=\"full_name\" required required-label=\"wajib\">Nama lengkap</Label>\n  <input id=\"full_name\" name=\"full_name\" required />\n\n  <Label for=\"company\" optional optional-label=\"Opsional\">Perusahaan</Label>\n  <input id=\"company\" name=\"company\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Label from \"$lib/components/markas/Label.svelte\";\n</script>\n\n<Label for=\"full_name\" required requiredLabel=\"wajib\">Nama lengkap</Label>\n<input id=\"full_name\" name=\"full_name\" required />\n\n<Label for=\"company\" optional optionalLabel=\"Opsional\">Perusahaan</Label>\n<input id=\"company\" name=\"company\" />\n```\n\n## Astro\n\n```astro\n---\nimport Label from \"@/components/markas/Label.astro\";\n---\n\n<Label for=\"full_name\" required requiredLabel=\"wajib\">Nama lengkap</Label>\n<input id=\"full_name\" name=\"full_name\" required />\n\n<Label for=\"company\" optional optionalLabel=\"Opsional\">Perusahaan</Label>\n<input id=\"company\" name=\"company\" />\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Label } from \"./markas/label.component\";\n\n@Component({\n  selector: \"app-profile-form\",\n  imports: [Label],\n  template: `\n    <label markas-label for=\"full_name\" required requiredLabel=\"wajib\"\n      >Nama lengkap</label\n    >\n    <input id=\"full_name\" name=\"full_name\" required />\n\n    <label markas-label for=\"company\" optional optionalLabel=\"Opsional\"\n      >Perusahaan</label\n    >\n    <input id=\"company\" name=\"company\" />\n  `,\n})\nexport class ProfileForm {}\n```\n\nDi Angular, Label adalah atribut pada `<label>` native, jadi `for`, `id`, dan `class` tetap di elemen itu.\n\n## Catatan\n\n- Label tidak butuh JavaScript. Atribut tambahan dan `class` jatuh ke elemen `<label>`, dan class Anda ditaruh paling akhir.\n- Checkbox atau radio juga bisa dibungkus langsung di dalam label tanpa `for`: `<Label class=\"flex items-center gap-2\"><input type=\"checkbox\" />Ingat saya</Label>`.\n- Tanda bintang disembunyikan dari screen reader. Screen reader membacakan \"Nama lengkap wajib\" dari `requiredLabel`. Kalau `required` dan `optional` sama-sama aktif, `required` yang dipakai.\n- Teks bawaan berbahasa Inggris: `requiredLabel` (default \"required\") dan `optionalLabel` (default \"Optional\"). Isi keduanya untuk situs berbahasa Indonesia.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.label for=\"full_name\" required>Full name</x-markas.label>\n<input id=\"full_name\" name=\"full_name\" required />\n\n<x-markas.label for=\"company\" optional>Company</x-markas.label>\n<input id=\"company\" name=\"company\" />\n```\n\n## React\n\n```tsx\nimport { Label } from \"@/components/markas/Label\";\n\n<Label htmlFor=\"full_name\" required>Full name</Label>\n<input id=\"full_name\" name=\"full_name\" required />\n\n<Label htmlFor=\"company\" optional>Company</Label>\n<input id=\"company\" name=\"company\" />\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport Label from \"@/components/markas/Label.vue\";\n</script>\n\n<template>\n  <Label for=\"full_name\" required>Full name</Label>\n  <input id=\"full_name\" name=\"full_name\" required />\n\n  <Label for=\"company\" optional>Company</Label>\n  <input id=\"company\" name=\"company\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Label from \"$lib/components/markas/Label.svelte\";\n</script>\n\n<Label for=\"full_name\" required>Full name</Label>\n<input id=\"full_name\" name=\"full_name\" required />\n\n<Label for=\"company\" optional>Company</Label>\n<input id=\"company\" name=\"company\" />\n```\n\n## Astro\n\n```astro\n---\nimport Label from \"@/components/markas/Label.astro\";\n---\n\n<Label for=\"full_name\" required>Full name</Label>\n<input id=\"full_name\" name=\"full_name\" required />\n\n<Label for=\"company\" optional>Company</Label>\n<input id=\"company\" name=\"company\" />\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Label } from \"./markas/label.component\";\n\n@Component({\n  selector: \"app-profile-form\",\n  imports: [Label],\n  template: `\n    <label markas-label for=\"full_name\" required>Full name</label>\n    <input id=\"full_name\" name=\"full_name\" required />\n\n    <label markas-label for=\"company\" optional>Company</label>\n    <input id=\"company\" name=\"company\" />\n  `,\n})\nexport class ProfileForm {}\n```\n\nIn Angular, Label is an attribute on a native `<label>`, so `for`, `id`, and `class` stay on that element.\n\n## Notes\n\n- Label needs no JavaScript. Extra attributes and `class` go to the `<label>` element, and your classes come last.\n- You can also wrap a checkbox or radio inside the label instead of using `for`: `<Label class=\"flex items-center gap-2\"><input type=\"checkbox\" />Remember me</Label>`.\n- The asterisk is hidden from screen readers. They hear \"Full name required\" instead, from `requiredLabel`. When both `required` and `optional` are set, `required` wins.\n- Translate the built-in text with `requiredLabel` (default \"required\") and `optionalLabel` (default \"Optional\").\n"
+}

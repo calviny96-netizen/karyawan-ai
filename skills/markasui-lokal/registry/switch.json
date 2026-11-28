@@ -1,0 +1,130 @@
+{
+  "name": "switch",
+  "title": "Switch",
+  "description": "On/off toggle built on a native checkbox with role switch, no JavaScript needed in Blade.",
+  "category": "form",
+  "tags": [
+    "switch",
+    "toggle",
+    "form",
+    "boolean"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "switch.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/switch.blade.php",
+      "code": "@props([\n    'label' => null,\n])\n\n@php\n    $root = 'flex items-center gap-3 has-disabled:cursor-not-allowed has-disabled:opacity-50';\n    $control = 'relative inline-flex shrink-0';\n    $track = 'peer h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-faint transition-colors duration-150 ease-out checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed motion-reduce:transition-none';\n    $thumb = 'pointer-events-none absolute top-0.5 left-0.5 size-5 rounded-full bg-surface transition-transform duration-150 ease-out peer-checked:translate-x-4 motion-reduce:transition-none';\n    $labelClass = 'text-sm font-medium text-ink';\n\n    // Same id on every render, so Livewire's morph (which matches elements by id) keeps the element. Pass `id` to set it.\n    $idKey = 'markas-switch|'.(isset($this) && $this instanceof \\Livewire\\Component ? $this->getId() : '').'|'.($attributes->get('wire:key') ?? $attributes->whereStartsWith('wire:model')->first() ?? $attributes->get('name')).'|'.$attributes->get('value').'|';\n    for ($idIndex = 0; $__env->hasRenderedOnce($idKey.$idIndex); $idIndex++);\n    $__env->markAsRenderedOnce($idKey.$idIndex);\n    $id = $attributes->get('id') ?? 'markas-switch-'.hash('xxh32', $idKey.$idIndex);\n@endphp\n\n<div class=\"{{ $root }}\">\n    <span class=\"{{ $control }}\">\n        <input type=\"checkbox\" role=\"switch\" {{ $attributes->merge(['id' => $id])->class([$track]) }} />\n        <span class=\"{{ $thumb }}\" aria-hidden=\"true\"></span>\n    </span>\n    @if ($label)\n        <label for=\"{{ $id }}\" class=\"{{ $labelClass }}\">{{ $label }}</label>\n    @endif\n</div>\n"
+    },
+    "react": {
+      "file": "Switch.tsx",
+      "deps": [],
+      "target": "src/components/markas/Switch.tsx",
+      "code": "\"use client\";\n\nimport {\n  useId,\n  type ChangeEvent,\n  type ComponentProps,\n  type ReactNode,\n} from \"react\";\n\nconst root =\n  \"flex items-center gap-3 has-disabled:cursor-not-allowed has-disabled:opacity-50\";\nconst control = \"relative inline-flex shrink-0\";\nconst track =\n  \"peer h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-faint transition-colors duration-150 ease-out checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed motion-reduce:transition-none\";\nconst thumb =\n  \"pointer-events-none absolute top-0.5 left-0.5 size-5 rounded-full bg-surface transition-transform duration-150 ease-out peer-checked:translate-x-4 motion-reduce:transition-none\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type SwitchProps = Omit<ComponentProps<\"input\">, \"type\" | \"role\"> & {\n  label?: ReactNode;\n  onCheckedChange?: (checked: boolean) => void;\n};\n\nexport function Switch({\n  label,\n  id,\n  className,\n  onChange,\n  onCheckedChange,\n  ...props\n}: SwitchProps) {\n  const generatedId = useId();\n  const switchId = id ?? generatedId;\n  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {\n    onChange?.(event);\n    onCheckedChange?.(event.currentTarget.checked);\n  };\n\n  return (\n    <div className={root}>\n      <span className={control}>\n        <input\n          id={switchId}\n          className={cx(track, className)}\n          onChange={handleChange}\n          {...props}\n          type=\"checkbox\"\n          role=\"switch\"\n        />\n        <span className={thumb} aria-hidden=\"true\" />\n      </span>\n      {label && (\n        <label htmlFor={switchId} className={labelClass}>\n          {label}\n        </label>\n      )}\n    </div>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Switch.vue",
+      "deps": [],
+      "target": "src/components/markas/Switch.vue",
+      "code": "<script setup lang=\"ts\">\nimport { computed, useId } from \"vue\";\n\ndefineOptions({ inheritAttrs: false });\n\nconst props = defineProps<{\n  label?: string;\n  id?: string;\n}>();\nconst model = defineModel<boolean>({ default: false });\n\nconst root =\n  \"flex items-center gap-3 has-disabled:cursor-not-allowed has-disabled:opacity-50\";\nconst control = \"relative inline-flex shrink-0\";\nconst track =\n  \"peer h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-faint transition-colors duration-150 ease-out checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed motion-reduce:transition-none\";\nconst thumb =\n  \"pointer-events-none absolute top-0.5 left-0.5 size-5 rounded-full bg-surface transition-transform duration-150 ease-out peer-checked:translate-x-4 motion-reduce:transition-none\";\nconst labelClass = \"text-sm font-medium text-ink\";\n\nconst generatedId = useId();\nconst switchId = computed(() => props.id ?? generatedId);\n</script>\n\n<template>\n  <div :class=\"root\">\n    <span :class=\"control\">\n      <input\n        :id=\"switchId\"\n        v-model=\"model\"\n        :class=\"track\"\n        v-bind=\"$attrs\"\n        type=\"checkbox\"\n        role=\"switch\"\n      />\n      <span :class=\"thumb\" aria-hidden=\"true\" />\n    </span>\n    <label v-if=\"props.label\" :for=\"switchId\" :class=\"labelClass\">{{\n      props.label\n    }}</label>\n  </div>\n</template>\n"
+    },
+    "svelte": {
+      "file": "Switch.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Switch.svelte",
+      "code": "<script lang=\"ts\">\n  import type { HTMLInputAttributes } from \"svelte/elements\";\n\n  const root =\n    \"flex items-center gap-3 has-disabled:cursor-not-allowed has-disabled:opacity-50\";\n  const control = \"relative inline-flex shrink-0\";\n  const track =\n    \"peer h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-faint transition-colors duration-150 ease-out checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed motion-reduce:transition-none\";\n  const thumb =\n    \"pointer-events-none absolute top-0.5 left-0.5 size-5 rounded-full bg-surface transition-transform duration-150 ease-out peer-checked:translate-x-4 motion-reduce:transition-none\";\n  const labelClass = \"text-sm font-medium text-ink\";\n\n  type Props = Omit<HTMLInputAttributes, \"type\" | \"role\"> & {\n    label?: string;\n    checked?: boolean;\n  };\n\n  let {\n    label,\n    id,\n    checked = $bindable(false),\n    class: className,\n    ...rest\n  }: Props = $props();\n\n  const generatedId = $props.id();\n  const switchId = $derived(id ?? generatedId);\n</script>\n\n<div class={root}>\n  <span class={control}>\n    <input\n      id={switchId}\n      bind:checked\n      class={[track, className]}\n      {...rest}\n      type=\"checkbox\"\n      role=\"switch\"\n    />\n    <span class={thumb} aria-hidden=\"true\"></span>\n  </span>\n  {#if label}\n    <label for={switchId} class={labelClass}>{label}</label>\n  {/if}\n</div>\n"
+    },
+    "astro": {
+      "file": "Switch.astro",
+      "deps": [],
+      "target": "src/components/markas/Switch.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst root =\n  \"flex items-center gap-3 has-disabled:cursor-not-allowed has-disabled:opacity-50\";\nconst control = \"relative inline-flex shrink-0\";\nconst track =\n  \"peer h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-faint transition-colors duration-150 ease-out checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed motion-reduce:transition-none\";\nconst thumb =\n  \"pointer-events-none absolute top-0.5 left-0.5 size-5 rounded-full bg-surface transition-transform duration-150 ease-out peer-checked:translate-x-4 motion-reduce:transition-none\";\nconst labelClass = \"text-sm font-medium text-ink\";\n\ntype Props = Omit<HTMLAttributes<\"input\">, \"type\" | \"role\"> & {\n  label?: string;\n};\n\nconst { label, id, class: className, ...rest } = Astro.props;\nconst switchId = id ?? `markas-switch-${crypto.randomUUID().slice(0, 8)}`;\n---\n\n<div class={root}>\n  <span class={control}>\n    <input\n      id={switchId}\n      class:list={[track, className]}\n      {...rest}\n      type=\"checkbox\"\n      role=\"switch\"\n    />\n    <span class={thumb} aria-hidden=\"true\"></span>\n  </span>\n  {\n    label && (\n      <label for={switchId} class={labelClass}>\n        {label}\n      </label>\n    )\n  }\n</div>\n"
+    },
+    "angular": {
+      "file": "switch.component.ts",
+      "deps": [],
+      "target": "src/app/markas/switch.component.ts",
+      "code": "import {\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n  linkedSignal,\n  output,\n} from \"@angular/core\";\n\nconst root =\n  \"flex items-center gap-3 has-disabled:cursor-not-allowed has-disabled:opacity-50\";\nconst control = \"relative inline-flex shrink-0\";\nconst track =\n  \"peer h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-faint transition-colors duration-150 ease-out checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed motion-reduce:transition-none\";\nconst thumb =\n  \"pointer-events-none absolute top-0.5 left-0.5 size-5 rounded-full bg-surface transition-transform duration-150 ease-out peer-checked:translate-x-4 motion-reduce:transition-none\";\nconst labelClass = \"text-sm font-medium text-ink\";\n\nlet nextId = 0;\n\n/**\n * Host stays out of layout (display: contents). id, name, aria-label, and class move to the\n * input, so the host attributes are cleared to avoid duplicate ids and labels.\n */\n@Component({\n  selector: \"markas-switch\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: {\n    class: \"contents\",\n    \"[attr.id]\": \"null\",\n    \"[attr.name]\": \"null\",\n    \"[attr.aria-label]\": \"null\",\n  },\n  template: `\n    <div [class]=\"root\">\n      <span [class]=\"control\">\n        <input\n          #field\n          [id]=\"switchId()\"\n          [class]=\"trackClass()\"\n          [checked]=\"on()\"\n          [disabled]=\"disabled()\"\n          [attr.name]=\"name() ?? null\"\n          [attr.aria-label]=\"ariaLabel() ?? null\"\n          type=\"checkbox\"\n          role=\"switch\"\n          (change)=\"toggle(field.checked)\"\n        />\n        <span [class]=\"thumb\" aria-hidden=\"true\"></span>\n      </span>\n      @if (label()) {\n        <label [for]=\"switchId()\" [class]=\"labelClass\">{{ label() }}</label>\n      }\n    </div>\n  `,\n})\nexport class Switch {\n  readonly label = input<string>();\n  readonly id = input<string>();\n  readonly name = input<string>();\n  readonly checked = input(false, { transform: booleanAttribute });\n  readonly disabled = input(false, { transform: booleanAttribute });\n  readonly ariaLabel = input<string | undefined>(undefined, {\n    alias: \"aria-label\",\n  });\n  readonly userClass = input(\"\", { alias: \"class\" });\n  /** Emits the new state; together with `checked` this enables `[(checked)]`. */\n  readonly checkedChange = output<boolean>();\n\n  protected readonly root = root;\n  protected readonly control = control;\n  protected readonly thumb = thumb;\n  protected readonly labelClass = labelClass;\n  protected readonly on = linkedSignal(() => this.checked());\n  private readonly generatedId = `markas-switch-${nextId++}`;\n  protected readonly switchId = computed(() => this.id() ?? this.generatedId);\n  protected readonly trackClass = computed(() =>\n    [track, this.userClass()].filter(Boolean).join(\" \"),\n  );\n\n  protected toggle(value: boolean) {\n    this.on.set(value);\n    this.checkedChange.emit(value);\n  }\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "default": "-",
+      "description": "Label text next to the switch, linked through for/id."
+    },
+    {
+      "name": "checked / defaultChecked / v-model / bind:checked",
+      "type": "boolean",
+      "default": "false",
+      "description": "On state. Blade and Astro use the checked attribute, React checked or defaultChecked, Vue v-model, Svelte bind:checked, Angular checked or [(checked)]."
+    },
+    {
+      "name": "onCheckedChange",
+      "type": "(checked: boolean) => void",
+      "default": "-",
+      "description": "React only. Called with the new state every time the switch changes."
+    },
+    {
+      "name": "checkedChange",
+      "type": "output<boolean>",
+      "default": "-",
+      "description": "Angular only. Emits the new state every time the switch changes."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "Disables the switch and dims the label."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "default": "auto",
+      "description": "Input id. Generated when empty."
+    }
+  ],
+  "a11y": [
+    "A native checkbox input with role switch, so screen readers announce on or off from the checked state.",
+    "Space toggles the state, and clicking the label toggles it too.",
+    "The thumb is decorative (aria-hidden) and moves through CSS peer-checked."
+  ],
+  "ai": {
+    "whenToUse": "Settings that apply immediately without a save button, such as notifications or data saver mode.",
+    "rules": [
+      "Use Checkbox when the change only applies after the form is submitted",
+      "The label describes what gets turned on, not the current state"
+    ]
+  },
+  "addedAt": "2026-11-04",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Saklar nyala/mati dari checkbox native dengan role switch, tanpa JavaScript di Blade.",
+      "props": {
+        "label": "Teks label di samping saklar, terhubung lewat for/id.",
+        "onCheckedChange": "Khusus React. Dipanggil dengan status baru setiap kali saklar berubah.",
+        "disabled": "Menonaktifkan saklar dan meredupkan label.",
+        "id": "Id input. Dibuat otomatis kalau kosong.",
+        "checked / defaultChecked / v-model / bind:checked": "Keadaan aktif. Blade dan Astro memakai atribut checked, React checked atau defaultChecked, Vue v-model, Svelte bind:checked, Angular checked atau [(checked)].",
+        "checkedChange": "Khusus Angular. Memancarkan keadaan baru setiap kali switch berubah."
+      },
+      "a11y": [
+        "Input checkbox native dengan role switch, sehingga screen reader membacakan aktif atau nonaktif dari status checked.",
+        "Spasi mengubah status, label yang diklik ikut mengubah status.",
+        "Thumb hanya dekorasi (aria-hidden) dan bergerak lewat CSS peer-checked."
+      ],
+      "ai": {
+        "whenToUse": "Pengaturan yang langsung berlaku tanpa tombol simpan, misalnya notifikasi atau mode hemat data.",
+        "rules": [
+          "Pakai Checkbox kalau perubahan baru berlaku setelah form dikirim",
+          "Label menjelaskan apa yang dinyalakan, bukan status saat ini"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.switch name=\"notifikasi\" label=\"Notifikasi email\" :checked=\"$user->wants_email\" />\n```\n\nTidak butuh Alpine.js.\n\n## React\n\n```tsx\nimport { Switch } from \"@/components/markas/Switch\";\n\n<Switch\n  name=\"notifikasi\"\n  label=\"Notifikasi email\"\n  defaultChecked\n  onCheckedChange={(checked) => console.log(checked)}\n/>;\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Switch from \"@/components/markas/Switch.vue\";\n\nconst notifikasi = ref(true);\n</script>\n\n<template>\n  <Switch v-model=\"notifikasi\" name=\"notifikasi\" label=\"Notifikasi email\" />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Switch from \"$lib/components/markas/Switch.svelte\";\n\n  let notifikasi = $state(true);\n</script>\n\n<Switch\n  bind:checked={notifikasi}\n  name=\"notifications\"\n  label=\"Notifikasi email\"\n/>\n```\n\n## Astro\n\n```astro\n---\nimport Switch from \"@/components/markas/Switch.astro\";\n---\n\n<Switch name=\"notifications\" label=\"Notifikasi email\" checked />\n```\n\nTanpa script klien: switch adalah checkbox native.\n\n## Angular\n\n```ts\nimport { Component, signal } from \"@angular/core\";\nimport { Switch } from \"./markas/switch.component\";\n\n@Component({\n  selector: \"app-pengaturan\",\n  imports: [Switch],\n  template: `\n    <markas-switch\n      [(checked)]=\"notifikasi\"\n      name=\"notifications\"\n      label=\"Notifikasi email\"\n    />\n  `,\n})\nexport class Pengaturan {\n  readonly notifikasi = signal(true);\n}\n```\n\n## Catatan\n\n- Switch adalah `<input type=\"checkbox\" role=\"switch\">`, jadi nilainya ikut terkirim bersama form seperti checkbox biasa.\n- Status aktif dibacakan dari `checked` native, sehingga tidak perlu `aria-checked`. Tampilan memakai `checked:` dan `peer-checked:`, bukan `data-state`.\n- Komponen ini tidak punya teks bawaan. Cukup isi `label` dalam Bahasa Indonesia.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.switch name=\"notifications\" label=\"Email notifications\" :checked=\"$user->wants_email\" />\n```\n\nNo Alpine.js needed.\n\n## React\n\n```tsx\nimport { Switch } from \"@/components/markas/Switch\";\n\n<Switch\n  name=\"notifications\"\n  label=\"Email notifications\"\n  defaultChecked\n  onCheckedChange={(checked) => console.log(checked)}\n/>;\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Switch from \"@/components/markas/Switch.vue\";\n\nconst notifications = ref(true);\n</script>\n\n<template>\n  <Switch\n    v-model=\"notifications\"\n    name=\"notifications\"\n    label=\"Email notifications\"\n  />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Switch from \"$lib/components/markas/Switch.svelte\";\n\n  let notifications = $state(true);\n</script>\n\n<Switch\n  bind:checked={notifications}\n  name=\"notifications\"\n  label=\"Email notifications\"\n/>\n```\n\n## Astro\n\n```astro\n---\nimport Switch from \"@/components/markas/Switch.astro\";\n---\n\n<Switch name=\"notifications\" label=\"Email notifications\" checked />\n```\n\nNo client script: the switch is a native checkbox.\n\n## Angular\n\n```ts\nimport { Component, signal } from \"@angular/core\";\nimport { Switch } from \"./markas/switch.component\";\n\n@Component({\n  selector: \"app-settings\",\n  imports: [Switch],\n  template: `\n    <markas-switch\n      [(checked)]=\"notifications\"\n      name=\"notifications\"\n      label=\"Email notifications\"\n    />\n  `,\n})\nexport class Settings {\n  readonly notifications = signal(true);\n}\n```\n\n## Notes\n\n- Switch is an `<input type=\"checkbox\" role=\"switch\">`, so its value is submitted with the form like a regular checkbox.\n- The on state is announced from the native `checked`, so no `aria-checked` is needed. The look uses `checked:` and `peer-checked:`, not `data-state`.\n- The component has no built-in text. Translate `label` directly.\n"
+}

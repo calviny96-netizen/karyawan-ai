@@ -1,0 +1,130 @@
+{
+  "name": "checkbox",
+  "title": "Checkbox",
+  "description": "Native checkbox with an optional label and description, custom styled without JavaScript.",
+  "category": "form",
+  "tags": [
+    "checkbox",
+    "form",
+    "toggle",
+    "boolean"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "checkbox.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/checkbox.blade.php",
+      "code": "@props([\n    'label' => null,\n    'description' => null,\n])\n\n@php\n    $root = 'flex items-start gap-3 has-disabled:cursor-not-allowed has-disabled:opacity-50';\n    $control = 'relative mt-0.5 flex size-4 shrink-0';\n    $box = 'peer size-4 shrink-0 cursor-pointer appearance-none rounded-sm border border-faint bg-surface transition-colors duration-150 ease-out checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed aria-invalid:border-danger motion-reduce:transition-none';\n    $icon = 'pointer-events-none absolute inset-0 size-4 text-on-primary opacity-0 peer-checked:opacity-100';\n    $text = 'grid gap-0.5';\n    $labelClass = 'text-sm font-medium text-ink';\n    $descriptionClass = 'text-sm text-muted';\n\n    // Same id on every render, so Livewire's morph (which matches elements by id) keeps the element. Pass `id` to set it.\n    $idKey = 'markas-checkbox|'.(isset($this) && $this instanceof \\Livewire\\Component ? $this->getId() : '').'|'.($attributes->get('wire:key') ?? $attributes->whereStartsWith('wire:model')->first() ?? $attributes->get('name')).'|'.$attributes->get('value').'|';\n    for ($idIndex = 0; $__env->hasRenderedOnce($idKey.$idIndex); $idIndex++);\n    $__env->markAsRenderedOnce($idKey.$idIndex);\n    $id = $attributes->get('id') ?? 'markas-checkbox-'.hash('xxh32', $idKey.$idIndex);\n    $describedBy = $description ? $id.'-description' : null;\n@endphp\n\n<div class=\"{{ $root }}\">\n    <span class=\"{{ $control }}\">\n        <input type=\"checkbox\" {{ $attributes->merge(['id' => $id, 'aria-describedby' => $describedBy])->class([$box]) }} />\n        <svg class=\"{{ $icon }}\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m4 8.5 2.5 2.5L12 5.5\" /></svg>\n    </span>\n    @if ($label || $description)\n        <div class=\"{{ $text }}\">\n            @if ($label)\n                <label for=\"{{ $id }}\" class=\"{{ $labelClass }}\">{{ $label }}</label>\n            @endif\n            @if ($description)\n                <p id=\"{{ $id }}-description\" class=\"{{ $descriptionClass }}\">{{ $description }}</p>\n            @endif\n        </div>\n    @endif\n</div>\n"
+    },
+    "react": {
+      "file": "Checkbox.tsx",
+      "deps": [],
+      "target": "src/components/markas/Checkbox.tsx",
+      "code": "import { useId, type ComponentProps, type ReactNode } from \"react\";\n\nconst root =\n  \"flex items-start gap-3 has-disabled:cursor-not-allowed has-disabled:opacity-50\";\nconst control = \"relative mt-0.5 flex size-4 shrink-0\";\nconst box =\n  \"peer size-4 shrink-0 cursor-pointer appearance-none rounded-sm border border-faint bg-surface transition-colors duration-150 ease-out checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed aria-invalid:border-danger motion-reduce:transition-none\";\nconst icon =\n  \"pointer-events-none absolute inset-0 size-4 text-on-primary opacity-0 peer-checked:opacity-100\";\nconst text = \"grid gap-0.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst descriptionClass = \"text-sm text-muted\";\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type CheckboxProps = Omit<ComponentProps<\"input\">, \"type\"> & {\n  label?: ReactNode;\n  description?: ReactNode;\n};\n\nexport function Checkbox({\n  label,\n  description,\n  id,\n  className,\n  ...props\n}: CheckboxProps) {\n  const generatedId = useId();\n  const checkboxId = id ?? generatedId;\n\n  return (\n    <div className={root}>\n      <span className={control}>\n        <input\n          id={checkboxId}\n          aria-describedby={\n            description ? `${checkboxId}-description` : undefined\n          }\n          className={cx(box, className)}\n          {...props}\n          type=\"checkbox\"\n        />\n        <svg\n          className={icon}\n          viewBox=\"0 0 16 16\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          strokeWidth=\"2\"\n          strokeLinecap=\"round\"\n          strokeLinejoin=\"round\"\n          aria-hidden=\"true\"\n        >\n          <path d=\"m4 8.5 2.5 2.5L12 5.5\" />\n        </svg>\n      </span>\n      {(label || description) && (\n        <div className={text}>\n          {label && (\n            <label htmlFor={checkboxId} className={labelClass}>\n              {label}\n            </label>\n          )}\n          {description && (\n            <p id={`${checkboxId}-description`} className={descriptionClass}>\n              {description}\n            </p>\n          )}\n        </div>\n      )}\n    </div>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Checkbox.vue",
+      "deps": [],
+      "target": "src/components/markas/Checkbox.vue",
+      "code": "<script setup lang=\"ts\">\nimport { computed, useId } from \"vue\";\n\ndefineOptions({ inheritAttrs: false });\n\nconst props = defineProps<{\n  label?: string;\n  description?: string;\n  id?: string;\n}>();\nconst model = defineModel<boolean>({ default: false });\n\nconst root =\n  \"flex items-start gap-3 has-disabled:cursor-not-allowed has-disabled:opacity-50\";\nconst control = \"relative mt-0.5 flex size-4 shrink-0\";\nconst box =\n  \"peer size-4 shrink-0 cursor-pointer appearance-none rounded-sm border border-faint bg-surface transition-colors duration-150 ease-out checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed aria-invalid:border-danger motion-reduce:transition-none\";\nconst icon =\n  \"pointer-events-none absolute inset-0 size-4 text-on-primary opacity-0 peer-checked:opacity-100\";\nconst text = \"grid gap-0.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst descriptionClass = \"text-sm text-muted\";\n\nconst generatedId = useId();\nconst checkboxId = computed(() => props.id ?? generatedId);\n</script>\n\n<template>\n  <div :class=\"root\">\n    <span :class=\"control\">\n      <input\n        :id=\"checkboxId\"\n        v-model=\"model\"\n        :aria-describedby=\"\n          props.description ? `${checkboxId}-description` : undefined\n        \"\n        :class=\"box\"\n        v-bind=\"$attrs\"\n        type=\"checkbox\"\n      />\n      <svg\n        :class=\"icon\"\n        viewBox=\"0 0 16 16\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        stroke-width=\"2\"\n        stroke-linecap=\"round\"\n        stroke-linejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <path d=\"m4 8.5 2.5 2.5L12 5.5\" />\n      </svg>\n    </span>\n    <div v-if=\"props.label || props.description\" :class=\"text\">\n      <label v-if=\"props.label\" :for=\"checkboxId\" :class=\"labelClass\">{{\n        props.label\n      }}</label>\n      <p\n        v-if=\"props.description\"\n        :id=\"`${checkboxId}-description`\"\n        :class=\"descriptionClass\"\n      >\n        {{ props.description }}\n      </p>\n    </div>\n  </div>\n</template>\n"
+    },
+    "svelte": {
+      "file": "Checkbox.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Checkbox.svelte",
+      "code": "<script lang=\"ts\">\n  import type { HTMLInputAttributes } from \"svelte/elements\";\n\n  const root =\n    \"flex items-start gap-3 has-disabled:cursor-not-allowed has-disabled:opacity-50\";\n  const control = \"relative mt-0.5 flex size-4 shrink-0\";\n  const box =\n    \"peer size-4 shrink-0 cursor-pointer appearance-none rounded-sm border border-faint bg-surface transition-colors duration-150 ease-out checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed aria-invalid:border-danger motion-reduce:transition-none\";\n  const icon =\n    \"pointer-events-none absolute inset-0 size-4 text-on-primary opacity-0 peer-checked:opacity-100\";\n  const text = \"grid gap-0.5\";\n  const labelClass = \"text-sm font-medium text-ink\";\n  const descriptionClass = \"text-sm text-muted\";\n\n  type Props = Omit<HTMLInputAttributes, \"type\"> & {\n    label?: string;\n    description?: string;\n    checked?: boolean;\n  };\n\n  let {\n    label,\n    description,\n    id,\n    checked = $bindable(false),\n    class: className,\n    ...rest\n  }: Props = $props();\n\n  const generatedId = $props.id();\n  const checkboxId = $derived(id ?? generatedId);\n</script>\n\n<div class={root}>\n  <span class={control}>\n    <input\n      id={checkboxId}\n      bind:checked\n      aria-describedby={description ? `${checkboxId}-description` : undefined}\n      class={[box, className]}\n      {...rest}\n      type=\"checkbox\"\n    />\n    <svg\n      class={icon}\n      viewBox=\"0 0 16 16\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      stroke-width=\"2\"\n      stroke-linecap=\"round\"\n      stroke-linejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"m4 8.5 2.5 2.5L12 5.5\" />\n    </svg>\n  </span>\n  {#if label || description}\n    <div class={text}>\n      {#if label}\n        <label for={checkboxId} class={labelClass}>{label}</label>\n      {/if}\n      {#if description}\n        <p id={`${checkboxId}-description`} class={descriptionClass}>\n          {description}\n        </p>\n      {/if}\n    </div>\n  {/if}\n</div>\n"
+    },
+    "astro": {
+      "file": "Checkbox.astro",
+      "deps": [],
+      "target": "src/components/markas/Checkbox.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst root =\n  \"flex items-start gap-3 has-disabled:cursor-not-allowed has-disabled:opacity-50\";\nconst control = \"relative mt-0.5 flex size-4 shrink-0\";\nconst box =\n  \"peer size-4 shrink-0 cursor-pointer appearance-none rounded-sm border border-faint bg-surface transition-colors duration-150 ease-out checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed aria-invalid:border-danger motion-reduce:transition-none\";\nconst icon =\n  \"pointer-events-none absolute inset-0 size-4 text-on-primary opacity-0 peer-checked:opacity-100\";\nconst text = \"grid gap-0.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst descriptionClass = \"text-sm text-muted\";\n\ntype Props = Omit<HTMLAttributes<\"input\">, \"type\"> & {\n  label?: string;\n  description?: string;\n};\n\nconst { label, description, id, class: className, ...rest } = Astro.props;\nconst checkboxId = id ?? `markas-checkbox-${crypto.randomUUID().slice(0, 8)}`;\n---\n\n<div class={root}>\n  <span class={control}>\n    <input\n      id={checkboxId}\n      aria-describedby={description ? `${checkboxId}-description` : undefined}\n      class:list={[box, className]}\n      {...rest}\n      type=\"checkbox\"\n    />\n    <svg\n      class={icon}\n      viewBox=\"0 0 16 16\"\n      fill=\"none\"\n      stroke=\"currentColor\"\n      stroke-width=\"2\"\n      stroke-linecap=\"round\"\n      stroke-linejoin=\"round\"\n      aria-hidden=\"true\"\n    >\n      <path d=\"m4 8.5 2.5 2.5L12 5.5\"></path>\n    </svg>\n  </span>\n  {\n    (label || description) && (\n      <div class={text}>\n        {label && (\n          <label for={checkboxId} class={labelClass}>\n            {label}\n          </label>\n        )}\n        {description && (\n          <p id={`${checkboxId}-description`} class={descriptionClass}>\n            {description}\n          </p>\n        )}\n      </div>\n    )\n  }\n</div>\n"
+    },
+    "angular": {
+      "file": "checkbox.component.ts",
+      "deps": [],
+      "target": "src/app/markas/checkbox.component.ts",
+      "code": "import {\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n  linkedSignal,\n  output,\n} from \"@angular/core\";\n\nconst root =\n  \"flex items-start gap-3 has-disabled:cursor-not-allowed has-disabled:opacity-50\";\nconst control = \"relative mt-0.5 flex size-4 shrink-0\";\nconst box =\n  \"peer size-4 shrink-0 cursor-pointer appearance-none rounded-sm border border-faint bg-surface transition-colors duration-150 ease-out checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed aria-invalid:border-danger motion-reduce:transition-none\";\nconst icon =\n  \"pointer-events-none absolute inset-0 size-4 text-on-primary opacity-0 peer-checked:opacity-100\";\nconst text = \"grid gap-0.5\";\nconst labelClass = \"text-sm font-medium text-ink\";\nconst descriptionClass = \"text-sm text-muted\";\n\nlet nextId = 0;\n\n/**\n * Host stays out of layout (display: contents). id, name, value, aria-label, and class move\n * to the input, so the host attributes are cleared to avoid duplicate ids and labels.\n */\n@Component({\n  selector: \"markas-checkbox\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: {\n    class: \"contents\",\n    \"[attr.id]\": \"null\",\n    \"[attr.name]\": \"null\",\n    \"[attr.value]\": \"null\",\n    \"[attr.aria-label]\": \"null\",\n  },\n  template: `\n    <div [class]=\"root\">\n      <span [class]=\"control\">\n        <input\n          #field\n          [id]=\"checkboxId()\"\n          [class]=\"boxClass()\"\n          [checked]=\"on()\"\n          [disabled]=\"disabled()\"\n          [required]=\"required()\"\n          [attr.name]=\"name() ?? null\"\n          [attr.value]=\"value() ?? null\"\n          [attr.aria-label]=\"ariaLabel() ?? null\"\n          [attr.aria-describedby]=\"\n            description() ? checkboxId() + '-description' : null\n          \"\n          type=\"checkbox\"\n          (change)=\"toggle(field.checked)\"\n        />\n        <svg\n          [class]=\"icon\"\n          viewBox=\"0 0 16 16\"\n          fill=\"none\"\n          stroke=\"currentColor\"\n          stroke-width=\"2\"\n          stroke-linecap=\"round\"\n          stroke-linejoin=\"round\"\n          aria-hidden=\"true\"\n        >\n          <path d=\"m4 8.5 2.5 2.5L12 5.5\" />\n        </svg>\n      </span>\n      @if (label() || description()) {\n        <div [class]=\"text\">\n          @if (label()) {\n            <label [for]=\"checkboxId()\" [class]=\"labelClass\">{{\n              label()\n            }}</label>\n          }\n          @if (description()) {\n            <p [id]=\"checkboxId() + '-description'\" [class]=\"descriptionClass\">\n              {{ description() }}\n            </p>\n          }\n        </div>\n      }\n    </div>\n  `,\n})\nexport class Checkbox {\n  readonly label = input<string>();\n  readonly description = input<string>();\n  readonly id = input<string>();\n  readonly name = input<string>();\n  readonly value = input<string>();\n  readonly checked = input(false, { transform: booleanAttribute });\n  readonly disabled = input(false, { transform: booleanAttribute });\n  readonly required = input(false, { transform: booleanAttribute });\n  readonly ariaLabel = input<string | undefined>(undefined, {\n    alias: \"aria-label\",\n  });\n  readonly userClass = input(\"\", { alias: \"class\" });\n  /** Emits the new state; together with `checked` this enables `[(checked)]`. */\n  readonly checkedChange = output<boolean>();\n\n  protected readonly root = root;\n  protected readonly control = control;\n  protected readonly icon = icon;\n  protected readonly text = text;\n  protected readonly labelClass = labelClass;\n  protected readonly descriptionClass = descriptionClass;\n  protected readonly on = linkedSignal(() => this.checked());\n  private readonly generatedId = `markas-checkbox-${nextId++}`;\n  protected readonly checkboxId = computed(() => this.id() ?? this.generatedId);\n  protected readonly boxClass = computed(() =>\n    [box, this.userClass()].filter(Boolean).join(\" \"),\n  );\n\n  protected toggle(value: boolean) {\n    this.on.set(value);\n    this.checkedChange.emit(value);\n  }\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "default": "-",
+      "description": "Label text next to the box, linked through for/id."
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "default": "-",
+      "description": "Supporting text below the label, linked through aria-describedby."
+    },
+    {
+      "name": "checked / defaultChecked / v-model / bind:checked",
+      "type": "boolean",
+      "default": "false",
+      "description": "Checked state. Blade and Astro use the checked attribute, React checked or defaultChecked, Vue v-model, Svelte bind:checked, Angular checked or [(checked)]."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "Disables the checkbox and dims the label."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "default": "auto",
+      "description": "Input id. Generated when empty."
+    },
+    {
+      "name": "checkedChange",
+      "type": "output<boolean>",
+      "default": "-",
+      "description": "Angular only. Emits the new state every time the checkbox changes."
+    }
+  ],
+  "a11y": [
+    "Uses a native checkbox input, so Space toggles it and screen readers announce its state.",
+    "The label is linked through for and id, so clicking the label toggles the box too.",
+    "The check icon is decorative (aria-hidden), the visual state follows :checked."
+  ],
+  "ai": {
+    "whenToUse": "Consent or a yes/no choice that only applies after the form is submitted, or several independent options.",
+    "rules": [
+      "Use Switch for settings that apply immediately",
+      "Always set a label or aria-label"
+    ]
+  },
+  "addedAt": "2026-11-04",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Kotak centang native dengan label dan deskripsi opsional, tampilan kustom tanpa JavaScript.",
+      "props": {
+        "label": "Teks label di samping kotak, terhubung lewat for/id.",
+        "description": "Teks penjelas di bawah label, dihubungkan lewat aria-describedby.",
+        "disabled": "Menonaktifkan checkbox dan meredupkan label.",
+        "id": "Id input. Dibuat otomatis kalau kosong.",
+        "checked / defaultChecked / v-model / bind:checked": "Status centang. Blade dan Astro memakai atribut checked, React checked atau defaultChecked, Vue v-model, Svelte bind:checked, Angular checked atau [(checked)].",
+        "checkedChange": "Khusus Angular. Memancarkan status baru setiap kali checkbox berubah."
+      },
+      "a11y": [
+        "Memakai input type checkbox native, jadi Spasi mencentang dan status dibacakan screen reader.",
+        "Label terhubung lewat for dan id sehingga mengklik label ikut mencentang.",
+        "Ikon centang hanya dekorasi (aria-hidden), status visual mengikuti :checked."
+      ],
+      "ai": {
+        "whenToUse": "Persetujuan atau pilihan ya/tidak yang baru berlaku setelah form dikirim, atau beberapa pilihan bebas.",
+        "rules": [
+          "Pakai Switch untuk pengaturan yang langsung berlaku",
+          "Selalu isi label atau aria-label"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.checkbox name=\"syarat\" label=\"Saya setuju dengan syarat layanan\" required />\n<x-markas.checkbox name=\"kabar\" label=\"Kirimi saya kabar terbaru\" description=\"Paling banyak satu email per bulan.\" :checked=\"old('kabar')\" />\n```\n\n## React\n\n```tsx\nimport { Checkbox } from \"@/components/markas/Checkbox\";\n\n<Checkbox name=\"syarat\" label=\"Saya setuju dengan syarat layanan\" required />\n<Checkbox\n  name=\"kabar\"\n  label=\"Kirimi saya kabar terbaru\"\n  description=\"Paling banyak satu email per bulan.\"\n  defaultChecked\n/>\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Checkbox from \"@/components/markas/Checkbox.vue\";\n\nconst kabar = ref(false);\n</script>\n\n<template>\n  <Checkbox\n    v-model=\"kabar\"\n    name=\"kabar\"\n    label=\"Kirimi saya kabar terbaru\"\n    description=\"Paling banyak satu email per bulan.\"\n  />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Checkbox from \"$lib/components/markas/Checkbox.svelte\";\n\n  let updates = $state(false);\n</script>\n\n<Checkbox\n  bind:checked={updates}\n  name=\"updates\"\n  label=\"Kirimi saya kabar produk\"\n  description=\"Paling banyak satu email per bulan.\"\n/>\n```\n\n## Astro\n\n```astro\n---\nimport Checkbox from \"@/components/markas/Checkbox.astro\";\n---\n\n<Checkbox name=\"terms\" label=\"Saya setuju dengan ketentuan layanan\" required />\n<Checkbox name=\"updates\" label=\"Kirimi saya kabar produk\" description=\"Paling banyak satu email per bulan.\" checked />\n```\n\nTanpa script klien: checkbox-nya input native.\n\n## Angular\n\n```ts\nimport { Component, signal } from \"@angular/core\";\nimport { Checkbox } from \"./markas/checkbox.component\";\n\n@Component({\n  selector: \"app-preferences\",\n  imports: [Checkbox],\n  template: `\n    <markas-checkbox\n      [(checked)]=\"updates\"\n      name=\"updates\"\n      label=\"Kirimi saya kabar produk\"\n      description=\"Paling banyak satu email per bulan.\"\n    />\n  `,\n})\nexport class Preferences {\n  readonly updates = signal(false);\n}\n```\n\n## Catatan\n\n- Atribut tambahan (`name`, `value`, `required`, `class`) diteruskan ke elemen `<input>`.\n- Tampilan tercentang memakai CSS `:checked` (varian `checked:` dan `peer-checked:`), bukan `data-state`, sehingga tetap benar tanpa JavaScript.\n- Komponen ini tidak punya teks bawaan. Cukup isi `label` dan `description` dalam Bahasa Indonesia.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.checkbox name=\"terms\" label=\"I agree to the terms of service\" required />\n<x-markas.checkbox name=\"updates\" label=\"Send me product updates\" description=\"At most one email per month.\" :checked=\"old('updates')\" />\n```\n\n## React\n\n```tsx\nimport { Checkbox } from \"@/components/markas/Checkbox\";\n\n<Checkbox name=\"terms\" label=\"I agree to the terms of service\" required />\n<Checkbox\n  name=\"updates\"\n  label=\"Send me product updates\"\n  description=\"At most one email per month.\"\n  defaultChecked\n/>\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport Checkbox from \"@/components/markas/Checkbox.vue\";\n\nconst updates = ref(false);\n</script>\n\n<template>\n  <Checkbox\n    v-model=\"updates\"\n    name=\"updates\"\n    label=\"Send me product updates\"\n    description=\"At most one email per month.\"\n  />\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Checkbox from \"$lib/components/markas/Checkbox.svelte\";\n\n  let updates = $state(false);\n</script>\n\n<Checkbox\n  bind:checked={updates}\n  name=\"updates\"\n  label=\"Send me product updates\"\n  description=\"At most one email per month.\"\n/>\n```\n\n## Astro\n\n```astro\n---\nimport Checkbox from \"@/components/markas/Checkbox.astro\";\n---\n\n<Checkbox name=\"terms\" label=\"I agree to the terms of service\" required />\n<Checkbox name=\"updates\" label=\"Send me product updates\" description=\"At most one email per month.\" checked />\n```\n\nNo client script: the checkbox is a native input.\n\n## Angular\n\n```ts\nimport { Component, signal } from \"@angular/core\";\nimport { Checkbox } from \"./markas/checkbox.component\";\n\n@Component({\n  selector: \"app-preferences\",\n  imports: [Checkbox],\n  template: `\n    <markas-checkbox\n      [(checked)]=\"updates\"\n      name=\"updates\"\n      label=\"Send me product updates\"\n      description=\"At most one email per month.\"\n    />\n  `,\n})\nexport class Preferences {\n  readonly updates = signal(false);\n}\n```\n\n## Notes\n\n- Extra attributes (`name`, `value`, `required`, `class`) go to the `<input>` element.\n- The checked look uses CSS `:checked` (the `checked:` and `peer-checked:` variants), not `data-state`, so it stays correct without JavaScript.\n- The component has no built-in text. Translate `label` and `description` directly.\n"
+}

@@ -1,0 +1,67 @@
+# Konfigurasi Codex khusus {{NAMA}} (hanya aktif jika folder ini "trusted").
+
+[mcp_servers.memory]
+command = "python3"
+args = ["{{ROOT}}/memory-mcp/server.py"]
+env = { AGENT_NAME = "{{SLUG}}" }
+startup_timeout_sec = 20
+
+# Semua tool ingatan boleh dipakai tanpa minta izin tiap kali.
+[mcp_servers.memory.tools.start_task]
+approval_mode = "approve"
+[mcp_servers.memory.tools.ask_pm]
+approval_mode = "approve"
+[mcp_servers.memory.tools.record_answer]
+approval_mode = "approve"
+[mcp_servers.memory.tools.record_decision]
+approval_mode = "approve"
+[mcp_servers.memory.tools.record_lesson]
+approval_mode = "approve"
+[mcp_servers.memory.tools.set_pm_preference]
+approval_mode = "approve"
+[mcp_servers.memory.tools.log_event]
+approval_mode = "approve"
+[mcp_servers.memory.tools.recall]
+approval_mode = "approve"
+[mcp_servers.memory.tools.finish_task]
+approval_mode = "approve"
+[mcp_servers.memory.tools.daily_digest]
+approval_mode = "approve"
+[mcp_servers.memory.tools.tugas_antrean]
+approval_mode = "approve"
+[mcp_servers.memory.tools.tugas_ambil]
+approval_mode = "approve"
+[mcp_servers.memory.tools.tugas_kumpulkan]
+approval_mode = "approve"
+[mcp_servers.memory.tools.tugas_butuh_info]
+approval_mode = "approve"
+[mcp_servers.memory.tools.simpan_aset]
+approval_mode = "approve"
+[mcp_servers.memory.tools.daftar_aset]
+approval_mode = "approve"
+[mcp_servers.memory.tools.simpan_skill]
+approval_mode = "approve"
+[mcp_servers.memory.tools.daftar_skill]
+approval_mode = "approve"
+[mcp_servers.memory.tools.pesan_pm]
+approval_mode = "approve"
+[mcp_servers.memory.tools.balas_pm]
+approval_mode = "approve"
+
+# Tahap 4: MCP AutoAudit (OAuth), n8n ordoagentic (OAuth), (browser BrowserOS sudah ada di config global: browseros-neo).
+[mcp_servers.autoaudit]
+url = "https://app.autoaudit.id/mcp"
+default_tools_approval_mode = "approve"
+
+[mcp_servers.n8n]
+url = "https://workflow.ordoagentic.ai/mcp-server/http"
+default_tools_approval_mode = "approve"
+
+# Auto-konteks: setiap prompt diberi blok "KONTEKS DARI INGATAN" .
+[[hooks.UserPromptSubmit]]
+
+[[hooks.UserPromptSubmit.hooks]]
+type = "command"
+command = 'python3 "{{ROOT}}/memory-mcp/cli.py" hook-context'
+timeout = 10
+statusMessage = "Membaca ingatan kantor"

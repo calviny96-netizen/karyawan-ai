@@ -1,0 +1,124 @@
+{
+  "name": "dot-pattern",
+  "title": "Dot Pattern",
+  "description": "A grid of small dots behind your content, with an optional radial or linear fade. Pure CSS, no JavaScript.",
+  "category": "background",
+  "tags": [
+    "background",
+    "pattern",
+    "dots",
+    "hero",
+    "decorative"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "dot-pattern.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/dot-pattern.blade.php",
+      "code": "@props([\n    'spacing' => 16,\n    'dotSize' => 1,\n    'color' => 'muted',\n    'mask' => 'none',\n])\n\n@php\n    $base = 'relative isolate overflow-hidden';\n    $layer = 'pointer-events-none absolute inset-0 bg-[radial-gradient(circle,currentColor_var(--markas-dot-size),transparent_calc(var(--markas-dot-size)_+_0.5px))] [background-size:var(--markas-dot-spacing)_var(--markas-dot-spacing)]';\n    $content = 'relative';\n    $colors = [\n        'muted' => 'text-muted/50',\n        'primary' => 'text-primary/40',\n        'success' => 'text-success/50',\n        'warning' => 'text-warning/50',\n        'danger' => 'text-danger/50',\n    ];\n    $masks = [\n        'none' => '',\n        'radial' => '[mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]',\n        'linear' => '[mask-image:linear-gradient(to_bottom,black_10%,transparent_90%)]',\n    ];\n\n    $vars = '--markas-dot-spacing: '.(float) $spacing.'px; --markas-dot-size: '.(float) $dotSize.'px';\n@endphp\n\n<div {{ $attributes->merge(['style' => $vars])->class([$base]) }}>\n    <div aria-hidden=\"true\" @class([$layer, $colors[$color] ?? $colors['muted'], $masks[$mask] ?? ''])></div>\n    <div class=\"{{ $content }}\">{{ $slot }}</div>\n</div>\n"
+    },
+    "react": {
+      "file": "DotPattern.tsx",
+      "deps": [],
+      "target": "src/components/markas/DotPattern.tsx",
+      "code": "import type { ComponentProps, CSSProperties } from \"react\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 bg-[radial-gradient(circle,currentColor_var(--markas-dot-size),transparent_calc(var(--markas-dot-size)_+_0.5px))] [background-size:var(--markas-dot-spacing)_var(--markas-dot-spacing)]\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted/50\",\n  primary: \"text-primary/40\",\n  success: \"text-success/50\",\n  warning: \"text-warning/50\",\n  danger: \"text-danger/50\",\n};\nconst masks = {\n  none: \"\",\n  radial:\n    \"[mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]\",\n  linear: \"[mask-image:linear-gradient(to_bottom,black_10%,transparent_90%)]\",\n};\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type DotPatternProps = ComponentProps<\"div\"> & {\n  spacing?: number;\n  dotSize?: number;\n  color?: keyof typeof colors;\n  mask?: keyof typeof masks;\n};\n\nexport function DotPattern({\n  spacing = 16,\n  dotSize = 1,\n  color = \"muted\",\n  mask = \"none\",\n  className,\n  style,\n  children,\n  ...props\n}: DotPatternProps) {\n  const vars = {\n    \"--markas-dot-spacing\": `${spacing}px`,\n    \"--markas-dot-size\": `${dotSize}px`,\n  } as CSSProperties;\n\n  return (\n    <div\n      {...props}\n      className={cx(base, className)}\n      style={{ ...vars, ...style }}\n    >\n      <div\n        aria-hidden=\"true\"\n        className={cx(layer, colors[color], masks[mask])}\n      />\n      <div className={content}>{children}</div>\n    </div>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "DotPattern.vue",
+      "deps": [],
+      "target": "src/components/markas/DotPattern.vue",
+      "code": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 bg-[radial-gradient(circle,currentColor_var(--markas-dot-size),transparent_calc(var(--markas-dot-size)_+_0.5px))] [background-size:var(--markas-dot-spacing)_var(--markas-dot-spacing)]\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted/50\",\n  primary: \"text-primary/40\",\n  success: \"text-success/50\",\n  warning: \"text-warning/50\",\n  danger: \"text-danger/50\",\n};\nconst masks = {\n  none: \"\",\n  radial:\n    \"[mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]\",\n  linear: \"[mask-image:linear-gradient(to_bottom,black_10%,transparent_90%)]\",\n};\n\nconst props = withDefaults(\n  defineProps<{\n    spacing?: number;\n    dotSize?: number;\n    color?: keyof typeof colors;\n    mask?: keyof typeof masks;\n  }>(),\n  { spacing: 16, dotSize: 1, color: \"muted\", mask: \"none\" },\n);\n\nconst vars = computed(() => ({\n  \"--markas-dot-spacing\": `${props.spacing}px`,\n  \"--markas-dot-size\": `${props.dotSize}px`,\n}));\n</script>\n\n<template>\n  <div :class=\"base\" :style=\"vars\">\n    <div\n      aria-hidden=\"true\"\n      :class=\"[layer, colors[props.color], masks[props.mask]]\"\n    />\n    <div :class=\"content\"><slot /></div>\n  </div>\n</template>\n"
+    },
+    "svelte": {
+      "file": "DotPattern.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/DotPattern.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLAttributes } from \"svelte/elements\";\n\n  const base = \"relative isolate overflow-hidden\";\n  const layer =\n    \"pointer-events-none absolute inset-0 bg-[radial-gradient(circle,currentColor_var(--markas-dot-size),transparent_calc(var(--markas-dot-size)_+_0.5px))] [background-size:var(--markas-dot-spacing)_var(--markas-dot-spacing)]\";\n  const content = \"relative\";\n  const colors = {\n    muted: \"text-muted/50\",\n    primary: \"text-primary/40\",\n    success: \"text-success/50\",\n    warning: \"text-warning/50\",\n    danger: \"text-danger/50\",\n  };\n  const masks = {\n    none: \"\",\n    radial:\n      \"[mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]\",\n    linear: \"[mask-image:linear-gradient(to_bottom,black_10%,transparent_90%)]\",\n  };\n\n  type Props = HTMLAttributes<HTMLDivElement> & {\n    spacing?: number;\n    dotSize?: number;\n    color?: keyof typeof colors;\n    mask?: keyof typeof masks;\n    children?: Snippet;\n  };\n\n  let {\n    spacing = 16,\n    dotSize = 1,\n    color = \"muted\",\n    mask = \"none\",\n    class: className,\n    style,\n    children,\n    ...rest\n  }: Props = $props();\n</script>\n\n<div\n  {...rest}\n  class={[base, className]}\n  style=\"--markas-dot-spacing:{spacing}px;--markas-dot-size:{dotSize}px;{style ??\n    ''}\"\n>\n  <div aria-hidden=\"true\" class={[layer, colors[color], masks[mask]]}></div>\n  <div class={content}>{@render children?.()}</div>\n</div>\n"
+    },
+    "astro": {
+      "file": "DotPattern.astro",
+      "deps": [],
+      "target": "src/components/markas/DotPattern.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 bg-[radial-gradient(circle,currentColor_var(--markas-dot-size),transparent_calc(var(--markas-dot-size)_+_0.5px))] [background-size:var(--markas-dot-spacing)_var(--markas-dot-spacing)]\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted/50\",\n  primary: \"text-primary/40\",\n  success: \"text-success/50\",\n  warning: \"text-warning/50\",\n  danger: \"text-danger/50\",\n};\nconst masks = {\n  none: \"\",\n  radial:\n    \"[mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]\",\n  linear: \"[mask-image:linear-gradient(to_bottom,black_10%,transparent_90%)]\",\n};\n\ntype Props = Omit<HTMLAttributes<\"div\">, \"style\"> & {\n  spacing?: number;\n  dotSize?: number;\n  color?: keyof typeof colors;\n  mask?: keyof typeof masks;\n  style?: string;\n};\n\nconst {\n  spacing = 16,\n  dotSize = 1,\n  color = \"muted\",\n  mask = \"none\",\n  class: className,\n  style,\n  ...rest\n} = Astro.props;\n---\n\n<div\n  {...rest}\n  class:list={[base, className]}\n  style={`--markas-dot-spacing:${spacing}px;--markas-dot-size:${dotSize}px;${style ?? \"\"}`}\n>\n  <div aria-hidden=\"true\" class:list={[layer, colors[color], masks[mask]]}></div>\n  <div class={content}><slot /></div>\n</div>\n"
+    },
+    "angular": {
+      "file": "dot-pattern.component.ts",
+      "deps": [],
+      "target": "src/app/markas/dot-pattern.component.ts",
+      "code": "import {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n  numberAttribute,\n} from \"@angular/core\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 bg-[radial-gradient(circle,currentColor_var(--markas-dot-size),transparent_calc(var(--markas-dot-size)_+_0.5px))] [background-size:var(--markas-dot-spacing)_var(--markas-dot-spacing)]\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted/50\",\n  primary: \"text-primary/40\",\n  success: \"text-success/50\",\n  warning: \"text-warning/50\",\n  danger: \"text-danger/50\",\n};\nconst masks = {\n  none: \"\",\n  radial:\n    \"[mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]\",\n  linear: \"[mask-image:linear-gradient(to_bottom,black_10%,transparent_90%)]\",\n};\n\nexport type DotPatternColor = keyof typeof colors;\nexport type DotPatternMask = keyof typeof masks;\n\n/** Attribute selector on a native div: the user's class, style, and attributes stay on the root. */\n@Component({\n  selector: \"div[markas-dot-pattern]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: {\n    \"[class]\": \"base\",\n    \"[style.--markas-dot-spacing]\": \"spacing() + 'px'\",\n    \"[style.--markas-dot-size]\": \"dotSize() + 'px'\",\n  },\n  template: `\n    <div aria-hidden=\"true\" [class]=\"layerClasses()\"></div>\n    <div [class]=\"content\"><ng-content /></div>\n  `,\n})\nexport class DotPattern {\n  readonly spacing = input(16, { transform: numberAttribute });\n  readonly dotSize = input(1, { transform: numberAttribute });\n  readonly color = input<DotPatternColor>(\"muted\");\n  readonly mask = input<DotPatternMask>(\"none\");\n\n  protected readonly base = base;\n  protected readonly content = content;\n  protected readonly layerClasses = computed(\n    () => `${layer} ${colors[this.color()]} ${masks[this.mask()]}`,\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "spacing",
+      "type": "number",
+      "default": "16",
+      "description": "Distance between dots in pixels. Smaller values make a denser pattern."
+    },
+    {
+      "name": "dotSize",
+      "type": "number",
+      "default": "1",
+      "description": "Dot radius in pixels."
+    },
+    {
+      "name": "color",
+      "type": "muted | primary | success | warning | danger",
+      "default": "muted",
+      "description": "Token color of the dots, already softened with opacity."
+    },
+    {
+      "name": "mask",
+      "type": "none | radial | linear",
+      "default": "none",
+      "description": "Fade the dots toward the edges (radial) or toward the bottom (linear)."
+    },
+    {
+      "name": "children / slot",
+      "type": "slot / ReactNode / snippet",
+      "default": "-",
+      "description": "Content shown on top of the pattern."
+    }
+  ],
+  "a11y": [
+    "The pattern layer is aria-hidden and ignores pointer events, so only your content is announced and clickable.",
+    "Keep text contrast in mind: put the pattern on bg-surface or bg-canvas and use a mask behind long text."
+  ],
+  "ai": {
+    "whenToUse": "A quiet texture behind a hero, CTA card, empty state, or section without adding images.",
+    "rules": [
+      "Set the background color, padding, and radius with class on the component",
+      "Use mask=radial behind centered text so the dots fade out under the heading",
+      "Use spacing between 12 and 28 for most layouts"
+    ]
+  },
+  "addedAt": "2026-11-05",
+  "updatedAt": "2026-11-11",
+  "i18n": {
+    "id": {
+      "description": "Grid titik kecil di belakang konten, dengan pudar radial atau linear opsional. Murni CSS, tanpa JavaScript.",
+      "props": {
+        "spacing": "Jarak antartitik dalam piksel. Nilai lebih kecil membuat pola lebih rapat.",
+        "dotSize": "Jari-jari titik dalam piksel.",
+        "color": "Warna token titik, sudah dilembutkan dengan opacity.",
+        "mask": "Pudarkan titik ke arah tepi (radial) atau ke bawah (linear).",
+        "children / slot": "Konten yang tampil di atas pola."
+      },
+      "a11y": [
+        "Lapisan pola memakai aria-hidden dan mengabaikan pointer, jadi hanya konten yang dibacakan dan bisa diklik.",
+        "Perhatikan kontras teks: pasang pola di bg-surface atau bg-canvas dan pakai mask di belakang teks panjang."
+      ],
+      "ai": {
+        "whenToUse": "Tekstur tenang di belakang hero, kartu CTA, empty state, atau section tanpa gambar.",
+        "rules": [
+          "Atur warna latar, padding, dan radius lewat class pada komponen",
+          "Pakai mask=radial di belakang teks tengah supaya titik memudar di bawah judul",
+          "Pakai spacing antara 12 dan 28 untuk sebagian besar tata letak"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.dot-pattern mask=\"radial\" class=\"rounded-xl border border-line bg-surface px-6 py-12\">\n    <h2 class=\"text-2xl font-semibold text-ink\">Bangun antarmuka yang terasa akrab</h2>\n    <x-markas.button>Mulai sekarang</x-markas.button>\n</x-markas.dot-pattern>\n```\n\nTidak butuh JavaScript atau Alpine.js.\n\n## React\n\n```tsx\nimport { Button } from \"@/components/markas/Button\";\nimport { DotPattern } from \"@/components/markas/DotPattern\";\n\n<DotPattern\n  mask=\"radial\"\n  className=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 className=\"text-2xl font-semibold text-ink\">\n    Bangun antarmuka yang terasa akrab\n  </h2>\n  <Button>Mulai sekarang</Button>\n</DotPattern>;\n```\n\n## Vue\n\n```vue\n<template>\n  <DotPattern\n    mask=\"radial\"\n    class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n  >\n    <h2 class=\"text-2xl font-semibold text-ink\">\n      Bangun antarmuka yang terasa akrab\n    </h2>\n    <Button>Mulai sekarang</Button>\n  </DotPattern>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Button from \"$lib/components/markas/Button.svelte\";\n  import DotPattern from \"$lib/components/markas/DotPattern.svelte\";\n</script>\n\n<DotPattern\n  mask=\"radial\"\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">\n    Bangun antarmuka yang terasa akrab\n  </h2>\n  <Button>Mulai sekarang</Button>\n</DotPattern>\n```\n\n## Astro\n\n```astro\n---\nimport Button from \"@/components/markas/Button.astro\";\nimport DotPattern from \"@/components/markas/DotPattern.astro\";\n---\n\n<DotPattern\n  mask=\"radial\"\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">\n    Bangun antarmuka yang terasa akrab\n  </h2>\n  <Button>Mulai sekarang</Button>\n</DotPattern>\n```\n\nTanpa JavaScript di browser; markup dirender di server.\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Button } from \"./markas/button.component\";\nimport { DotPattern } from \"./markas/dot-pattern.component\";\n\n@Component({\n  selector: \"app-hero\",\n  imports: [Button, DotPattern],\n  template: `\n    <div\n      markas-dot-pattern\n      mask=\"radial\"\n      class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n    >\n      <h2 class=\"text-2xl font-semibold text-ink\">\n        Bangun antarmuka yang terasa akrab\n      </h2>\n      <button markas-button>Mulai sekarang</button>\n    </div>\n  `,\n})\nexport class Hero {}\n```\n\nKomponen ini berupa atribut pada div, jadi class, style, dan atribut lain tetap di elemen akar.\n\n## Catatan\n\n- `spacing` dan `dotSize` dalam piksel. Pakai `color` untuk warna token dan `mask` untuk memudarkan tepi.\n- Murni CSS: tanpa JavaScript dan tanpa animasi, jadi tidak membebani runtime.\n- Komponen ini tidak punya teks bawaan, jadi tidak ada prop label yang perlu diterjemahkan.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.dot-pattern mask=\"radial\" class=\"rounded-xl border border-line bg-surface px-6 py-12\">\n    <h2 class=\"text-2xl font-semibold text-ink\">Build interfaces that feel at home</h2>\n    <x-markas.button>Get started</x-markas.button>\n</x-markas.dot-pattern>\n```\n\nNo JavaScript or Alpine.js needed.\n\n## React\n\n```tsx\nimport { Button } from \"@/components/markas/Button\";\nimport { DotPattern } from \"@/components/markas/DotPattern\";\n\n<DotPattern\n  mask=\"radial\"\n  className=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 className=\"text-2xl font-semibold text-ink\">\n    Build interfaces that feel at home\n  </h2>\n  <Button>Get started</Button>\n</DotPattern>;\n```\n\n## Vue\n\n```vue\n<template>\n  <DotPattern\n    mask=\"radial\"\n    class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n  >\n    <h2 class=\"text-2xl font-semibold text-ink\">\n      Build interfaces that feel at home\n    </h2>\n    <Button>Get started</Button>\n  </DotPattern>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Button from \"$lib/components/markas/Button.svelte\";\n  import DotPattern from \"$lib/components/markas/DotPattern.svelte\";\n</script>\n\n<DotPattern\n  mask=\"radial\"\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">\n    Build interfaces that feel at home\n  </h2>\n  <Button>Get started</Button>\n</DotPattern>\n```\n\n## Astro\n\n```astro\n---\nimport Button from \"@/components/markas/Button.astro\";\nimport DotPattern from \"@/components/markas/DotPattern.astro\";\n---\n\n<DotPattern\n  mask=\"radial\"\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">\n    Build interfaces that feel at home\n  </h2>\n  <Button>Get started</Button>\n</DotPattern>\n```\n\nNo client-side JavaScript; the markup is rendered on the server.\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Button } from \"./markas/button.component\";\nimport { DotPattern } from \"./markas/dot-pattern.component\";\n\n@Component({\n  selector: \"app-hero\",\n  imports: [Button, DotPattern],\n  template: `\n    <div\n      markas-dot-pattern\n      mask=\"radial\"\n      class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n    >\n      <h2 class=\"text-2xl font-semibold text-ink\">\n        Build interfaces that feel at home\n      </h2>\n      <button markas-button>Get started</button>\n    </div>\n  `,\n})\nexport class Hero {}\n```\n\nThe component is an attribute on a div, so class, style, and other attributes stay on the root element.\n\n## Notes\n\n- `spacing` and `dotSize` are in pixels. Use `color` for a token tint and `mask` to fade the edges.\n- Pure CSS: no JavaScript and nothing to animate, so it costs nothing at runtime.\n- The component has no built-in text, so there are no label props to translate.\n"
+}

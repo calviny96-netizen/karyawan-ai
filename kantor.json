@@ -1,0 +1,38 @@
+{
+  "_catatan": "Konfigurasi Tahap 3 (bukan rahasia). Token ada di .env (NOTION_TOKEN).",
+  "notion": {
+    "base_url": "https://notion.dbautoaudit.stream",
+    "database": "26c81375-adc2-4dfd-8e34-b016c4722c50",
+    "kanban": {
+      "rina": "https://notion.dbautoaudit.stream/d/26c81375-adc2-4dfd-8e34-b016c4722c50?v=36db8c8a-7cf3-4c5e-aa51-5ab80d955f85",
+      "budi": "https://notion.dbautoaudit.stream/d/26c81375-adc2-4dfd-8e34-b016c4722c50?v=434c463a-e7ce-4d19-96f1-76fc9fb0be39"
+    },
+    "agen": {
+      "rina": {"handled_by": "Rina-Karyawan AI", "person_id": "0d48fe90-c23e-4433-b84c-461ea38715eb"},
+      "budi": {"handled_by": "Budi-Karyawan AI", "person_id": "5b89490d-e375-4f56-b79b-bf12c3a914d3"}
+    },
+    "kolom": {
+      "status": "Status",
+      "handled_by": "Handled By",
+      "judul": "Prompt Name",
+      "prioritas": "Priority",
+      "deadline": "Due Date",
+      "link_hasil": "Pengumpulan Hasil",
+      "ringkasan": null
+    },
+    "status": {
+      "todo": "To Do",
+      "jalan": "In progress",
+      "selesai": "Request to Check Internal",
+      "butuh_info": "Hold"
+    },
+    "urutan_prioritas": ["urgent", "high", "tinggi", "medium", "sedang", "normal", "low", "rendah"]
+  },
+  "drive": {
+    "rclone_remote": "gdrive",
+    "folder_induk": {
+      "rina": "1lIBvJEvlQIiSQ9eJarbkZQfSXQDgdOro",
+      "budi": "1wTx8-umliW-VRF7Af8BHLU124VF2FW77"
+    }
+  }
+}

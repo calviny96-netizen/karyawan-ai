@@ -1,0 +1,117 @@
+{
+  "name": "retro-grid",
+  "title": "Retro Grid",
+  "description": "A 3D perspective grid floor that scrolls toward the viewer, for bold hero and launch sections.",
+  "category": "background",
+  "tags": [
+    "background",
+    "grid",
+    "perspective",
+    "retro",
+    "animated"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "retro-grid.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/retro-grid.blade.php",
+      "code": "@props([\n    'cellSize' => 60,\n    'angle' => 65,\n    'color' => 'muted',\n])\n\n@php\n    $base = 'relative isolate overflow-hidden';\n    $layer = 'pointer-events-none absolute inset-0 overflow-hidden [perspective:200px] [mask-image:linear-gradient(to_bottom,transparent_15%,black_60%)]';\n    $plane = 'absolute inset-0 [transform:rotateX(var(--markas-retro-angle))]';\n    $grid = 'absolute -top-full -left-[150%] h-[400%] w-[400%] animate-[markas-retro-grid_1s_linear_infinite] bg-[linear-gradient(to_right,currentColor_1px,transparent_0),linear-gradient(to_bottom,currentColor_1px,transparent_0)] [background-size:var(--markas-retro-cell)_var(--markas-retro-cell)] motion-reduce:animate-none';\n    $content = 'relative';\n    $colors = [\n        'muted' => 'text-muted/40',\n        'primary' => 'text-primary/30',\n        'success' => 'text-success/50',\n        'warning' => 'text-warning/50',\n        'danger' => 'text-danger/50',\n    ];\n    $keyframes = '@keyframes markas-retro-grid{from{transform:translateY(calc(var(--markas-retro-cell)*-1))}to{transform:translateY(0)}}';\n\n    $vars = '--markas-retro-cell: '.(float) $cellSize.'px; --markas-retro-angle: '.(float) $angle.'deg';\n@endphp\n\n<div {{ $attributes->merge(['style' => $vars])->class([$base]) }}>\n    <style>{!! $keyframes !!}</style>\n    <div aria-hidden=\"true\" @class([$layer, $colors[$color] ?? $colors['muted']])>\n        <div class=\"{{ $plane }}\">\n            <div class=\"{{ $grid }}\"></div>\n        </div>\n    </div>\n    <div class=\"{{ $content }}\">{{ $slot }}</div>\n</div>\n"
+    },
+    "react": {
+      "file": "RetroGrid.tsx",
+      "deps": [],
+      "target": "src/components/markas/RetroGrid.tsx",
+      "code": "import type { ComponentProps, CSSProperties } from \"react\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 overflow-hidden [perspective:200px] [mask-image:linear-gradient(to_bottom,transparent_15%,black_60%)]\";\nconst plane = \"absolute inset-0 [transform:rotateX(var(--markas-retro-angle))]\";\nconst grid =\n  \"absolute -top-full -left-[150%] h-[400%] w-[400%] animate-[markas-retro-grid_1s_linear_infinite] bg-[linear-gradient(to_right,currentColor_1px,transparent_0),linear-gradient(to_bottom,currentColor_1px,transparent_0)] [background-size:var(--markas-retro-cell)_var(--markas-retro-cell)] motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted/40\",\n  primary: \"text-primary/30\",\n  success: \"text-success/50\",\n  warning: \"text-warning/50\",\n  danger: \"text-danger/50\",\n};\nconst keyframes =\n  \"@keyframes markas-retro-grid{from{transform:translateY(calc(var(--markas-retro-cell)*-1))}to{transform:translateY(0)}}\";\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type RetroGridProps = ComponentProps<\"div\"> & {\n  cellSize?: number;\n  angle?: number;\n  color?: keyof typeof colors;\n};\n\nexport function RetroGrid({\n  cellSize = 60,\n  angle = 65,\n  color = \"muted\",\n  className,\n  style,\n  children,\n  ...props\n}: RetroGridProps) {\n  const vars = {\n    \"--markas-retro-cell\": `${cellSize}px`,\n    \"--markas-retro-angle\": `${angle}deg`,\n  } as CSSProperties;\n\n  return (\n    <div\n      {...props}\n      className={cx(base, className)}\n      style={{ ...vars, ...style }}\n    >\n      <style>{keyframes}</style>\n      <div aria-hidden=\"true\" className={cx(layer, colors[color])}>\n        <div className={plane}>\n          <div className={grid} />\n        </div>\n      </div>\n      <div className={content}>{children}</div>\n    </div>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "RetroGrid.vue",
+      "deps": [],
+      "target": "src/components/markas/RetroGrid.vue",
+      "code": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 overflow-hidden [perspective:200px] [mask-image:linear-gradient(to_bottom,transparent_15%,black_60%)]\";\nconst plane = \"absolute inset-0 [transform:rotateX(var(--markas-retro-angle))]\";\nconst grid =\n  \"absolute -top-full -left-[150%] h-[400%] w-[400%] animate-[markas-retro-grid_1s_linear_infinite] bg-[linear-gradient(to_right,currentColor_1px,transparent_0),linear-gradient(to_bottom,currentColor_1px,transparent_0)] [background-size:var(--markas-retro-cell)_var(--markas-retro-cell)] motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted/40\",\n  primary: \"text-primary/30\",\n  success: \"text-success/50\",\n  warning: \"text-warning/50\",\n  danger: \"text-danger/50\",\n};\nconst keyframes =\n  \"@keyframes markas-retro-grid{from{transform:translateY(calc(var(--markas-retro-cell)*-1))}to{transform:translateY(0)}}\";\n\nconst props = withDefaults(\n  defineProps<{\n    cellSize?: number;\n    angle?: number;\n    color?: keyof typeof colors;\n  }>(),\n  { cellSize: 60, angle: 65, color: \"muted\" },\n);\n\nconst vars = computed(() => ({\n  \"--markas-retro-cell\": `${props.cellSize}px`,\n  \"--markas-retro-angle\": `${props.angle}deg`,\n}));\n</script>\n\n<template>\n  <div :class=\"base\" :style=\"vars\">\n    <component :is=\"'style'\">{{ keyframes }}</component>\n    <div aria-hidden=\"true\" :class=\"[layer, colors[props.color]]\">\n      <div :class=\"plane\">\n        <div :class=\"grid\" />\n      </div>\n    </div>\n    <div :class=\"content\"><slot /></div>\n  </div>\n</template>\n"
+    },
+    "svelte": {
+      "file": "RetroGrid.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/RetroGrid.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLAttributes } from \"svelte/elements\";\n\n  const base = \"relative isolate overflow-hidden\";\n  const layer =\n    \"pointer-events-none absolute inset-0 overflow-hidden [perspective:200px] [mask-image:linear-gradient(to_bottom,transparent_15%,black_60%)]\";\n  const plane =\n    \"absolute inset-0 [transform:rotateX(var(--markas-retro-angle))]\";\n  const grid =\n    \"absolute -top-full -left-[150%] h-[400%] w-[400%] animate-[markas-retro-grid_1s_linear_infinite] bg-[linear-gradient(to_right,currentColor_1px,transparent_0),linear-gradient(to_bottom,currentColor_1px,transparent_0)] [background-size:var(--markas-retro-cell)_var(--markas-retro-cell)] motion-reduce:animate-none\";\n  const content = \"relative\";\n  const colors = {\n    muted: \"text-muted/40\",\n    primary: \"text-primary/30\",\n    success: \"text-success/50\",\n    warning: \"text-warning/50\",\n    danger: \"text-danger/50\",\n  };\n  const keyframes =\n    \"@keyframes markas-retro-grid{from{transform:translateY(calc(var(--markas-retro-cell)*-1))}to{transform:translateY(0)}}\";\n\n  type Props = HTMLAttributes<HTMLDivElement> & {\n    cellSize?: number;\n    angle?: number;\n    color?: keyof typeof colors;\n    children?: Snippet;\n  };\n\n  let {\n    cellSize = 60,\n    angle = 65,\n    color = \"muted\",\n    class: className,\n    style,\n    children,\n    ...rest\n  }: Props = $props();\n\n  const vars = $derived(\n    `--markas-retro-cell: ${cellSize}px; --markas-retro-angle: ${angle}deg${style ? `; ${style}` : \"\"}`,\n  );\n</script>\n\n<div {...rest} class={[base, className]} style={vars}>\n  {@html `<style>${keyframes}</style>`}\n  <div aria-hidden=\"true\" class={[layer, colors[color]]}>\n    <div class={plane}>\n      <div class={grid}></div>\n    </div>\n  </div>\n  <div class={content}>{@render children?.()}</div>\n</div>\n"
+    },
+    "astro": {
+      "file": "RetroGrid.astro",
+      "deps": [],
+      "target": "src/components/markas/RetroGrid.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 overflow-hidden [perspective:200px] [mask-image:linear-gradient(to_bottom,transparent_15%,black_60%)]\";\nconst plane = \"absolute inset-0 [transform:rotateX(var(--markas-retro-angle))]\";\nconst grid =\n  \"absolute -top-full -left-[150%] h-[400%] w-[400%] animate-[markas-retro-grid_1s_linear_infinite] bg-[linear-gradient(to_right,currentColor_1px,transparent_0),linear-gradient(to_bottom,currentColor_1px,transparent_0)] [background-size:var(--markas-retro-cell)_var(--markas-retro-cell)] motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted/40\",\n  primary: \"text-primary/30\",\n  success: \"text-success/50\",\n  warning: \"text-warning/50\",\n  danger: \"text-danger/50\",\n};\nconst keyframes =\n  \"@keyframes markas-retro-grid{from{transform:translateY(calc(var(--markas-retro-cell)*-1))}to{transform:translateY(0)}}\";\n\ntype Props = HTMLAttributes<\"div\"> & {\n  cellSize?: number;\n  angle?: number;\n  color?: keyof typeof colors;\n};\n\nconst {\n  cellSize = 60,\n  angle = 65,\n  color = \"muted\",\n  class: className,\n  style,\n  ...rest\n} = Astro.props;\nconst vars = `--markas-retro-cell: ${cellSize}px; --markas-retro-angle: ${angle}deg`;\nconst userStyle = typeof style === \"string\" ? style : \"\";\n---\n\n<div\n  {...rest}\n  class:list={[base, className]}\n  style={userStyle ? `${vars}; ${userStyle}` : vars}\n>\n  <style is:inline set:html={keyframes} />\n  <div aria-hidden=\"true\" class:list={[layer, colors[color]]}>\n    <div class={plane}>\n      <div class={grid}></div>\n    </div>\n  </div>\n  <div class={content}><slot /></div>\n</div>\n"
+    },
+    "angular": {
+      "file": "retro-grid.component.ts",
+      "deps": [],
+      "target": "src/app/markas/retro-grid.component.ts",
+      "code": "import {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n  numberAttribute,\n  ViewEncapsulation,\n} from \"@angular/core\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer =\n  \"pointer-events-none absolute inset-0 overflow-hidden [perspective:200px] [mask-image:linear-gradient(to_bottom,transparent_15%,black_60%)]\";\nconst plane = \"absolute inset-0 [transform:rotateX(var(--markas-retro-angle))]\";\nconst grid =\n  \"absolute -top-full -left-[150%] h-[400%] w-[400%] animate-[markas-retro-grid_1s_linear_infinite] bg-[linear-gradient(to_right,currentColor_1px,transparent_0),linear-gradient(to_bottom,currentColor_1px,transparent_0)] [background-size:var(--markas-retro-cell)_var(--markas-retro-cell)] motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted/40\",\n  primary: \"text-primary/30\",\n  success: \"text-success/50\",\n  warning: \"text-warning/50\",\n  danger: \"text-danger/50\",\n};\nconst keyframes =\n  \"@keyframes markas-retro-grid{from{transform:translateY(calc(var(--markas-retro-cell)*-1))}to{transform:translateY(0)}}\";\n\nexport type RetroGridColor = keyof typeof colors;\n\n/**\n * Attribute selector on the native root div: the user's class, style, and attributes stay\n * on it. The keyframes are a global style, so encapsulation is off.\n */\n@Component({\n  selector: \"div[markas-retro-grid]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  encapsulation: ViewEncapsulation.None,\n  styles: [keyframes],\n  host: {\n    \"[class]\": \"base\",\n    \"[style.--markas-retro-cell]\": \"cellSize() + 'px'\",\n    \"[style.--markas-retro-angle]\": \"angle() + 'deg'\",\n  },\n  template: `\n    <div aria-hidden=\"true\" [class]=\"layerClasses()\">\n      <div [class]=\"plane\"><div [class]=\"grid\"></div></div>\n    </div>\n    <div [class]=\"content\"><ng-content /></div>\n  `,\n})\nexport class RetroGrid {\n  readonly cellSize = input(60, { transform: numberAttribute });\n  readonly angle = input(65, { transform: numberAttribute });\n  readonly color = input<RetroGridColor>(\"muted\");\n\n  protected readonly base = base;\n  protected readonly plane = plane;\n  protected readonly grid = grid;\n  protected readonly content = content;\n  protected readonly layerClasses = computed(\n    () => `${layer} ${colors[this.color()]}`,\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "cellSize",
+      "type": "number",
+      "default": "60",
+      "description": "Size of one grid cell in pixels before perspective. The grid moves one cell per second."
+    },
+    {
+      "name": "angle",
+      "type": "number",
+      "default": "65",
+      "description": "Tilt of the grid floor in degrees. Higher values look flatter."
+    },
+    {
+      "name": "color",
+      "type": "muted | primary | success | warning | danger",
+      "default": "muted",
+      "description": "Token color of the grid lines, already softened with opacity."
+    },
+    {
+      "name": "children / slot",
+      "type": "slot / ReactNode",
+      "default": "-",
+      "description": "Content shown on top of the grid."
+    }
+  ],
+  "a11y": [
+    "The grid layer is aria-hidden and ignores pointer events.",
+    "With reduced motion, the grid stops moving."
+  ],
+  "ai": {
+    "whenToUse": "A playful, energetic backdrop for a launch hero, 404 page, or event CTA.",
+    "rules": [
+      "Set the background color, padding, and radius with class on the component",
+      "Give the component enough height (at least 240px) so the perspective reads",
+      "Keep the heading short; the grid fades in behind the middle of the area"
+    ]
+  },
+  "addedAt": "2026-11-05",
+  "updatedAt": "2026-11-11",
+  "i18n": {
+    "id": {
+      "description": "Lantai grid perspektif 3D yang bergerak ke arah penonton, untuk hero dan section peluncuran yang berani.",
+      "props": {
+        "cellSize": "Ukuran satu sel grid dalam piksel sebelum perspektif. Grid bergerak satu sel per detik.",
+        "angle": "Kemiringan lantai grid dalam derajat. Nilai lebih besar terlihat lebih datar.",
+        "color": "Warna token garis grid, sudah dilembutkan dengan opacity.",
+        "children / slot": "Konten yang tampil di atas grid."
+      },
+      "a11y": [
+        "Lapisan grid memakai aria-hidden dan mengabaikan pointer.",
+        "Dengan reduced motion, grid berhenti bergerak."
+      ],
+      "ai": {
+        "whenToUse": "Latar yang ceria dan energik untuk hero peluncuran, halaman 404, atau CTA acara.",
+        "rules": [
+          "Atur warna latar, padding, dan radius lewat class pada komponen",
+          "Beri tinggi yang cukup (minimal 240px) supaya perspektif terbaca",
+          "Buat judul singkat; grid muncul di belakang bagian tengah area"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.retro-grid :cell-size=\"48\" color=\"primary\" class=\"rounded-xl border border-line bg-surface px-6 py-12\">\n    <h2 class=\"text-2xl font-semibold text-ink\">Rilis masa depan</h2>\n    <x-markas.button>Mulai sekarang</x-markas.button>\n</x-markas.retro-grid>\n```\n\nTidak butuh JavaScript atau Alpine.js.\n\n## React\n\n```tsx\nimport { Button } from \"@/components/markas/Button\";\nimport { RetroGrid } from \"@/components/markas/RetroGrid\";\n\n<RetroGrid\n  cellSize={48}\n  color=\"primary\"\n  className=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 className=\"text-2xl font-semibold text-ink\">Rilis masa depan</h2>\n  <Button>Mulai sekarang</Button>\n</RetroGrid>;\n```\n\n## Vue\n\n```vue\n<template>\n  <RetroGrid\n    :cell-size=\"48\"\n    color=\"primary\"\n    class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n  >\n    <h2 class=\"text-2xl font-semibold text-ink\">Rilis masa depan</h2>\n    <Button>Mulai sekarang</Button>\n  </RetroGrid>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Button from \"$lib/components/markas/Button.svelte\";\n  import RetroGrid from \"$lib/components/markas/RetroGrid.svelte\";\n</script>\n\n<RetroGrid\n  cellSize={48}\n  color=\"primary\"\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">Ship the future</h2>\n  <Button>Get started</Button>\n</RetroGrid>\n```\n\n## Astro\n\n```astro\n---\nimport Button from \"@/components/markas/Button.astro\";\nimport RetroGrid from \"@/components/markas/RetroGrid.astro\";\n---\n\n<RetroGrid\n  cellSize={48}\n  color=\"primary\"\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">Ship the future</h2>\n  <Button>Get started</Button>\n</RetroGrid>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Button } from \"./markas/button.component\";\nimport { RetroGrid } from \"./markas/retro-grid.component\";\n\n@Component({\n  selector: \"app-beta\",\n  imports: [Button, RetroGrid],\n  template: `\n    <div\n      markas-retro-grid\n      cellSize=\"48\"\n      color=\"primary\"\n      class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n    >\n      <h2 class=\"text-2xl font-semibold text-ink\">Ship the future</h2>\n      <button markas-button>Get started</button>\n    </div>\n  `,\n})\nexport class Beta {}\n```\n\nAngular memakai attribute selector pada div native, jadi `class`, `aria-*`, dan atribut lain tetap di elemen akar.\n\n## Catatan\n\n- Beri komponen tinggi yang cukup (minimal 240px) supaya perspektif punya ruang.\n- Grid bergerak satu sel per detik ke arah penonton. Dengan reduced motion grid berhenti.\n- Komponen ini tidak punya teks bawaan, jadi tidak ada prop label yang perlu diterjemahkan.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.retro-grid :cell-size=\"48\" color=\"primary\" class=\"rounded-xl border border-line bg-surface px-6 py-12\">\n    <h2 class=\"text-2xl font-semibold text-ink\">Ship the future</h2>\n    <x-markas.button>Get started</x-markas.button>\n</x-markas.retro-grid>\n```\n\nNo JavaScript or Alpine.js needed.\n\n## React\n\n```tsx\nimport { Button } from \"@/components/markas/Button\";\nimport { RetroGrid } from \"@/components/markas/RetroGrid\";\n\n<RetroGrid\n  cellSize={48}\n  color=\"primary\"\n  className=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 className=\"text-2xl font-semibold text-ink\">Ship the future</h2>\n  <Button>Get started</Button>\n</RetroGrid>;\n```\n\n## Vue\n\n```vue\n<template>\n  <RetroGrid\n    :cell-size=\"48\"\n    color=\"primary\"\n    class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n  >\n    <h2 class=\"text-2xl font-semibold text-ink\">Ship the future</h2>\n    <Button>Get started</Button>\n  </RetroGrid>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Button from \"$lib/components/markas/Button.svelte\";\n  import RetroGrid from \"$lib/components/markas/RetroGrid.svelte\";\n</script>\n\n<RetroGrid\n  cellSize={48}\n  color=\"primary\"\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">Ship the future</h2>\n  <Button>Get started</Button>\n</RetroGrid>\n```\n\n## Astro\n\n```astro\n---\nimport Button from \"@/components/markas/Button.astro\";\nimport RetroGrid from \"@/components/markas/RetroGrid.astro\";\n---\n\n<RetroGrid\n  cellSize={48}\n  color=\"primary\"\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">Ship the future</h2>\n  <Button>Get started</Button>\n</RetroGrid>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Button } from \"./markas/button.component\";\nimport { RetroGrid } from \"./markas/retro-grid.component\";\n\n@Component({\n  selector: \"app-beta\",\n  imports: [Button, RetroGrid],\n  template: `\n    <div\n      markas-retro-grid\n      cellSize=\"48\"\n      color=\"primary\"\n      class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n    >\n      <h2 class=\"text-2xl font-semibold text-ink\">Ship the future</h2>\n      <button markas-button>Get started</button>\n    </div>\n  `,\n})\nexport class Beta {}\n```\n\nAngular uses an attribute selector on the native div, so `class`, `aria-*`, and other attributes stay on the root element.\n\n## Notes\n\n- Give the component some height (at least 240px) so the perspective has room.\n- The grid moves one cell per second toward the viewer. With reduced motion it stops.\n- The component has no built-in text, so there are no label props to translate.\n"
+}

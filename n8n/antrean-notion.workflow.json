@@ -1,0 +1,354 @@
+{
+ "id": "kantorAntreanNotion",
+ "name": "Kantor AI — Antrean Notion",
+ "active": false,
+ "settings": {
+  "executionOrder": "v1",
+  "saveDataSuccessExecution": "none",
+  "saveDataErrorExecution": "all",
+  "timezone": "Asia/Jakarta"
+ },
+ "nodes": [
+  {
+   "id": "n1",
+   "name": "Tiap 1 menit",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "minutes",
+       "minutesInterval": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "n2",
+   "name": "Notion: tugas To Do",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    240,
+    0
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $env.NOTION_BASE_URL }}/api/rpc/records.list",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "={{ 'Bearer ' + $env.NOTION_N8N_TOKEN }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ database: $env.NOTION_DATABASE, filter: { status: ['To Do'], handled_by: ['Rina-Karyawan AI', 'Budi-Karyawan AI'] }, sort: { field: 'updated_at', dir: 'asc' }, limit: 100 }) }}",
+    "options": {
+     "timeout": 30000
+    }
+   }
+  },
+  {
+   "id": "n3",
+   "name": "Putuskan: umumkan & bangunkan",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    480,
+    0
+   ],
+   "parameters": {
+    "jsCode": "// Agen dibangunkan jika punya To Do: segera saat ada tugas baru, lalu diingatkan tiap 45 menit.\n// Agen sendiri yang mengurutkan prioritas & melewati tugas yang sedang dikerjakan/menunggu PM.\nconst COOLDOWN_MIN = 45;\nconst AGEN = {\n  rina: { pid: '0d48fe90-c23e-4433-b84c-461ea38715eb', role: '1575555258187513909', hook: $env.T3_WEBHOOK_RINA },\n  budi: { pid: '5b89490d-e375-4f56-b79b-bf12c3a914d3', role: '1575555313078378506', hook: $env.T3_WEBHOOK_BUDI },\n};\nconst PRIO = ['urgent', 'high', 'tinggi', 'medium', 'sedang', 'normal', 'low', 'rendah'];\nconst rank = r => { const p = String((r.fields || {}).Priority || '').toLowerCase(); const i = PRIO.findIndex(x => p.startsWith(x)); return i < 0 ? PRIO.length : i; };\nconst st = $getWorkflowStaticData('global');\nst.seen = st.seen || {}; st.lastWake = st.lastWake || {};\nconst records = ($input.first().json.data || {}).records || [];\nconst now = Date.now();\nconst out = [];\nconst current = {};\nfor (const [agent, a] of Object.entries(AGEN)) {\n  const todo = records.filter(r => [].concat((r.fields || {})['Handled By'] || []).includes(a.pid)\n    && String(r.fields.Status).toLowerCase() === 'to do').sort((x, y) => rank(x) - rank(y));\n  let fresh = false;\n  for (const r of todo) {\n    current[r.id] = true;\n    if (st.seen[r.id]) continue;\n    st.seen[r.id] = now; fresh = true;\n    const f = r.fields;\n    out.push({ json: { kind: 'announce', roles: [a.role], content:\n      `📌 Tugas baru **${r.task_ref || ''}** — ${f['Prompt Name'] || '(tanpa judul)'}\\nUntuk <@&${a.role}> · prioritas **${f.Priority || '-'}**` +\n      `${f['Due Date'] && f['Due Date'].start ? ' · deadline ' + f['Due Date'].start : ''}\\n${r.url}` } });\n  }\n  if (todo.length && (fresh || now - (st.lastWake[agent] || 0) > COOLDOWN_MIN * 60000)) {\n    st.lastWake[agent] = now;\n    out.push({ json: { kind: 'wake', agent, url: a.hook, todo: todo.length, top: todo[0].task_ref } });\n  }\n}\nfor (const id of Object.keys(st.seen)) if (!current[id]) delete st.seen[id];\nreturn out;"
+   }
+  },
+  {
+   "id": "n4",
+   "name": "Jenis?",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    720,
+    0
+   ],
+   "parameters": {
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "combinator": "and",
+        "conditions": [
+         {
+          "leftValue": "={{ $json.kind }}",
+          "rightValue": "announce",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ]
+       },
+       "renameOutput": true,
+       "outputKey": "umumkan"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "typeValidation": "strict",
+         "version": 2
+        },
+        "combinator": "and",
+        "conditions": [
+         {
+          "leftValue": "={{ $json.kind }}",
+          "rightValue": "wake",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ]
+       },
+       "renameOutput": true,
+       "outputKey": "bangunkan"
+      }
+     ]
+    },
+    "options": {}
+   }
+  },
+  {
+   "id": "n5",
+   "name": "Discord #pengumuman",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    960,
+    -120
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "https://discord.com/api/v10/channels/1575555415595425892/messages",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "={{ 'Bot ' + $env.DISCORD_BOT_TOKEN }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ content: $json.content, allowed_mentions: { roles: $json.roles } }) }}",
+    "options": {}
+   }
+  },
+  {
+   "id": "n6",
+   "name": "Bangunkan agen (webhook T3)",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    960,
+    120
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $json.url }}",
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ agent: $json.agent, todo: $json.todo, top: $json.top }) }}",
+    "options": {}
+   }
+  },
+  {
+   "id": "s1",
+   "name": "Checkpoint perubahan",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    240,
+    300
+   ],
+   "parameters": {
+    "jsCode": "// Checkpoint untuk polling perubahan (updated_since). Pertama kali: baca semua untuk 'seeding' tanpa kabar.\nconst st = $getWorkflowStaticData('global');\nconst since = st.since || '2000-01-01T00:00:00Z';\nreturn [{ json: { since } }];"
+   }
+  },
+  {
+   "id": "s2",
+   "name": "Notion: perubahan status",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    480,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ $env.NOTION_BASE_URL }}/api/rpc/records.list",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "={{ 'Bearer ' + $env.NOTION_N8N_TOKEN }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ database: $env.NOTION_DATABASE, filter: { handled_by: ['Rina-Karyawan AI', 'Budi-Karyawan AI'] }, updated_since: $json.since, sort: { field: 'updated_at', dir: 'asc' }, limit: 100 }) }}",
+    "options": {
+     "timeout": 30000
+    }
+   }
+  },
+  {
+   "id": "s3",
+   "name": "Status berubah?",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    720,
+    300
+   ],
+   "parameters": {
+    "jsCode": "// Kabari setiap perpindahan status tugas Rina/Budi di #laporan.\nconst CEO = '1575555406955159602';\nconst AGEN = {\n  '0d48fe90-c23e-4433-b84c-461ea38715eb': { nama: 'Rina', role: '1575555258187513909' },\n  '5b89490d-e375-4f56-b79b-bf12c3a914d3': { nama: 'Budi', role: '1575555313078378506' },\n};\nconst st = $getWorkflowStaticData('global');\nst.status = st.status || {};\nconst d = $input.first().json.data || {};\nconst recs = d.records || [];\nconst seeding = !st.seeded;\nconst out = [];\nlet maxUpd = st.since || '2000-01-01T00:00:00Z';\nfor (const r of recs) {\n  if (r.updated_at > maxUpd) maxUpd = r.updated_at;\n  const f = r.fields || {};\n  const now = String(f.Status || '');\n  const old = st.status[r.id];\n  st.status[r.id] = now;\n  if (seeding || old === undefined || old === now) continue;\n  const ag = [].concat(f['Handled By'] || []).map(x => AGEN[x]).find(Boolean) || { nama: 'Agen', role: null };\n  const ref = `**${r.task_ref || ''}** — ${f['Prompt Name'] || '(tanpa judul)'}`;\n  const link = f['Pengumpulan Hasil'] ? `\\n📁 ${f['Pengumpulan Hasil']}` : '';\n  const s = now.toLowerCase();\n  let content, roles = [];\n  if (s === 'request to check internal') {\n    content = `🔔 <@&${CEO}> bos, ${ref} udah dipindah ${ag.nama} ke **Request to Check Internal**. Tolong dicek ya 🙏${link}\\n${r.url}`;\n    roles = [CEO];\n  } else if (s === 'done') {\n    content = `🎉 ${ref} sudah **Done**! Makasih <@&${CEO}> 🙌${ag.role ? ` Mantap <@&${ag.role}>!` : ''}\\n${r.url}`;\n    roles = [CEO, ag.role].filter(Boolean);\n  } else if (s === 'hold') {\n    content = `⏸️ <@&${CEO}> ${ref} di-**Hold** — ${ag.nama} lagi nunggu jawaban bos di #tanya-pm 🙏 Habis dijawab, pindahin balik ke **To Do** ya biar dilanjut\\n${r.url}`;\n    roles = [CEO];\n  } else if (s === 'in progress') {\n    content = `🛠️ ${ag.nama} mulai ngerjain ${ref} (${old} → **In progress**)\\n${r.url}`;\n  } else {\n    content = `🔁 ${ref}: **${old}** → **${now}**${ag.role ? ` · <@&${ag.role}>` : ''}\\n${r.url}`;\n    roles = [ag.role].filter(Boolean);\n  }\n  out.push({ json: { kind: 'announce', channel: '1575555430430543942', content, roles } });\n}\n// Mundurkan checkpoint 2 menit (toleransi); duplikat aman karena dibandingkan dengan status terakhir.\nif (recs.length < 100) st.seeded = true;\nst.since = recs.length >= 100 ? maxUpd : new Date(Math.max(new Date(maxUpd).getTime() - 120000, 0)).toISOString();\nreturn out;"
+   }
+  },
+  {
+   "id": "s4",
+   "name": "Discord #laporan",
+   "type": "n8n-nodes-base.httpRequest",
+   "typeVersion": 4.2,
+   "position": [
+    960,
+    300
+   ],
+   "parameters": {
+    "method": "POST",
+    "url": "={{ 'https://discord.com/api/v10/channels/' + $json.channel + '/messages' }}",
+    "sendHeaders": true,
+    "headerParameters": {
+     "parameters": [
+      {
+       "name": "Authorization",
+       "value": "={{ 'Bot ' + $env.DISCORD_BOT_TOKEN }}"
+      }
+     ]
+    },
+    "sendBody": true,
+    "specifyBody": "json",
+    "jsonBody": "={{ JSON.stringify({ content: $json.content, allowed_mentions: { roles: $json.roles } }) }}",
+    "options": {}
+   }
+  }
+ ],
+ "connections": {
+  "Tiap 1 menit": {
+   "main": [
+    [
+     {
+      "node": "Notion: tugas To Do",
+      "type": "main",
+      "index": 0
+     },
+     {
+      "node": "Checkpoint perubahan",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Putuskan: umumkan & bangunkan": {
+   "main": [
+    [
+     {
+      "node": "Jenis?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Jenis?": {
+   "main": [
+    [
+     {
+      "node": "Discord #pengumuman",
+      "type": "main",
+      "index": 0
+     }
+    ],
+    [
+     {
+      "node": "Bangunkan agen (webhook T3)",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Notion: tugas To Do": {
+   "main": [
+    [
+     {
+      "node": "Putuskan: umumkan & bangunkan",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Checkpoint perubahan": {
+   "main": [
+    [
+     {
+      "node": "Notion: perubahan status",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Notion: perubahan status": {
+   "main": [
+    [
+     {
+      "node": "Status berubah?",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  },
+  "Status berubah?": {
+   "main": [
+    [
+     {
+      "node": "Discord #laporan",
+      "type": "main",
+      "index": 0
+     }
+    ]
+   ]
+  }
+ }
+}

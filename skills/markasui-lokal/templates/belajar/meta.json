@@ -1,0 +1,32 @@
+{
+  "name": "belajar",
+  "accent": "emerald",
+  "kind": "page",
+  "title": "Belajar",
+  "headline": {
+    "en": "Online Course Landing Page",
+    "id": "Landing Page Kursus Online"
+  },
+  "description": {
+    "en": "Belajar is a landing page for online course platforms, e-learning products, and bootcamps: present the course catalog and mentors, share graduate stories, compare membership plans, and collect sign-ups for a free lesson.",
+    "id": "Belajar adalah landing page untuk platform kursus online, produk e-learning, dan bootcamp: tampilkan katalog kursus dan mentor, bagikan cerita lulusan, bandingkan paket keanggotaan, dan kumpulkan pendaftar pelajaran gratis."
+  },
+  "sectors": {
+    "en": ["Education", "E-learning", "Bootcamps"],
+    "id": ["Pendidikan", "E-learning", "Bootcamp"]
+  },
+  "components": [
+    "avatar",
+    "badge",
+    "button",
+    "faq",
+    "footer",
+    "input",
+    "logo-cloud",
+    "modal",
+    "navbar",
+    "toast",
+    "toggle-group"
+  ],
+  "addedAt": "2026-11-09"
+}

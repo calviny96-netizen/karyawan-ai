@@ -1,0 +1,105 @@
+{
+  "name": "badge",
+  "title": "Badge",
+  "description": "Small pill-shaped status label with a colored dot for neutral, primary, success, warning, and danger.",
+  "category": "feedback",
+  "tags": [
+    "badge",
+    "label",
+    "status",
+    "tag",
+    "pill"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "badge.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/badge.blade.php",
+      "code": "@props([\n    'variant' => 'neutral',\n    'dot' => true,\n])\n\n@php\n    $base = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap';\n    $variants = [\n        'neutral' => 'border-line bg-subtle text-ink',\n        'primary' => 'border-primary-line bg-primary-soft text-primary',\n        'success' => 'border-success/30 bg-success/10 text-ink',\n        'warning' => 'border-warning/30 bg-warning/10 text-ink',\n        'danger' => 'border-danger/30 bg-danger/10 text-ink',\n    ];\n    $dotBase = 'size-1.5 shrink-0 rounded-full';\n    $dots = [\n        'neutral' => 'bg-muted',\n        'primary' => 'bg-primary',\n        'success' => 'bg-success',\n        'warning' => 'bg-warning',\n        'danger' => 'bg-danger',\n    ];\n@endphp\n\n<span {{ $attributes->class([$base, $variants[$variant]]) }}>@if ($dot)<span class=\"{{ $dotBase }} {{ $dots[$variant] }}\" aria-hidden=\"true\"></span>@endif{{ $slot }}</span>\n"
+    },
+    "react": {
+      "file": "Badge.tsx",
+      "deps": [],
+      "target": "src/components/markas/Badge.tsx",
+      "code": "import type { ComponentProps } from \"react\";\n\nconst base =\n  \"inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap\";\nconst variants = {\n  neutral: \"border-line bg-subtle text-ink\",\n  primary: \"border-primary-line bg-primary-soft text-primary\",\n  success: \"border-success/30 bg-success/10 text-ink\",\n  warning: \"border-warning/30 bg-warning/10 text-ink\",\n  danger: \"border-danger/30 bg-danger/10 text-ink\",\n};\nconst dotBase = \"size-1.5 shrink-0 rounded-full\";\nconst dots = {\n  neutral: \"bg-muted\",\n  primary: \"bg-primary\",\n  success: \"bg-success\",\n  warning: \"bg-warning\",\n  danger: \"bg-danger\",\n};\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\nexport type BadgeProps = ComponentProps<\"span\"> & {\n  variant?: keyof typeof variants;\n  /** Titik warna di depan teks. Matikan untuk badge berikon atau angka. */\n  dot?: boolean;\n};\n\nexport function Badge({\n  variant = \"neutral\",\n  dot = true,\n  className,\n  children,\n  ...props\n}: BadgeProps) {\n  return (\n    <span className={cx(base, variants[variant], className)} {...props}>\n      {dot && (\n        <span className={cx(dotBase, dots[variant])} aria-hidden=\"true\" />\n      )}\n      {children}\n    </span>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "Badge.vue",
+      "deps": [],
+      "target": "src/components/markas/Badge.vue",
+      "code": "<script setup lang=\"ts\">\nconst props = withDefaults(\n  defineProps<{\n    variant?: \"neutral\" | \"primary\" | \"success\" | \"warning\" | \"danger\";\n    dot?: boolean;\n  }>(),\n  { variant: \"neutral\", dot: true },\n);\n\nconst base =\n  \"inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap\";\nconst variants = {\n  neutral: \"border-line bg-subtle text-ink\",\n  primary: \"border-primary-line bg-primary-soft text-primary\",\n  success: \"border-success/30 bg-success/10 text-ink\",\n  warning: \"border-warning/30 bg-warning/10 text-ink\",\n  danger: \"border-danger/30 bg-danger/10 text-ink\",\n};\nconst dotBase = \"size-1.5 shrink-0 rounded-full\";\nconst dots = {\n  neutral: \"bg-muted\",\n  primary: \"bg-primary\",\n  success: \"bg-success\",\n  warning: \"bg-warning\",\n  danger: \"bg-danger\",\n};\n</script>\n\n<template>\n  <span :class=\"[base, variants[props.variant]]\"\n    ><span\n      v-if=\"props.dot\"\n      :class=\"[dotBase, dots[props.variant]]\"\n      aria-hidden=\"true\" /><slot\n  /></span>\n</template>\n"
+    },
+    "svelte": {
+      "file": "Badge.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/Badge.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLAttributes } from \"svelte/elements\";\n\n  const base =\n    \"inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap\";\n  const variants = {\n    neutral: \"border-line bg-subtle text-ink\",\n    primary: \"border-primary-line bg-primary-soft text-primary\",\n    success: \"border-success/30 bg-success/10 text-ink\",\n    warning: \"border-warning/30 bg-warning/10 text-ink\",\n    danger: \"border-danger/30 bg-danger/10 text-ink\",\n  };\n  const dotBase = \"size-1.5 shrink-0 rounded-full\";\n  const dots = {\n    neutral: \"bg-muted\",\n    primary: \"bg-primary\",\n    success: \"bg-success\",\n    warning: \"bg-warning\",\n    danger: \"bg-danger\",\n  };\n\n  type Props = HTMLAttributes<HTMLSpanElement> & {\n    variant?: keyof typeof variants;\n    /** Colored dot before the text. Turn it off for badges with an icon or a number. */\n    dot?: boolean;\n    children?: Snippet;\n  };\n\n  let {\n    variant = \"neutral\",\n    dot = true,\n    class: className,\n    children,\n    ...rest\n  }: Props = $props();\n</script>\n\n<span class={[base, variants[variant], className]} {...rest}\n  >{#if dot}<span class={[dotBase, dots[variant]]} aria-hidden=\"true\"\n    ></span>{/if}{@render children?.()}</span\n>\n"
+    },
+    "astro": {
+      "file": "Badge.astro",
+      "deps": [],
+      "target": "src/components/markas/Badge.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base =\n  \"inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap\";\nconst variants = {\n  neutral: \"border-line bg-subtle text-ink\",\n  primary: \"border-primary-line bg-primary-soft text-primary\",\n  success: \"border-success/30 bg-success/10 text-ink\",\n  warning: \"border-warning/30 bg-warning/10 text-ink\",\n  danger: \"border-danger/30 bg-danger/10 text-ink\",\n};\nconst dotBase = \"size-1.5 shrink-0 rounded-full\";\nconst dots = {\n  neutral: \"bg-muted\",\n  primary: \"bg-primary\",\n  success: \"bg-success\",\n  warning: \"bg-warning\",\n  danger: \"bg-danger\",\n};\n\ntype Props = HTMLAttributes<\"span\"> & {\n  variant?: keyof typeof variants;\n  /** Colored dot before the text. Turn it off for badges with an icon or a number. */\n  dot?: boolean;\n};\n\nconst { variant = \"neutral\", dot = true, class: className, ...rest } =\n  Astro.props;\n---\n\n<span class:list={[base, variants[variant], className]} {...rest}\n  >{dot && <span class:list={[dotBase, dots[variant]]} aria-hidden=\"true\" />}<slot\n  /></span\n>\n"
+    },
+    "angular": {
+      "file": "badge.component.ts",
+      "deps": [],
+      "target": "src/app/markas/badge.component.ts",
+      "code": "import {\n  booleanAttribute,\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n} from \"@angular/core\";\n\nconst base =\n  \"inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap\";\nconst variants = {\n  neutral: \"border-line bg-subtle text-ink\",\n  primary: \"border-primary-line bg-primary-soft text-primary\",\n  success: \"border-success/30 bg-success/10 text-ink\",\n  warning: \"border-warning/30 bg-warning/10 text-ink\",\n  danger: \"border-danger/30 bg-danger/10 text-ink\",\n};\nconst dotBase = \"size-1.5 shrink-0 rounded-full\";\nconst dots = {\n  neutral: \"bg-muted\",\n  primary: \"bg-primary\",\n  success: \"bg-success\",\n  warning: \"bg-warning\",\n  danger: \"bg-danger\",\n};\n\nexport type BadgeVariant = keyof typeof variants;\n\n/**\n * Attribute selector on a native span: the user class and any aria-* or title stay on the\n * badge itself, so nothing has to be forwarded.\n */\n@Component({\n  selector: \"span[markas-badge]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  host: { \"[class]\": \"classes()\" },\n  template: `@if (dot()) {\n      <span [class]=\"dotClasses()\" aria-hidden=\"true\"></span>\n    }\n    <ng-content />`,\n})\nexport class Badge {\n  readonly variant = input<BadgeVariant>(\"neutral\");\n  /** Colored dot before the text. Turn it off for badges with an icon or a number. */\n  readonly dot = input(true, { transform: booleanAttribute });\n\n  protected readonly classes = computed(\n    () => `${base} ${variants[this.variant()]}`,\n  );\n  protected readonly dotClasses = computed(\n    () => `${dotBase} ${dots[this.variant()]}`,\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "variant",
+      "type": "'neutral' | 'primary' | 'success' | 'warning' | 'danger'",
+      "default": "neutral",
+      "description": "Background, border, and status dot color."
+    },
+    {
+      "name": "dot",
+      "type": "boolean",
+      "default": "true",
+      "description": "Colored dot before the text. Turn it off for badges with an icon or a count."
+    }
+  ],
+  "a11y": [
+    "A plain span without a role. The badge text is read as is.",
+    "The colored dot is decorative (aria-hidden), so the status must be written in the text.",
+    "Success, warning, and danger text uses ink so contrast meets AA in light and dark mode."
+  ],
+  "ai": {
+    "whenToUse": "Marking a short status or category in tables, cards, or headings.",
+    "rules": [
+      "Keep badge text to one or two words",
+      "Do not turn a badge into a button or link",
+      "Do not rely on color alone to convey status"
+    ]
+  },
+  "addedAt": "2026-11-04",
+  "updatedAt": "2026-11-09",
+  "i18n": {
+    "id": {
+      "description": "Label status kecil berbentuk pil dengan titik warna untuk neutral, primary, success, warning, dan danger.",
+      "props": {
+        "variant": "Warna latar, border, dan titik status.",
+        "dot": "Titik warna di depan teks. Matikan untuk badge berikon atau berisi angka."
+      },
+      "a11y": [
+        "Elemen span biasa tanpa role, teks badge dibaca apa adanya.",
+        "Titik warna hanya hiasan (aria-hidden), jadi status wajib tertulis di teks.",
+        "Teks success, warning, dan danger memakai ink agar kontras AA di mode terang dan gelap."
+      ],
+      "ai": {
+        "whenToUse": "Menandai status atau kategori singkat di tabel, kartu, atau judul.",
+        "rules": [
+          "Teks badge satu atau dua kata",
+          "Jangan menjadikan badge sebagai tombol atau link",
+          "Jangan mengandalkan warna saja untuk menyampaikan status"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.badge>Draf</x-markas.badge>\n<x-markas.badge variant=\"success\">Aktif</x-markas.badge>\n<x-markas.badge variant=\"danger\">Gagal</x-markas.badge>\n```\n\n## React\n\n```tsx\nimport { Badge } from \"@/components/markas/Badge\";\n\n<Badge>Draf</Badge>\n<Badge variant=\"success\">Aktif</Badge>\n<Badge variant=\"danger\">Gagal</Badge>\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport Badge from \"@/components/markas/Badge.vue\";\n</script>\n\n<template>\n  <Badge>Draf</Badge>\n  <Badge variant=\"success\">Aktif</Badge>\n  <Badge variant=\"danger\">Gagal</Badge>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Badge from \"$lib/components/markas/Badge.svelte\";\n</script>\n\n<Badge variant=\"success\">Active</Badge>\n<Badge variant=\"primary\" dot={false}>12</Badge>\n```\n\n## Astro\n\n```astro\n---\nimport Badge from \"@/components/markas/Badge.astro\";\n---\n\n<Badge variant=\"success\">Active</Badge>\n<Badge variant=\"primary\" dot={false}>12</Badge>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Badge } from \"./markas/badge.component\";\n\n@Component({\n  selector: \"app-invoice-status\",\n  imports: [Badge],\n  template: `\n    <span markas-badge variant=\"success\">Active</span>\n    <span markas-badge variant=\"primary\" [dot]=\"false\">12</span>\n  `,\n})\nexport class InvoiceStatus {}\n```\n\n## Catatan\n\n- Teks varian success, warning, dan danger memakai `ink`, warna status dibawa oleh latar, border, dan titik. Warna `success` dan `warning` terang tidak cukup kontras untuk teks kecil.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.badge>Draft</x-markas.badge>\n<x-markas.badge variant=\"success\">Active</x-markas.badge>\n<x-markas.badge variant=\"danger\">Failed</x-markas.badge>\n```\n\n## React\n\n```tsx\nimport { Badge } from \"@/components/markas/Badge\";\n\n<Badge>Draft</Badge>\n<Badge variant=\"success\">Active</Badge>\n<Badge variant=\"danger\">Failed</Badge>\n```\n\n## Vue\n\n```vue\n<script setup lang=\"ts\">\nimport Badge from \"@/components/markas/Badge.vue\";\n</script>\n\n<template>\n  <Badge>Draft</Badge>\n  <Badge variant=\"success\">Active</Badge>\n  <Badge variant=\"danger\">Failed</Badge>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Badge from \"$lib/components/markas/Badge.svelte\";\n</script>\n\n<Badge variant=\"success\">Active</Badge>\n<Badge variant=\"primary\" dot={false}>12</Badge>\n```\n\n## Astro\n\n```astro\n---\nimport Badge from \"@/components/markas/Badge.astro\";\n---\n\n<Badge variant=\"success\">Active</Badge>\n<Badge variant=\"primary\" dot={false}>12</Badge>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Badge } from \"./markas/badge.component\";\n\n@Component({\n  selector: \"app-invoice-status\",\n  imports: [Badge],\n  template: `\n    <span markas-badge variant=\"success\">Active</span>\n    <span markas-badge variant=\"primary\" [dot]=\"false\">12</span>\n  `,\n})\nexport class InvoiceStatus {}\n```\n\n## Notes\n\n- Success, warning, and danger text uses `ink`. The status color comes from the background, border, and dot, because light `success` and `warning` lack enough contrast for small text.\n"
+}

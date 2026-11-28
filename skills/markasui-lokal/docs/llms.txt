@@ -1,0 +1,187 @@
+# MarkasUI
+
+> Lightweight UI components for Blade, React, Vue, Svelte, Astro, and Angular with one shared design. Every component ships in Blade (Alpine.js), React, and Vue with identical Tailwind CSS v4 classes. Colors come only from the tokens in markas.css.
+
+- Registry: https://markas.jenderalcorp.com/r/index.json, https://markas.jenderalcorp.com/r/%7Bname%7D.json, https://markas.jenderalcorp.com/r/theme.json
+- CLI: `npx markasui@latest add <name>`
+- MCP: `npx -y @markasui/mcp`
+- Full text: https://markas.jenderalcorp.com/llms-full.txt
+
+## Docs
+
+- [Introduction](https://markas.jenderalcorp.com/docs/introduction): What MarkasUI is and how to use it in a Blade, React, Vue, Svelte, Astro, or Angular project.
+- [Installation](https://markas.jenderalcorp.com/docs/installation): Set up Tailwind CSS v4 and markas.css in Laravel, React, Vue, Svelte, Astro, or Angular.
+- [Theming](https://markas.jenderalcorp.com/docs/theming): The MarkasUI color tokens and how to change the brand color.
+- [Livewire](https://markas.jenderalcorp.com/docs/livewire): Use the Blade components in Livewire 4 (and 3) with wire:model, re-renders, and wire:navigate.
+- [CLI](https://markas.jenderalcorp.com/docs/cli): Add MarkasUI components to your project with npx markasui.
+- [MCP](https://markas.jenderalcorp.com/docs/mcp): Install the MarkasUI MCP server in Claude Code, Codex, JenderalCode, Cursor, VS Code, Gemini CLI, Antigravity, and other AI coding agents.
+- [Agent Skill](https://markas.jenderalcorp.com/docs/skills): Teach AI agents to use MarkasUI with SKILL.md in Claude Code, Codex, JenderalCode, Cursor, VS Code, Gemini CLI, and Antigravity.
+- [Changelog](https://markas.jenderalcorp.com/docs/changelog): MarkasUI release history.
+
+## Components: MarkasUI
+
+- [Bottom Navigation](https://markas.jenderalcorp.com/components/bottom-navigation.md): Mobile app style bottom bar. A pill glides to the selected item, its label rises in, and the bar can shrink to icons while content scrolls.
+- [Card Stack](https://markas.jenderalcorp.com/components/card-stack.md): Layered stack of cards. Swipe, arrow keys, or buttons throw the top card away and the next one rises. Loops, with a position indicator.
+- [Chat Message](https://markas.jenderalcorp.com/components/chat-message.md): Message in an AI conversation. User bubbles on the right, assistant replies with an avatar, hover actions, a typing indicator, and optional token streaming.
+- [Currency Input](https://markas.jenderalcorp.com/components/currency-input.md): Money field that formats as you type (Rp 12.500.000), keeps the caret in place, and posts the plain number. Optional quick amount chips.
+- [Dock](https://markas.jenderalcorp.com/components/dock.md): macOS style dock. Icons grow smoothly toward the pointer or focus, show a label above, mark open items with a dot, and bounce on launch.
+- [Drag Elements](https://markas.jenderalcorp.com/components/drag-elements.md): Area of cards or stickers you can drag around with light momentum, kept inside its bounds. Arrow keys move a focused item, Escape puts it back.
+- [Dynamic Island](https://markas.jenderalcorp.com/components/dynamic-island.md): Black pill inspired by the iPhone Dynamic Island. It morphs smoothly between idle, compact, and expanded states while its content crossfades.
+- [Elastic Line](https://markas.jenderalcorp.com/components/elastic-line.md): SVG line that bends toward, away from, or with the pointer when it comes close, then springs back. Works as a divider or a heading underline.
+- [Expandable Card](https://markas.jenderalcorp.com/components/expandable-card.md): Compact card that grows into a centered detail view built on a native dialog, then shrinks back into place on close.
+- [File Dropzone](https://markas.jenderalcorp.com/components/file-dropzone.md): Drag and drop upload area on a native file input. Checks type, size, and count per file, lists files with icons, sizes, progress, and remove.
+- [Float](https://markas.jenderalcorp.com/components/float.md): Wrapper that makes its children drift, bob, orbit, or breathe on their own loops, with optional pointer parallax and a staggered entrance.
+- [Image Compare](https://markas.jenderalcorp.com/components/image-compare.md): Before and after view with a divider you drag, click, or move with the keyboard. Horizontal or vertical, and it takes any content, including img.
+- [Image Trail](https://markas.jenderalcorp.com/components/image-trail.md): Area where images, cards, or emoji pop up along the pointer path and fade, scale, spin, or pile up. Can draw its own trail while on screen.
+- [Magnet](https://markas.jenderalcorp.com/components/magnet.md): Wrapper that pulls its content toward a nearby mouse, or pushes it away, then springs back. Inner layers can travel further for depth.
+- [Pinned List](https://markas.jenderalcorp.com/components/pinned-list.md): List where any row can be pinned. Pinned rows glide into a Pinned group at the top with a FLIP animation and glide back when unpinned.
+- [Pixel Trail](https://markas.jenderalcorp.com/components/pixel-trail.md): Grid of small cells that light up under the pointer and fade out, drawn on one canvas. Keyboard focus lights the cells around the focused element.
+- [Prompt Input](https://markas.jenderalcorp.com/components/prompt-input.md): AI chat composer. The field grows as you type, files attach as chips, Enter sends and Shift+Enter breaks a line, and the send button turns into stop.
+- [Screensaver](https://markas.jenderalcorp.com/components/screensaver.md): Area where one or more elements bounce off the walls like an old DVD screensaver, switching color tokens or squashing on each hit.
+- [Stacking Cards](https://markas.jenderalcorp.com/components/stacking-cards.md): Cards that stick and pile up as you scroll, while the covered ones shrink, fan out, or blur. A card with keyboard focus comes back to the front.
+- [Theme Toggle](https://markas.jenderalcorp.com/components/theme-toggle.md): Light and dark theme switch with six distinct icon animations: rotate, morph, flip, slide, eclipse, and spring.
+- [Tilt Card](https://markas.jenderalcorp.com/components/tilt-card.md): Card that tilts in 3D toward the pointer with a moving glare and optional parallax layers, then eases back. Lifts on keyboard focus.
+
+## Components: Form
+
+- [Button](https://markas.jenderalcorp.com/components/button.md): Button with primary, secondary, ghost, and danger variants.
+- [Checkbox](https://markas.jenderalcorp.com/components/checkbox.md): Native checkbox with an optional label and description, custom styled without JavaScript.
+- [Combobox](https://markas.jenderalcorp.com/components/combobox.md): Text input with a filtered suggestion list in a popover, following the WAI-ARIA Combobox pattern with list autocomplete.
+- [Input](https://markas.jenderalcorp.com/components/input.md): Text field with a label, hint, and error message wired up through ARIA.
+- [Input OTP](https://markas.jenderalcorp.com/components/input-otp.md): One-time code input split into single-digit boxes, with auto advance, paste support, and one hidden field for form submit.
+- [Label](https://markas.jenderalcorp.com/components/label.md): Form label with consistent styling and optional required or optional markers that screen readers announce correctly.
+- [Radio Group](https://markas.jenderalcorp.com/components/radio-group.md): Group of native radios inside a fieldset and legend for picking one of several options.
+- [Select](https://markas.jenderalcorp.com/components/select.md): Dropdown built on a styled native select, with a label, hint, and error message.
+- [Slider](https://markas.jenderalcorp.com/components/slider.md): Range slider built on a native input type range, with a primary fill, a round thumb, and the current value shown next to the label.
+- [Switch](https://markas.jenderalcorp.com/components/switch.md): On/off toggle built on a native checkbox with role switch, no JavaScript needed in Blade.
+- [Textarea](https://markas.jenderalcorp.com/components/textarea.md): Multi-line text field with a label, hint, and error message linked through ARIA.
+- [Toggle](https://markas.jenderalcorp.com/components/toggle.md): Two-state button with aria-pressed for options like bold or bookmark, in default and outline variants and three sizes.
+- [Toggle Group](https://markas.jenderalcorp.com/components/toggle-group.md): Segmented group of toggle buttons with single or multiple selection and arrow key navigation between items.
+
+## Components: Feedback
+
+- [Alert](https://markas.jenderalcorp.com/components/alert.md): In-page message for important information, with info, success, warning, and danger variants.
+- [Badge](https://markas.jenderalcorp.com/components/badge.md): Small pill-shaped status label with a colored dot for neutral, primary, success, warning, and danger.
+- [Progress](https://markas.jenderalcorp.com/components/progress.md): Progress bar built on the native progress element, with a label, percentage, and indeterminate mode.
+- [Skeleton](https://markas.jenderalcorp.com/components/skeleton.md): Pulsing placeholder for content that is loading, sized through classes.
+- [Toast](https://markas.jenderalcorp.com/components/toast.md): Short notification in the bottom right corner that dismisses itself, triggered with the toast() function or an event.
+
+## Components: Overlay
+
+- [Alert Dialog](https://markas.jenderalcorp.com/components/alert-dialog.md): Modal confirmation built on the native dialog element. It needs an explicit cancel or action choice and never closes on a backdrop click.
+- [Command Palette](https://markas.jenderalcorp.com/components/command.md): Searchable list of commands in a modal dialog, filtered as you type, with arrow key navigation and an optional Ctrl+K or Cmd+K shortcut.
+- [Context Menu](https://markas.jenderalcorp.com/components/context-menu.md): Menu opened by right-clicking an area or pressing Shift+F10, shown at the pointer through the Popover API with WAI-ARIA Menu keyboard support.
+- [Drawer](https://markas.jenderalcorp.com/components/drawer.md): Full-height side panel built on the native dialog element, sliding in from the right or left.
+- [Dropdown Menu](https://markas.jenderalcorp.com/components/dropdown-menu.md): Action menu built on the Popover API, with keyboard navigation following the WAI-ARIA Menu Button pattern.
+- [Hover Card](https://markas.jenderalcorp.com/components/hover-card.md): Preview card built on the Popover API, shown when a link is hovered or focused, for profiles, repositories, and other previews.
+- [Modal](https://markas.jenderalcorp.com/components/modal.md): Modal dialog built on the native dialog element, with focus trapping and a close button.
+- [Popover](https://markas.jenderalcorp.com/components/popover.md): Non-modal floating panel built on the Popover API for small forms and extra details, anchored to a trigger button.
+- [Tooltip](https://markas.jenderalcorp.com/components/tooltip.md): Short helper text built on the Popover API, shown when the trigger is hovered or focused.
+
+## Components: Navigation
+
+- [Accordion](https://markas.jenderalcorp.com/components/accordion.md): Collapsible sections built on native details and summary, no JavaScript needed.
+- [Breadcrumb](https://markas.jenderalcorp.com/components/breadcrumb.md): Trail of the current page's location in the site hierarchy, with the current page marked by aria-current.
+- [Collapsible](https://markas.jenderalcorp.com/components/collapsible.md): A single section that opens and closes, built on native details and summary without JavaScript. Good for show more content.
+- [Footer](https://markas.jenderalcorp.com/components/footer.md): Site footer with six layouts: link columns, centered glow, newsletter pill card, giant cropped wordmark, dark glowing call to action, and a floating pill.
+- [Menubar](https://markas.jenderalcorp.com/components/menubar.md): Horizontal bar of menus like a desktop app, built on the Popover API, with keyboard support following the WAI-ARIA Menubar pattern.
+- [Navbar](https://markas.jenderalcorp.com/components/navbar.md): Site header with a brand, links, dropdown menus, a sliding hover pill, an actions area, and a mobile menu with collapsible groups.
+- [Navigation Menu](https://markas.jenderalcorp.com/components/navigation-menu.md): Desktop site navigation with mega menu panels on the Popover API, a sliding active indicator, hover intent, and WAI-ARIA disclosure keyboard support.
+- [Pagination](https://markas.jenderalcorp.com/components/pagination.md): Link-based page navigation with Previous and Next links and an ellipsis for skipped pages.
+- [Sidebar](https://markas.jenderalcorp.com/components/sidebar.md): App sidebar with grouped links, a sliding active indicator, collapsible sub-items, an icon rail mode, and an off-canvas dialog on narrow layouts.
+- [Tabs](https://markas.jenderalcorp.com/components/tabs.md): Tabs for switching between content panels, with WAI-ARIA keyboard navigation.
+
+## Components: Data
+
+- [Avatar](https://markas.jenderalcorp.com/components/avatar.md): Round profile photo in three sizes, with name initials as a fallback when the image is empty or fails to load.
+- [Card](https://markas.jenderalcorp.com/components/card.md): Card that groups content with an optional title, description, body, and footer.
+- [Carousel](https://markas.jenderalcorp.com/components/carousel.md): Row of slides built on CSS scroll snap, with previous and next buttons, optional dots, and arrow key navigation. No autoplay.
+- [Code Block](https://markas.jenderalcorp.com/components/code-block.md): Monospace code block with an optional file name, line numbers, and a copy button. Plain text, no syntax highlighting.
+- [Kbd](https://markas.jenderalcorp.com/components/kbd.md): Keycap for keyboard shortcuts using the native kbd element, in two sizes, with key combinations rendered as separate keys.
+- [Scroll Area](https://markas.jenderalcorp.com/components/scroll-area.md): Scrollable container with a thin token-styled scrollbar that keyboard users can focus and scroll. No JavaScript.
+- [Separator](https://markas.jenderalcorp.com/components/separator.md): Horizontal or vertical dividing line, decorative by default, with an optional label in the middle such as "or".
+- [Table](https://markas.jenderalcorp.com/components/table.md): Data table built from columns and rows, with optional cell borders, striped rows, compact size, and a footer row. Scrolls horizontally on narrow screens.
+
+## Components: Sections
+
+- [FAQ](https://markas.jenderalcorp.com/components/faq.md): Ready made FAQ section on native details and summary, with six layouts, optional search, category tabs, and FAQPage JSON-LD.
+- [Logo cloud](https://markas.jenderalcorp.com/components/logo-cloud.md): "Trusted by" section with customer logos in five layouts: row, grid, CSS marquee, quote cards, and stats.
+- [Not Found](https://markas.jenderalcorp.com/components/not-found.md): Ready-made 404 and error page block with six layouts: minimal, split, search with filterable links, glitch, illustrated, and terminal.
+
+## Components: Animations
+
+- [Avatar Group](https://markas.jenderalcorp.com/components/avatar-group.md): Overlapping stack of avatars that spreads out on hover, shows each name in a tooltip, and collapses extra people into a +N chip.
+- [Letter Swap](https://markas.jenderalcorp.com/components/letter-swap.md): Text whose letters slide out and back in with a stagger when its link or button is hovered or focused. Forward, ping-pong, or shuffled order.
+- [Marquee](https://markas.jenderalcorp.com/components/marquee.md): Endless horizontal or vertical scroll of any content, with faded edges, reverse direction, and a pause on hover or focus.
+- [Number Ticker](https://markas.jenderalcorp.com/components/number-ticker.md): Number that counts up to its value when it scrolls into view, with thousands separators, decimals, and a prefix or suffix.
+- [Scroll Progress](https://markas.jenderalcorp.com/components/scroll-progress.md): Thin bar at the top of the page or a scrolling container that fills as the reader scrolls.
+- [Spotlight Card](https://markas.jenderalcorp.com/components/spotlight-card.md): Card with a soft radial light that follows the pointer and a border that glows near it. Lights up on keyboard focus too.
+- [Text Highlighter](https://markas.jenderalcorp.com/components/text-highlighter.md): A highlight that draws behind inline text from four directions: in view, on hover or focus, on mount, or on command. Solid, marker, underline, or gradient.
+- [Text Rotate](https://markas.jenderalcorp.com/components/text-rotate.md): Words or phrases that take turns, animating out and in per letter or per word with a stagger from the first, last, center, or a shuffled unit.
+- [Text Scramble](https://markas.jenderalcorp.com/components/text-scramble.md): Text that scrambles into random characters, then decodes letter by letter. Runs on hover, when it scrolls into view, or on mount.
+- [Typing Text](https://markas.jenderalcorp.com/components/typing-text.md): Text that types, pauses, and deletes words from a list in turn, with a blinking cursor. Pauses when off screen.
+- [Underline Link](https://markas.jenderalcorp.com/components/underline-link.md): A link with an animated underline in five styles, including a hand drawn scribble. Shows on hover, on keyboard focus, and for the current page.
+- [Variable Weight Text](https://markas.jenderalcorp.com/components/variable-weight-text.md): Text whose letters get bolder as the cursor gets closer, using the wght axis of a variable font. Optional wave that breathes when idle.
+- [Vertical Cut Reveal](https://markas.jenderalcorp.com/components/vertical-cut-reveal.md): Text that rises from behind a cut line per letter, word, or line when it scrolls into view. Made for hero headings.
+
+## Components: Backgrounds
+
+- [Aurora Background](https://markas.jenderalcorp.com/components/aurora-background.md): Soft glowing color fields that drift slowly behind your content, made from primary and an accent token.
+- [Background Beams](https://markas.jenderalcorp.com/components/background-beams.md): Thin curved light beams that flow, pulse, or fall and splash behind your content. Pure SVG and CSS, no JavaScript.
+- [Background Boxes](https://markas.jenderalcorp.com/components/background-boxes.md): A skewed, flat, or perspective grid of tiles that light up under the cursor and fade back, using only CSS hover.
+- [Background Lines](https://markas.jenderalcorp.com/components/background-lines.md): SVG lines that draw in and fade out one after another, as waves, rays from a point, or a lattice. Made for hero sections.
+- [Dot Pattern](https://markas.jenderalcorp.com/components/dot-pattern.md): A grid of small dots behind your content, with an optional radial or linear fade. Pure CSS, no JavaScript.
+- [Gradient Border](https://markas.jenderalcorp.com/components/gradient-border.md): Wraps a card, button, or field in a moving gradient border that spins, shines, or pulses, with an optional soft glow.
+- [Grid Pattern](https://markas.jenderalcorp.com/components/grid-pattern.md): Thin grid lines behind your content, with highlighted cells that pulse softly and an optional fade.
+- [Hero Highlight](https://markas.jenderalcorp.com/components/hero-highlight.md): Dot or line grid that lights up around the pointer, plus mark text whose highlight draws from left to right when it scrolls into view.
+- [Lamp Effect](https://markas.jenderalcorp.com/components/lamp-effect.md): Spotlight that shines down on your content: two cones of light widen from a bright line when the section scrolls into view.
+- [Meteors](https://markas.jenderalcorp.com/components/meteors.md): Diagonal meteors with fading gradient tails that streak across a card or section, placed from a fixed seed.
+- [Noise Background](https://markas.jenderalcorp.com/components/noise-background.md): A static grain, film, or paper texture over a soft token gradient that drifts slowly. Pure CSS with one inline SVG noise tile.
+- [Retro Grid](https://markas.jenderalcorp.com/components/retro-grid.md): A 3D perspective grid floor that scrolls toward the viewer, for bold hero and launch sections.
+- [Ripple Background](https://markas.jenderalcorp.com/components/ripple-background.md): Concentric circles that pulse outward from the center, great behind a logo, avatar, or status icon.
+- [Shooting Stars](https://markas.jenderalcorp.com/components/shooting-stars.md): A twinkling star field with a shooting star streaking across every few seconds. Night or warm dawn sky, all from token colors.
+- [Sparkles](https://markas.jenderalcorp.com/components/sparkles.md): Small four point stars and dots that glint in and out across an area, around a heading, or burst from the center on hover.
+- [Spotlight Beam](https://markas.jenderalcorp.com/components/spotlight-beam.md): A large, tilted beam of light that sweeps in once when the section scrolls into view, and can lean toward the pointer.
+- [Stars Background](https://markas.jenderalcorp.com/components/stars-background.md): A field of twinkling stars placed from a fixed seed, so every render looks the same. Best in dark mode.
+- [Wavy Background](https://markas.jenderalcorp.com/components/wavy-background.md): Layers of soft token-colored waves that drift sideways behind your content, as filled ocean waves, thin silk lines, or stacked bands.
+
+## Components: Buttons
+
+- [Copy Button](https://markas.jenderalcorp.com/components/copy-button.md): Copies a string to the clipboard. The copy icon turns into an animated check mark and a live region says Copied.
+- [Flip Button](https://markas.jenderalcorp.com/components/flip-button.md): Button that flips like a card on hover and keyboard focus to reveal a second line on the back.
+- [GitHub Stars Button](https://markas.jenderalcorp.com/components/github-stars-button.md): Link to a GitHub repository with the GitHub mark and a star count that counts up when it scrolls into view. No fetch.
+- [Hold Button](https://markas.jenderalcorp.com/components/hold-button.md): Press-and-hold button for risky actions. A fill tracks progress, releasing early cancels, and a complete event fires.
+- [Ripple Button](https://markas.jenderalcorp.com/components/ripple-button.md): Button that sends a ripple out from the click point, or from the center when pressed with the keyboard.
+- [Shimmer Button](https://markas.jenderalcorp.com/components/shimmer-button.md): Button with a soft sheen that sweeps across it on a loop. The loop pauses off screen and stops with reduced motion.
+
+## Templates
+
+- [Workflow Automation Dashboard](https://markas.jenderalcorp.com/templates/alur.md): Alur is a workflow automation dashboard for SaaS products, operations teams, and agencies: organize workflows in folders, start from templates, connect tools, and manage alerts, a knowledge base, and settings in one workspace.
+- [Inventory & Warehouse Dashboard](https://markas.jenderalcorp.com/templates/gudang.md): Gudang is an inventory and warehouse dashboard for distributors, retail chains, and small businesses: switch between warehouses, track stock value and reorder points, manage products, record stock movements, receive purchase orders, move shipments from picking to delivered, and review suppliers, reports, and settings.
+- [Agency CRM Dashboard](https://markas.jenderalcorp.com/templates/kirana.md): Kirana is a CRM dashboard for agencies, consultants, startups, and finance teams: track clients and deals through a funnel, plan tasks on a calendar, manage invoices and growth, and keep projects and contacts in one place.
+- [E-commerce Store Dashboard](https://markas.jenderalcorp.com/templates/larisa.md): Larisa is a store dashboard for online shops, retail, UMKM, and F&B businesses: track sales and best sellers, read traffic and funnel analytics, segment customers, answer messages and reviews, and connect sales channels.
+- [B2B Sales CRM](https://markas.jenderalcorp.com/templates/lumen.md): Lumen is a sales CRM for B2B sales teams, distributors, and logistics companies: move deals through a pipeline, keep customer profiles, follow up on invoices, hit monthly targets, and plan projects, meetings, and reports.
+- [Lead & Call Center CRM](https://markas.jenderalcorp.com/templates/pipeline.md): Pipeline is a lead and call center CRM for property agents, insurance teams, and telesales: sort new leads by interest, schedule follow-ups, handle calls from a live call panel, and move every lead through the pipeline.
+- [Error & Maintenance Pages](https://markas.jenderalcorp.com/templates/rambu.md): Rambu is a set of error and maintenance pages for Laravel apps, SaaS products, and government services: 404, 403, 419, 429, 500, 503, and offline pages that explain what happened and give visitors a clear next step.
+- [Clinic Management Dashboard](https://markas.jenderalcorp.com/templates/sehati.md): Sehati is a clinic management dashboard for clinics, dental practices, and small hospitals: run the queue board with a live queue panel, book and reschedule appointments on the week grid, open patient records with visits, vitals, and allergies, manage the doctor roster, dispense prescriptions and watch stock, track BPJS and private invoices in Rupiah, and set clinic hours.
+- [HR & Payroll Dashboard](https://markas.jenderalcorp.com/templates/sigap.md): Sigap is an HR, attendance, and payroll dashboard for Indonesian companies: today's headcount and attendance trend, a searchable employee directory, per-shift clock in and out with corrections, leave approvals with balances, a monthly payroll run with BPJS and PPh 21 payslips, a recruitment board, and company settings.
+
+## Pages
+
+- [Industrial Supplier Website](https://markas.jenderalcorp.com/pages/industri.md): Bahtera is a company profile website for manufacturers, oil and gas suppliers, and industrial distributors: present product lines and an equipment catalogue, explain the sourcing process, show certifications and project references, and collect quotation requests.
+- [Online Course Landing Page](https://markas.jenderalcorp.com/pages/belajar.md): Belajar is a landing page for online course platforms, e-learning products, and bootcamps: present the course catalog and mentors, share graduate stories, compare membership plans, and collect sign-ups for a free lesson.
+- [Productivity App Landing Page](https://markas.jenderalcorp.com/pages/catatan.md): Catatan is a landing page for SaaS startups and productivity apps: walk visitors through the product feature by feature, share user stories, compare monthly or yearly pricing, answer questions, and collect email sign-ups.
+- [Creative Marketplace Landing Page](https://markas.jenderalcorp.com/pages/galeri.md): Galeri is a landing page for art marketplaces, galleries, and creator communities: showcase featured works and artists, browse by medium, explain how buying works, compare plans, and grow a weekly newsletter.
+- [Fleet Management SaaS Landing Page](https://markas.jenderalcorp.com/pages/armada.md): Haluan is a landing page for maritime software, shipping lines, and port operators: show a live fleet dashboard, explain tracking, fuel, maintenance, and crew modules, share a customer result, and collect demo requests.
+- [Product Designer Portfolio](https://markas.jenderalcorp.com/pages/karya.md): Karya is a portfolio for product designers and UI/UX freelancers: present case studies with project details, show interactive design experiments, list your experience, and let clients reach you through a contact form.
+- [Telecom & ISP Landing Page](https://markas.jenderalcorp.com/pages/konek.md): Konek is a landing page for mobile operators, internet providers, and mobile apps: compare prepaid, postpaid, and home internet plans, let visitors check coverage in their city, answer questions, and promote careers.
+- [Electronics Store Landing Page](https://markas.jenderalcorp.com/pages/gawai.md): Lintang is a landing page for electronics retailers, gadget stores, and authorised resellers: show devices by category, compare options in a quick view, explain delivery and after-sales service, and connect buyers with a consultant.
+- [AI Analytics SaaS Landing Page](https://markas.jenderalcorp.com/pages/nalar.md): Nalar is a landing page for AI startups, data and analytics SaaS, and developer tools: show a live product dashboard, explain insights, alerts, and workflows, walk through the CLI, compare plans, and collect early access sign-ups.
+- [Online Marketplace Storefront](https://markas.jenderalcorp.com/pages/pasar.md): Pasarloka is a storefront for online stores, marketplaces, retail chains, and UMKM sellers: browse categories, run a flash deal with a live countdown, add products to a cart and wishlist, and invite small businesses to open a shop.
+- [Artisan Bakery Landing Page](https://markas.jenderalcorp.com/pages/roti.md): Pawon Ragi is a landing page for bakeries, cafes, F&B UMKM, and home food businesses: show the menu by category, let customers fill a basket and order on WhatsApp, tell the story behind the kitchen, and grow a mailing list.
+- [Consulting Firm Website](https://markas.jenderalcorp.com/pages/konsultan.md): Pranata is a website for business consulting, financial advisory, and law firms: present services and practice areas by industry, back them with case studies and client testimonials, and turn visitors into consultation requests.
+- [DevRel and B2B Growth Agency Landing Page](https://markas.jenderalcorp.com/pages/relasi.md): Relasi is a landing page for developer-tool companies, API platforms, and B2B SaaS marketing teams: show DevRel results with pipeline numbers, explain services and process, present case studies and the team, and book strategy calls.
+- [Playful Creative Portfolio](https://markas.jenderalcorp.com/pages/studio.md): Studio is a playful portfolio for students, illustrators, and junior creatives: introduce yourself and your skills, filter case studies by type, show side projects, and receive messages through a validated contact form.
+- [Focus App Landing Page](https://markas.jenderalcorp.com/pages/fokus.md): Teduh is a landing page for productivity apps, digital wellbeing startups, and tools for remote teams: explain how it works, show features and an app preview, share user stories, compare plans, and grow a waitlist.
+- [B2B SaaS Landing Page](https://markas.jenderalcorp.com/pages/tender.md): Tender is a landing page for B2B SaaS that serves contractors, procurement teams, and government vendors: explain the path to a ready bid, show features by sector, compare plans, answer questions, and start free trials.
+- [Savings and Investing Landing Page](https://markas.jenderalcorp.com/pages/tabungan.md): Tunas is a landing page for fintech apps, banks and BPR, cooperatives, and investment platforms: explain savings and investment products, let visitors project their savings with a live simulator, show security and licensing, and drive app sign-ups.

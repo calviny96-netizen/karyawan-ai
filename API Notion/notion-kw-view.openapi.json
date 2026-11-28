@@ -1,0 +1,3596 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Notion KW — API baca data view",
+    "version": "1.0.0",
+    "description": "Kontrak API RPC AutoAudit Workspace. Gunakan domain aplikasi Notion KW saat menjalankan integrasi. Seluruh contoh memakai data dummy."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Origin instalasi Notion KW"
+    },
+    {
+      "url": "http://localhost:3000",
+      "description": "Pengembangan lokal"
+    }
+  ],
+  "paths": {
+    "/api/rpc/auth.login": {
+      "post": {
+        "operationId": "login",
+        "summary": "Buat sesi",
+        "description": "Simpan Set-Cookie dengan cookie jar. Jika mustChangePassword bernilai true, selesaikan penggantian password di aplikasi.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "format": "password"
+                  }
+                },
+                "required": [
+                  "username",
+                  "password"
+                ]
+              },
+              "example": {
+                "username": "integrasi-viewer",
+                "password": "CONTOH_PASSWORD"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Cookie sesi HttpOnly aaw_session.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "mustChangePassword": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "mustChangePassword"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "ok": true,
+                  "data": {
+                    "mustChangePassword": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input JSON tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INVALID_INPUT",
+                    "message": "Input JSON tidak valid."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Login ditolak.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INVALID_LOGIN",
+                    "message": "Login ditolak."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kode yang dapat dikembalikan: CSRF.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "CSRF",
+                    "message": "Permintaan ditolak"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak percobaan. Tunggu sesuai pesan respons.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "LOCKED",
+                    "message": "Terlalu banyak percobaan. Tunggu sesuai pesan respons."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INTERNAL",
+                    "message": "Kesalahan internal."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rpc/auth.logout": {
+      "post": {
+        "operationId": "logout",
+        "summary": "Akhiri sesi",
+        "description": "Menghapus sesi yang sedang digunakan.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Instruksi penghapusan cookie aaw_session.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "ok": true,
+                  "data": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input JSON tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INVALID_INPUT",
+                    "message": "Input JSON tidak valid."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesi tidak tersedia atau sudah kedaluwarsa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "Sesi tidak tersedia atau sudah kedaluwarsa."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kode yang dapat dikembalikan: CSRF, FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "CSRF",
+                    "message": "Permintaan ditolak"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INTERNAL",
+                    "message": "Kesalahan internal."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rpc/shares.get": {
+      "post": {
+        "operationId": "getSharedView",
+        "summary": "Baca view dari tautan berbagi",
+        "description": "Token berasal dari /s/{token}. Public View dapat dibaca dengan token. View Only memerlukan token dan cookie sesi. Halaman terkunci dapat mengembalikan HTTP 200 dengan page.passwordLocked=true dan views kosong. Untuk chart baca chartData, untuk number baca numberValue, untuk form rows kosong. Filter dan urutan tersimpan diproses di server. Tidak tersedia paginasi.",
+        "security": [
+          {},
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              },
+              "example": {
+                "token": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SharedData"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "ok": true,
+                  "data": {
+                    "mode": "viewOnly",
+                    "title": "Database Demo · Follow-up",
+                    "icon": "📄",
+                    "views": [
+                      {
+                        "id": "view-demo",
+                        "name": "Follow-up",
+                        "type": "table",
+                        "config": {},
+                        "properties": [
+                          {
+                            "id": "prop-title",
+                            "databaseId": "db-demo",
+                            "name": "Nama",
+                            "type": "title",
+                            "position": 1024,
+                            "config": {}
+                          }
+                        ],
+                        "rows": [
+                          {
+                            "id": "record-demo",
+                            "databaseId": "db-demo",
+                            "position": 1024,
+                            "createdBy": null,
+                            "createdAt": "2026-11-16T02:00:00.000Z",
+                            "updatedBy": null,
+                            "updatedAt": "2026-11-16T03:00:00.000Z",
+                            "values": {
+                              "prop-title": "Contoh pelanggan"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input JSON tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INVALID_INPUT",
+                    "message": "Input JSON tidak valid."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Mode View Only atau halaman berpassword memerlukan sesi.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "SHARE_LOGIN_REQUIRED",
+                    "message": "Mode View Only atau halaman berpassword memerlukan sesi."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kode yang dapat dikembalikan: CSRF, FORBIDDEN, PASSWORD_CHANGE_REQUIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "CSRF",
+                    "message": "Permintaan ditolak"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan atau tidak tersedia untuk akses ini.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "Data tidak ditemukan atau tidak tersedia untuk akses ini."
+                  }
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Database yang menaungi target masih terkunci.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "PAGE_LOCKED",
+                    "message": "Database yang menaungi target masih terkunci."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INTERNAL",
+                    "message": "Kesalahan internal."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rpc/boot": {
+      "post": {
+        "operationId": "listWorkspaceViews",
+        "summary": "Temukan database, view, dan properti",
+        "description": "Gunakan data.databases[].views[].id dan databaseId. Periksa data.workspace.id. Memuat konfigurasi view tersimpan dan metadata workspace sesuai akses akun.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Boot"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "ok": true,
+                  "data": {
+                    "workspace": {
+                      "id": "default",
+                      "name": "Notion KW"
+                    },
+                    "workspaces": [
+                      {
+                        "id": "default",
+                        "name": "Notion KW"
+                      }
+                    ],
+                    "isSuperAdmin": false,
+                    "me": {
+                      "id": "viewer-demo",
+                      "username": "integrasi-viewer",
+                      "displayName": "Viewer Demo",
+                      "role": "viewer",
+                      "avatar": null,
+                      "isActive": true,
+                      "mustChangePassword": false,
+                      "locale": "id",
+                      "createdAt": "2026-11-16T02:00:00.000Z"
+                    },
+                    "users": [],
+                    "databases": [
+                      {
+                        "id": "db-demo",
+                        "name": "Database Demo",
+                        "icon": "📄",
+                        "position": 1024,
+                        "archivedAt": null,
+                        "properties": [
+                          {
+                            "id": "prop-title",
+                            "databaseId": "db-demo",
+                            "name": "Nama",
+                            "type": "title",
+                            "position": 1024,
+                            "config": {}
+                          }
+                        ],
+                        "views": [
+                          {
+                            "id": "view-demo",
+                            "name": "Follow-up",
+                            "type": "table",
+                            "databaseId": "db-demo",
+                            "position": 1024,
+                            "config": {}
+                          }
+                        ]
+                      }
+                    ],
+                    "pages": [],
+                    "favorites": [],
+                    "sidebar": [
+                      {
+                        "kind": "database",
+                        "id": "db-demo"
+                      }
+                    ],
+                    "appName": "Notion KW",
+                    "timezone": "Asia/Jakarta"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input JSON tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INVALID_INPUT",
+                    "message": "Input JSON tidak valid."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesi tidak tersedia atau sudah kedaluwarsa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "Sesi tidak tersedia atau sudah kedaluwarsa."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kode yang dapat dikembalikan: CSRF, FORBIDDEN.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "CSRF",
+                    "message": "Permintaan ditolak"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INTERNAL",
+                    "message": "Kesalahan internal."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rpc/records.list": {
+      "post": {
+        "operationId": "listDatabaseRecords",
+        "summary": "Baca baris database",
+        "description": "Mengembalikan semua record aktif yang dapat dibaca dalam database, dengan hasil properti terhitung. Filter, sort, dan kolom view diterapkan klien. Tidak tersedia page, cursor, limit, atau viewId.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "databaseId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "databaseId"
+                ]
+              },
+              "example": {
+                "databaseId": "db-demo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Rec"
+                      }
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "ok": true,
+                  "data": [
+                    {
+                      "id": "record-demo",
+                      "databaseId": "db-demo",
+                      "position": 1024,
+                      "createdBy": null,
+                      "createdAt": "2026-11-16T02:00:00.000Z",
+                      "updatedBy": null,
+                      "updatedAt": "2026-11-16T03:00:00.000Z",
+                      "values": {
+                        "prop-title": "Contoh pelanggan"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input JSON tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INVALID_INPUT",
+                    "message": "Input JSON tidak valid."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesi tidak tersedia atau sudah kedaluwarsa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "Sesi tidak tersedia atau sudah kedaluwarsa."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kode yang dapat dikembalikan: CSRF, FORBIDDEN, PASSWORD_CHANGE_REQUIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "CSRF",
+                    "message": "Permintaan ditolak"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan atau tidak tersedia untuk akses ini.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "Data tidak ditemukan atau tidak tersedia untuk akses ini."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INTERNAL",
+                    "message": "Kesalahan internal."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rpc/records.get": {
+      "post": {
+        "operationId": "getRecord",
+        "summary": "Baca detail satu record",
+        "description": "Muat nilai, konten, komentar, dan riwayat terbaru hingga 50 entri. Gunakan ID record dari daftar yang dapat diakses.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              },
+              "example": {
+                "id": "record-demo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RecordDetail"
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "ok": true,
+                  "data": {
+                    "record": {
+                      "id": "record-demo",
+                      "databaseId": "db-demo",
+                      "position": 1024,
+                      "createdBy": null,
+                      "createdAt": "2026-11-16T02:00:00.000Z",
+                      "updatedBy": null,
+                      "updatedAt": "2026-11-16T03:00:00.000Z",
+                      "values": {
+                        "prop-title": "Contoh pelanggan"
+                      }
+                    },
+                    "content": null,
+                    "comments": [],
+                    "history": []
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input JSON tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INVALID_INPUT",
+                    "message": "Input JSON tidak valid."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesi tidak tersedia atau sudah kedaluwarsa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "Sesi tidak tersedia atau sudah kedaluwarsa."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kode yang dapat dikembalikan: CSRF, FORBIDDEN, PASSWORD_CHANGE_REQUIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "CSRF",
+                    "message": "Permintaan ditolak"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan atau tidak tersedia untuk akses ini.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "Data tidak ditemukan atau tidak tersedia untuk akses ini."
+                  }
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Database masih terkunci.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "PAGE_LOCKED",
+                    "message": "Database masih terkunci."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INTERNAL",
+                    "message": "Kesalahan internal."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rpc/pageAccess.unlock": {
+      "post": {
+        "operationId": "unlockPage",
+        "summary": "Buka halaman atau database berpassword",
+        "description": "Simpan cookie buka kunci bersama cookie sesi. Gunakan ID halaman/database, kemudian ulangi permintaan baca awal. Akun tetap harus punya izin.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Workspace"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "format": "password"
+                  }
+                },
+                "required": [
+                  "id",
+                  "password"
+                ]
+              },
+              "example": {
+                "id": "db-demo",
+                "password": "CONTOH_PASSWORD_HALAMAN"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Jika target berpassword, aaw_page_{id} diterbitkan dan terikat pada sesi.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "unlocked": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "unlocked"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "data"
+                  ]
+                },
+                "example": {
+                  "ok": true,
+                  "data": {
+                    "unlocked": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input JSON tidak valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INVALID_INPUT",
+                    "message": "Input JSON tidak valid."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesi tidak tersedia atau sudah kedaluwarsa.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "UNAUTHENTICATED",
+                    "message": "Sesi tidak tersedia atau sudah kedaluwarsa."
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Kode yang dapat dikembalikan: CSRF, FORBIDDEN, PASSWORD_CHANGE_REQUIRED, INVALID_PAGE_PASSWORD.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "CSRF",
+                    "message": "Permintaan ditolak"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan atau tidak tersedia untuk akses ini.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "NOT_FOUND",
+                    "message": "Data tidak ditemukan atau tidak tersedia untuk akses ini."
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak percobaan. Tunggu sesuai pesan respons.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "LOCKED",
+                    "message": "Terlalu banyak percobaan. Tunggu sesuai pesan respons."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Kesalahan internal.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "const": false
+                    },
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok",
+                    "error"
+                  ]
+                },
+                "example": {
+                  "ok": false,
+                  "error": {
+                    "code": "INTERNAL",
+                    "message": "Kesalahan internal."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "aaw_session",
+        "description": "Diperoleh dari auth.login. Browser mengirim cookie sesuai origin. Klien server menggunakan cookie jar."
+      }
+    },
+    "parameters": {
+      "Workspace": {
+        "name": "X-Workspace-Id",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Prioritas di atas cookie aaw_workspace. Jika header atau cookie berisi ID yang tidak dikenali, backend memilih workspace default. Verifikasi data.workspace.id lewat boot."
+      }
+    },
+    "schemas": {
+      "ViewType": {
+        "enum": [
+          "table",
+          "board",
+          "chart",
+          "number",
+          "form",
+          "calendar",
+          "gallery"
+        ]
+      },
+      "Database": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string"
+          },
+          "passwordLocked": {
+            "type": "boolean"
+          },
+          "unlockExpiresAt": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "archivedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "icon",
+          "position",
+          "archivedAt"
+        ]
+      },
+      "Property": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "databaseId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/PropertyType"
+          },
+          "config": {
+            "$ref": "#/components/schemas/PropertyConfig"
+          },
+          "position": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "databaseId",
+          "name",
+          "type",
+          "config",
+          "position"
+        ]
+      },
+      "PropertyType": {
+        "type": "string",
+        "enum": [
+          "title",
+          "text",
+          "number",
+          "select",
+          "multi_select",
+          "status",
+          "date",
+          "person",
+          "checkbox",
+          "url",
+          "relation",
+          "rollup",
+          "formula",
+          "auto_number",
+          "created_time",
+          "created_by",
+          "last_edited_time",
+          "last_edited_by"
+        ]
+      },
+      "PropertyConfig": {
+        "type": "object",
+        "properties": {
+          "idPrefix": {
+            "type": "string"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "format": {
+            "$ref": "#/components/schemas/NumberFormat"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SelectOption"
+            }
+          },
+          "includeTime": {
+            "type": "boolean"
+          },
+          "multiple": {
+            "type": "boolean"
+          },
+          "databaseId": {
+            "type": "string"
+          },
+          "reverseId": {
+            "type": "string"
+          },
+          "primary": {
+            "type": "boolean"
+          },
+          "relationId": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "agg": {
+            "$ref": "#/components/schemas/RollupAgg"
+          },
+          "expression": {
+            "type": "string"
+          },
+          "resultType": {
+            "$ref": "#/components/schemas/FormulaResultType"
+          }
+        }
+      },
+      "NumberFormat": {
+        "enum": [
+          "number",
+          "percent",
+          "rupiah"
+        ]
+      },
+      "SelectOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "$ref": "#/components/schemas/TagColor"
+          },
+          "group": {
+            "$ref": "#/components/schemas/StatusGroup"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "color"
+        ]
+      },
+      "TagColor": {
+        "type": "string",
+        "enum": [
+          "default",
+          "gray",
+          "brown",
+          "orange",
+          "yellow",
+          "green",
+          "blue",
+          "purple",
+          "pink",
+          "red"
+        ]
+      },
+      "StatusGroup": {
+        "type": "string",
+        "enum": [
+          "todo",
+          "in_progress",
+          "complete"
+        ]
+      },
+      "RollupAgg": {
+        "type": "string",
+        "enum": [
+          "count",
+          "count_unique",
+          "sum",
+          "avg",
+          "min",
+          "max",
+          "percent_checked",
+          "show_original"
+        ]
+      },
+      "FormulaResultType": {
+        "enum": [
+          "number",
+          "text",
+          "boolean",
+          "date"
+        ]
+      },
+      "View": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "databaseId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ViewType"
+          },
+          "config": {
+            "$ref": "#/components/schemas/ViewConfig"
+          },
+          "position": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "databaseId",
+          "name",
+          "type",
+          "config",
+          "position"
+        ]
+      },
+      "ViewConfig": {
+        "type": "object",
+        "properties": {
+          "dateProp": {
+            "type": "string"
+          },
+          "groupFilter": {
+            "$ref": "#/components/schemas/FilterGroup"
+          },
+          "groupLabel": {
+            "type": "string"
+          },
+          "formToken": {
+            "type": "string"
+          },
+          "formDescription": {
+            "type": "string"
+          },
+          "formFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "formRequired": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "formDuplicate": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "match": {
+                "enum": [
+                  "any",
+                  "all"
+                ]
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "propertyId": {
+                      "type": "string"
+                    },
+                    "comparison": {
+                      "enum": [
+                        "text",
+                        "phone",
+                        "email",
+                        "date"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "propertyId",
+                    "comparison"
+                  ]
+                }
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "enabled",
+              "match",
+              "fields",
+              "message"
+            ]
+          },
+          "filter": {
+            "$ref": "#/components/schemas/FilterGroup"
+          },
+          "sorts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Sort"
+            }
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "hidden": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
+          },
+          "summaries": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Agg"
+            }
+          },
+          "cardSize": {
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ]
+          },
+          "galleryHandlerProp": {
+            "type": "string"
+          },
+          "galleryImageProp": {
+            "type": "string"
+          },
+          "galleryFitImage": {
+            "type": "boolean"
+          },
+          "galleryButtonLabel": {
+            "type": "string"
+          },
+          "galleryButtonUrl": {
+            "type": "string"
+          },
+          "galleryButtonProp": {
+            "type": "string"
+          },
+          "groupBy": {
+            "type": "string"
+          },
+          "cardProps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "colorBy": {
+            "type": "string"
+          },
+          "hiddenGroups": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "groupOrder": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "orientation": {
+            "enum": [
+              "horizontal",
+              "vertical"
+            ]
+          },
+          "categoryProp": {
+            "type": "string"
+          },
+          "chartSort": {
+            "enum": [
+              "value_desc",
+              "value_asc",
+              "category"
+            ]
+          },
+          "agg": {
+            "$ref": "#/components/schemas/Agg"
+          },
+          "valueProp": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "color": {
+            "$ref": "#/components/schemas/TagColor"
+          }
+        }
+      },
+      "FilterGroup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "conj": {
+            "enum": [
+              "and",
+              "or"
+            ]
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/FilterRule"
+                },
+                {
+                  "$ref": "#/components/schemas/FilterGroup"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "conj",
+          "rules"
+        ]
+      },
+      "FilterRule": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "propertyId": {
+            "type": "string"
+          },
+          "op": {
+            "$ref": "#/components/schemas/FilterOp"
+          },
+          "value": {
+            "$ref": "#/components/schemas/Json"
+          }
+        },
+        "required": [
+          "id",
+          "propertyId",
+          "op"
+        ]
+      },
+      "FilterOp": {
+        "enum": [
+          "contains",
+          "not_contains",
+          "is",
+          "is_not",
+          "starts_with",
+          "ends_with",
+          "eq",
+          "neq",
+          "gt",
+          "gte",
+          "lt",
+          "lte",
+          "before",
+          "after",
+          "on_or_before",
+          "on_or_after",
+          "empty",
+          "not_empty"
+        ]
+      },
+      "Json": {
+        "anyOf": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Json"
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Json"
+            }
+          }
+        ]
+      },
+      "Sort": {
+        "type": "object",
+        "properties": {
+          "propertyId": {
+            "type": "string"
+          },
+          "dir": {
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          }
+        },
+        "required": [
+          "propertyId",
+          "dir"
+        ]
+      },
+      "Agg": {
+        "type": "string",
+        "enum": [
+          "count",
+          "count_values",
+          "count_unique",
+          "sum",
+          "avg",
+          "min",
+          "max"
+        ]
+      },
+      "DatabaseFull": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Database"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "properties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Property"
+                }
+              },
+              "views": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/View"
+                }
+              }
+            },
+            "required": [
+              "properties",
+              "views"
+            ]
+          }
+        ]
+      },
+      "WorkspaceInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "avatar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "mustChangePassword": {
+            "type": "boolean"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "displayName",
+          "role",
+          "avatar",
+          "isActive",
+          "mustChangePassword",
+          "locale",
+          "createdAt"
+        ]
+      },
+      "Role": {
+        "enum": [
+          "admin",
+          "member",
+          "viewer"
+        ]
+      },
+      "Locale": {
+        "enum": [
+          "id",
+          "en"
+        ]
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "workspaceId": {
+            "type": "string"
+          },
+          "passwordLocked": {
+            "type": "boolean"
+          },
+          "unlockExpiresAt": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "layout": {
+            "type": "object",
+            "properties": {
+              "widgets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Widget"
+                }
+              }
+            },
+            "required": [
+              "widgets"
+            ]
+          },
+          "position": {
+            "type": "number"
+          },
+          "isHome": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "icon",
+          "layout",
+          "position",
+          "isHome"
+        ]
+      },
+      "Widget": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/BasicWidget"
+          },
+          {
+            "$ref": "#/components/schemas/ColumnWidget"
+          }
+        ]
+      },
+      "BasicWidget": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WidgetBase"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "heading"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "level": {
+                    "enum": [
+                      1,
+                      2,
+                      3
+                    ]
+                  },
+                  "collapsible": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "type",
+                  "text",
+                  "level"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "text"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "text"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "callout"
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "icon": {
+                    "type": "string"
+                  },
+                  "color": {
+                    "$ref": "#/components/schemas/TagColor"
+                  }
+                },
+                "required": [
+                  "type",
+                  "text",
+                  "icon",
+                  "color"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "links"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "icon": {
+                          "type": "string"
+                        },
+                        "target": {
+                          "$ref": "#/components/schemas/LinkTarget"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "icon",
+                        "target"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "items"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "file"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "type",
+                  "url",
+                  "name",
+                  "size"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "divider"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "view"
+                  },
+                  "databaseId": {
+                    "type": "string"
+                  },
+                  "viewId": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "databaseId",
+                  "viewId"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "const": "toggle"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "defaultCollapsed": {
+                    "type": "boolean"
+                  },
+                  "widgets": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/BasicWidget"
+                    }
+                  }
+                },
+                "required": [
+                  "type",
+                  "title",
+                  "widgets"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "WidgetBase": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "w": {
+            "type": "number"
+          },
+          "h": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "w"
+        ]
+      },
+      "LinkTarget": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "page",
+              "database",
+              "view",
+              "url"
+            ]
+          },
+          "ref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ref"
+        ]
+      },
+      "ColumnWidget": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WidgetBase"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "columns"
+              },
+              "title": {
+                "type": "string"
+              },
+              "columns": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "widgets": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BasicWidget"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "widgets"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type",
+              "columns"
+            ]
+          }
+        ]
+      },
+      "Favorite": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "targetType": {
+            "enum": [
+              "page",
+              "database",
+              "view"
+            ]
+          },
+          "targetId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "targetType",
+          "targetId"
+        ]
+      },
+      "SidebarItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "page",
+              "database",
+              "group"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ]
+      },
+      "Boot": {
+        "type": "object",
+        "properties": {
+          "workspace": {
+            "$ref": "#/components/schemas/WorkspaceInfo"
+          },
+          "workspaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceInfo"
+            }
+          },
+          "isSuperAdmin": {
+            "type": "boolean"
+          },
+          "me": {
+            "$ref": "#/components/schemas/User"
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/User"
+            }
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Page"
+            }
+          },
+          "favorites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Favorite"
+            }
+          },
+          "sidebar": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SidebarItem"
+            }
+          },
+          "appName": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "databases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DatabaseFull"
+            }
+          }
+        },
+        "required": [
+          "me",
+          "users",
+          "pages",
+          "favorites",
+          "sidebar",
+          "appName",
+          "timezone",
+          "databases"
+        ]
+      },
+      "SharedData": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "$ref": "#/components/schemas/ShareMode"
+          },
+          "title": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "page": {
+            "$ref": "#/components/schemas/Page"
+          },
+          "views": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharedView"
+            }
+          },
+          "record": {
+            "type": "object",
+            "properties": {
+              "row": {
+                "$ref": "#/components/schemas/Rec"
+              },
+              "properties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Property"
+                }
+              },
+              "content": {
+                "$ref": "#/components/schemas/RecordContent"
+              }
+            },
+            "required": [
+              "row",
+              "properties",
+              "content"
+            ]
+          }
+        },
+        "required": [
+          "mode",
+          "title",
+          "icon",
+          "views"
+        ]
+      },
+      "ShareMode": {
+        "enum": [
+          "public",
+          "viewOnly"
+        ]
+      },
+      "SharedView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ViewType"
+          },
+          "config": {
+            "$ref": "#/components/schemas/ViewConfig"
+          },
+          "properties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Property"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Rec"
+            }
+          },
+          "chartData": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "value"
+              ]
+            }
+          },
+          "numberValue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "config",
+          "properties",
+          "rows"
+        ]
+      },
+      "Rec": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "databaseId": {
+            "type": "string"
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Json"
+            }
+          },
+          "position": {
+            "type": "number"
+          },
+          "createdBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "deletedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "databaseId",
+          "values",
+          "position",
+          "createdBy",
+          "createdAt",
+          "updatedBy",
+          "updatedAt"
+        ]
+      },
+      "RecordContent": {
+        "anyOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Json"
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "markdown": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "markdown"
+            ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "RecordDetail": {
+        "type": "object",
+        "properties": {
+          "record": {
+            "$ref": "#/components/schemas/Rec"
+          },
+          "content": {
+            "$ref": "#/components/schemas/RecordContent"
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Comment"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntry"
+            }
+          }
+        },
+        "required": [
+          "record",
+          "content",
+          "comments",
+          "history"
+        ]
+      },
+      "Comment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "recordId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "recordId",
+          "userId",
+          "body",
+          "createdAt"
+        ]
+      },
+      "HistoryEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "recordId": {
+            "type": "string"
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "propertyId": {
+            "type": "string"
+          },
+          "from": {
+            "$ref": "#/components/schemas/Json"
+          },
+          "to": {
+            "$ref": "#/components/schemas/Json"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "recordId",
+          "userId",
+          "propertyId",
+          "from",
+          "to",
+          "createdAt"
+        ]
+      }
+    }
+  }
+}

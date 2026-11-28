@@ -1,0 +1,117 @@
+{
+  "name": "stars-background",
+  "title": "Stars Background",
+  "description": "A field of twinkling stars placed from a fixed seed, so every render looks the same. Best in dark mode.",
+  "category": "background",
+  "tags": [
+    "background",
+    "stars",
+    "space",
+    "dark",
+    "animated"
+  ],
+  "status": "stable",
+  "frameworks": {
+    "blade": {
+      "file": "stars-background.blade.php",
+      "deps": [],
+      "target": "resources/views/components/markas/stars-background.blade.php",
+      "code": "@props([\n    'count' => 80,\n    'seed' => 7,\n    'color' => 'primary',\n])\n\n@php\n    $base = 'relative isolate overflow-hidden';\n    $layer = 'pointer-events-none absolute inset-0';\n    $star = 'absolute rounded-full bg-current animate-[markas-twinkle_3s_ease-in-out_infinite] motion-reduce:animate-none';\n    $content = 'relative';\n    $colors = [\n        'muted' => 'text-muted',\n        'primary' => 'text-primary',\n        'success' => 'text-success',\n        'warning' => 'text-warning',\n        'danger' => 'text-danger',\n    ];\n    $keyframes = '@keyframes markas-twinkle{50%{opacity:.15}}';\n\n    // Park-Miller: hanya operasi bilangan bulat, jadi Blade, React, dan Vue menghasilkan bintang yang sama.\n    $modulus = 2147483647;\n    $multiplier = 48271;\n    $maxStars = 400;\n\n    $state = abs((int) $seed) % ($modulus - 1) + 1;\n    $next = function () use (&$state, $modulus, $multiplier) {\n        return $state = ($state * $multiplier) % $modulus;\n    };\n    $stars = [];\n    $total = max(0, min((int) $count, $maxStars));\n    for ($i = 0; $i < $total; $i++) {\n        $size = $next() % 5 === 0 ? 2 : 1;\n        $stars[] = 'left: '.(($next() % 10000) / 100).'%; top: '.(($next() % 10000) / 100).'%; width: '.$size.'px; height: '.$size.'px; opacity: '.((($next() % 6) + 4) / 10).'; animation-delay: '.(($next() % 30) * 100).'ms; animation-duration: '.(($next() % 3) + 2).'s';\n    }\n@endphp\n\n<div {{ $attributes->class([$base]) }}>\n    <style>{!! $keyframes !!}</style>\n    <div aria-hidden=\"true\" wire:ignore @class([$layer, $colors[$color] ?? $colors['primary']])>\n        @foreach ($stars as $style)\n            <span class=\"{{ $star }}\" style=\"{{ $style }}\"></span>\n        @endforeach\n    </div>\n    <div class=\"{{ $content }}\">{{ $slot }}</div>\n</div>\n"
+    },
+    "react": {
+      "file": "StarsBackground.tsx",
+      "deps": [],
+      "target": "src/components/markas/StarsBackground.tsx",
+      "code": "import type { ComponentProps } from \"react\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer = \"pointer-events-none absolute inset-0\";\nconst star =\n  \"absolute rounded-full bg-current animate-[markas-twinkle_3s_ease-in-out_infinite] motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted\",\n  primary: \"text-primary\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  danger: \"text-danger\",\n};\nconst keyframes = \"@keyframes markas-twinkle{50%{opacity:.15}}\";\nconst cx = (...c: (string | false | null | undefined)[]) =>\n  c.filter(Boolean).join(\" \");\n\n/** Park-Miller: hanya operasi bilangan bulat, jadi Blade, React, dan Vue menghasilkan bintang yang sama. */\nconst MODULUS = 2147483647;\nconst MULTIPLIER = 48271;\nconst MAX_STARS = 400;\n\nfunction makeStars(count: number, seed: number) {\n  let state = (Math.abs(Math.trunc(seed)) % (MODULUS - 1)) + 1;\n  const next = () => (state = (state * MULTIPLIER) % MODULUS);\n  const total = Math.max(0, Math.min(Math.trunc(count), MAX_STARS));\n  return Array.from({ length: total }, () => {\n    const size = next() % 5 === 0 ? 2 : 1;\n    return {\n      left: `${(next() % 10000) / 100}%`,\n      top: `${(next() % 10000) / 100}%`,\n      width: `${size}px`,\n      height: `${size}px`,\n      opacity: ((next() % 6) + 4) / 10,\n      animationDelay: `${(next() % 30) * 100}ms`,\n      animationDuration: `${(next() % 3) + 2}s`,\n    };\n  });\n}\n\nexport type StarsBackgroundProps = ComponentProps<\"div\"> & {\n  count?: number;\n  seed?: number;\n  color?: keyof typeof colors;\n};\n\nexport function StarsBackground({\n  count = 80,\n  seed = 7,\n  color = \"primary\",\n  className,\n  children,\n  ...props\n}: StarsBackgroundProps) {\n  return (\n    <div {...props} className={cx(base, className)}>\n      <style>{keyframes}</style>\n      <div aria-hidden=\"true\" className={cx(layer, colors[color])}>\n        {makeStars(count, seed).map((style, index) => (\n          <span key={index} className={star} style={style} />\n        ))}\n      </div>\n      <div className={content}>{children}</div>\n    </div>\n  );\n}\n"
+    },
+    "vue": {
+      "file": "StarsBackground.vue",
+      "deps": [],
+      "target": "src/components/markas/StarsBackground.vue",
+      "code": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer = \"pointer-events-none absolute inset-0\";\nconst star =\n  \"absolute rounded-full bg-current animate-[markas-twinkle_3s_ease-in-out_infinite] motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted\",\n  primary: \"text-primary\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  danger: \"text-danger\",\n};\nconst keyframes = \"@keyframes markas-twinkle{50%{opacity:.15}}\";\n\n/** Park-Miller: hanya operasi bilangan bulat, jadi Blade, React, dan Vue menghasilkan bintang yang sama. */\nconst MODULUS = 2147483647;\nconst MULTIPLIER = 48271;\nconst MAX_STARS = 400;\n\nfunction makeStars(count: number, seed: number) {\n  let state = (Math.abs(Math.trunc(seed)) % (MODULUS - 1)) + 1;\n  const next = () => (state = (state * MULTIPLIER) % MODULUS);\n  const total = Math.max(0, Math.min(Math.trunc(count), MAX_STARS));\n  return Array.from({ length: total }, () => {\n    const size = next() % 5 === 0 ? 2 : 1;\n    return {\n      left: `${(next() % 10000) / 100}%`,\n      top: `${(next() % 10000) / 100}%`,\n      width: `${size}px`,\n      height: `${size}px`,\n      opacity: ((next() % 6) + 4) / 10,\n      animationDelay: `${(next() % 30) * 100}ms`,\n      animationDuration: `${(next() % 3) + 2}s`,\n    };\n  });\n}\n\nconst props = withDefaults(\n  defineProps<{\n    count?: number;\n    seed?: number;\n    color?: keyof typeof colors;\n  }>(),\n  { count: 80, seed: 7, color: \"primary\" },\n);\n\nconst stars = computed(() => makeStars(props.count, props.seed));\n</script>\n\n<template>\n  <div :class=\"base\">\n    <component :is=\"'style'\">{{ keyframes }}</component>\n    <div aria-hidden=\"true\" :class=\"[layer, colors[props.color]]\">\n      <span\n        v-for=\"(style, index) in stars\"\n        :key=\"index\"\n        :class=\"star\"\n        :style=\"style\"\n      />\n    </div>\n    <div :class=\"content\"><slot /></div>\n  </div>\n</template>\n"
+    },
+    "svelte": {
+      "file": "StarsBackground.svelte",
+      "deps": [],
+      "target": "src/lib/components/markas/StarsBackground.svelte",
+      "code": "<script lang=\"ts\">\n  import type { Snippet } from \"svelte\";\n  import type { HTMLAttributes } from \"svelte/elements\";\n\n  const base = \"relative isolate overflow-hidden\";\n  const layer = \"pointer-events-none absolute inset-0\";\n  const star =\n    \"absolute rounded-full bg-current animate-[markas-twinkle_3s_ease-in-out_infinite] motion-reduce:animate-none\";\n  const content = \"relative\";\n  const colors = {\n    muted: \"text-muted\",\n    primary: \"text-primary\",\n    success: \"text-success\",\n    warning: \"text-warning\",\n    danger: \"text-danger\",\n  };\n  const keyframes = \"@keyframes markas-twinkle{50%{opacity:.15}}\";\n\n  /** Park-Miller: integer math only, so every framework draws the same stars. */\n  const MODULUS = 2147483647;\n  const MULTIPLIER = 48271;\n  const MAX_STARS = 400;\n\n  function makeStars(count: number, seed: number) {\n    let state = (Math.abs(Math.trunc(seed)) % (MODULUS - 1)) + 1;\n    const next = () => (state = (state * MULTIPLIER) % MODULUS);\n    const total = Math.max(0, Math.min(Math.trunc(count), MAX_STARS));\n    return Array.from({ length: total }, () => {\n      const size = next() % 5 === 0 ? 2 : 1;\n      const left = (next() % 10000) / 100;\n      const top = (next() % 10000) / 100;\n      const opacity = ((next() % 6) + 4) / 10;\n      const delay = (next() % 30) * 100;\n      const duration = (next() % 3) + 2;\n      return `left: ${left}%; top: ${top}%; width: ${size}px; height: ${size}px; opacity: ${opacity}; animation-delay: ${delay}ms; animation-duration: ${duration}s`;\n    });\n  }\n\n  type Props = HTMLAttributes<HTMLDivElement> & {\n    count?: number;\n    seed?: number;\n    color?: keyof typeof colors;\n    children?: Snippet;\n  };\n\n  let {\n    count = 80,\n    seed = 7,\n    color = \"primary\",\n    class: className,\n    children,\n    ...rest\n  }: Props = $props();\n\n  const items = $derived(makeStars(count, seed));\n</script>\n\n<div {...rest} class={[base, className]}>\n  {@html `<style>${keyframes}</style>`}\n  <div aria-hidden=\"true\" class={[layer, colors[color]]}>\n    {#each items as style, index (index)}\n      <span class={star} {style}></span>\n    {/each}\n  </div>\n  <div class={content}>{@render children?.()}</div>\n</div>\n"
+    },
+    "astro": {
+      "file": "StarsBackground.astro",
+      "deps": [],
+      "target": "src/components/markas/StarsBackground.astro",
+      "code": "---\nimport type { HTMLAttributes } from \"astro/types\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer = \"pointer-events-none absolute inset-0\";\nconst star =\n  \"absolute rounded-full bg-current animate-[markas-twinkle_3s_ease-in-out_infinite] motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted\",\n  primary: \"text-primary\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  danger: \"text-danger\",\n};\nconst keyframes = \"@keyframes markas-twinkle{50%{opacity:.15}}\";\n\n/** Park-Miller: integer math only, so every framework draws the same stars. */\nconst MODULUS = 2147483647;\nconst MULTIPLIER = 48271;\nconst MAX_STARS = 400;\n\nfunction makeStars(count: number, seed: number) {\n  let state = (Math.abs(Math.trunc(seed)) % (MODULUS - 1)) + 1;\n  const next = () => (state = (state * MULTIPLIER) % MODULUS);\n  const total = Math.max(0, Math.min(Math.trunc(count), MAX_STARS));\n  return Array.from({ length: total }, () => {\n    const size = next() % 5 === 0 ? 2 : 1;\n    return {\n      left: `${(next() % 10000) / 100}%`,\n      top: `${(next() % 10000) / 100}%`,\n      width: `${size}px`,\n      height: `${size}px`,\n      opacity: ((next() % 6) + 4) / 10,\n      animationDelay: `${(next() % 30) * 100}ms`,\n      animationDuration: `${(next() % 3) + 2}s`,\n    };\n  });\n}\n\ntype Props = HTMLAttributes<\"div\"> & {\n  count?: number;\n  seed?: number;\n  color?: keyof typeof colors;\n};\n\nconst {\n  count = 80,\n  seed = 7,\n  color = \"primary\",\n  class: className,\n  ...rest\n} = Astro.props;\n---\n\n<div {...rest} class:list={[base, className]}>\n  <style is:inline set:html={keyframes} />\n  <div aria-hidden=\"true\" class:list={[layer, colors[color]]}>\n    {makeStars(count, seed).map((style) => <span class={star} style={style} />)}\n  </div>\n  <div class={content}><slot /></div>\n</div>\n"
+    },
+    "angular": {
+      "file": "stars-background.component.ts",
+      "deps": [],
+      "target": "src/app/markas/stars-background.component.ts",
+      "code": "import {\n  ChangeDetectionStrategy,\n  Component,\n  computed,\n  input,\n  numberAttribute,\n  ViewEncapsulation,\n} from \"@angular/core\";\n\nconst base = \"relative isolate overflow-hidden\";\nconst layer = \"pointer-events-none absolute inset-0\";\nconst star =\n  \"absolute rounded-full bg-current animate-[markas-twinkle_3s_ease-in-out_infinite] motion-reduce:animate-none\";\nconst content = \"relative\";\nconst colors = {\n  muted: \"text-muted\",\n  primary: \"text-primary\",\n  success: \"text-success\",\n  warning: \"text-warning\",\n  danger: \"text-danger\",\n};\nconst keyframes = \"@keyframes markas-twinkle{50%{opacity:.15}}\";\n\n/** Park-Miller: integer math only, so every framework draws the same stars. */\nconst MODULUS = 2147483647;\nconst MULTIPLIER = 48271;\nconst MAX_STARS = 400;\n\nexport type StarsBackgroundColor = keyof typeof colors;\n\nfunction makeStars(count: number, seed: number) {\n  let state = (Math.abs(Math.trunc(seed)) % (MODULUS - 1)) + 1;\n  const next = () => (state = (state * MULTIPLIER) % MODULUS);\n  const total = Math.max(0, Math.min(Math.trunc(count), MAX_STARS));\n  return Array.from({ length: total }, () => {\n    const size = next() % 5 === 0 ? 2 : 1;\n    const left = (next() % 10000) / 100;\n    const top = (next() % 10000) / 100;\n    const opacity = ((next() % 6) + 4) / 10;\n    const delay = (next() % 30) * 100;\n    const duration = (next() % 3) + 2;\n    return `left: ${left}%; top: ${top}%; width: ${size}px; height: ${size}px; opacity: ${opacity}; animation-delay: ${delay}ms; animation-duration: ${duration}s`;\n  });\n}\n\n/**\n * Attribute selector on the native root div: the user's class and attributes stay on it.\n * The keyframes are a global style, so encapsulation is off.\n */\n@Component({\n  selector: \"div[markas-stars-background]\",\n  changeDetection: ChangeDetectionStrategy.OnPush,\n  encapsulation: ViewEncapsulation.None,\n  styles: [keyframes],\n  host: { \"[class]\": \"base\" },\n  template: `\n    <div aria-hidden=\"true\" [class]=\"layerClasses()\">\n      @for (style of items(); track $index) {\n        <span [class]=\"star\" [style]=\"style\"></span>\n      }\n    </div>\n    <div [class]=\"content\"><ng-content /></div>\n  `,\n})\nexport class StarsBackground {\n  readonly count = input(80, { transform: numberAttribute });\n  readonly seed = input(7, { transform: numberAttribute });\n  readonly color = input<StarsBackgroundColor>(\"primary\");\n\n  protected readonly base = base;\n  protected readonly star = star;\n  protected readonly content = content;\n  protected readonly layerClasses = computed(\n    () => `${layer} ${colors[this.color()]}`,\n  );\n  protected readonly items = computed(() =>\n    makeStars(this.count(), this.seed()),\n  );\n}\n"
+    }
+  },
+  "props": [
+    {
+      "name": "count",
+      "type": "number",
+      "default": "80",
+      "description": "Number of stars, up to 400. More stars make a denser sky."
+    },
+    {
+      "name": "seed",
+      "type": "number",
+      "default": "7",
+      "description": "Whole number that decides star positions. The same seed always gives the same sky."
+    },
+    {
+      "name": "color",
+      "type": "muted | primary | success | warning | danger",
+      "default": "primary",
+      "description": "Token color of the stars."
+    },
+    {
+      "name": "children / slot",
+      "type": "slot / ReactNode",
+      "default": "-",
+      "description": "Content shown on top of the stars."
+    }
+  ],
+  "a11y": [
+    "The star layer is aria-hidden and ignores pointer events.",
+    "With reduced motion, stars stop twinkling and keep their own brightness."
+  ],
+  "ai": {
+    "whenToUse": "A night sky behind a launch hero, event countdown, or waitlist card, especially in dark mode.",
+    "rules": [
+      "Set the background color, padding, and radius with class on the component",
+      "Change seed to get a different but stable layout",
+      "Keep count under 200 for cards and small sections"
+    ]
+  },
+  "addedAt": "2026-11-05",
+  "updatedAt": "2026-11-11",
+  "i18n": {
+    "id": {
+      "description": "Bidang bintang berkelip yang posisinya dari seed tetap, jadi setiap render terlihat sama. Paling cocok di mode gelap.",
+      "props": {
+        "count": "Jumlah bintang, maksimal 400. Makin banyak, langit makin rapat.",
+        "seed": "Bilangan bulat yang menentukan posisi bintang. Seed sama selalu menghasilkan langit yang sama.",
+        "color": "Warna token bintang.",
+        "children / slot": "Konten yang tampil di atas bintang."
+      },
+      "a11y": [
+        "Lapisan bintang memakai aria-hidden dan mengabaikan pointer.",
+        "Dengan reduced motion, bintang berhenti berkelip dan tetap pada kecerahannya masing-masing."
+      ],
+      "ai": {
+        "whenToUse": "Langit malam di belakang hero peluncuran, hitung mundur acara, atau kartu waitlist, terutama di mode gelap.",
+        "rules": [
+          "Atur warna latar, padding, dan radius lewat class pada komponen",
+          "Ganti seed untuk tata letak lain yang tetap stabil",
+          "Jaga count di bawah 200 untuk kartu dan section kecil"
+        ]
+      },
+      "usage": "## Blade\n\n```blade\n<x-markas.stars-background :count=\"120\" :seed=\"7\" class=\"rounded-xl border border-line bg-surface px-6 py-12\">\n    <h2 class=\"text-2xl font-semibold text-ink\">Deploy yang jalan saat kamu tidur</h2>\n    <x-markas.button>Mulai sekarang</x-markas.button>\n</x-markas.stars-background>\n```\n\nTidak butuh JavaScript atau Alpine.js.\n\n## React\n\n```tsx\nimport { Button } from \"@/components/markas/Button\";\nimport { StarsBackground } from \"@/components/markas/StarsBackground\";\n\n<StarsBackground\n  count={120}\n  seed={7}\n  className=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 className=\"text-2xl font-semibold text-ink\">\n    Deploy yang jalan saat kamu tidur\n  </h2>\n  <Button>Mulai sekarang</Button>\n</StarsBackground>;\n```\n\n## Vue\n\n```vue\n<template>\n  <StarsBackground\n    :count=\"120\"\n    :seed=\"7\"\n    class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n  >\n    <h2 class=\"text-2xl font-semibold text-ink\">\n      Deploy yang jalan saat kamu tidur\n    </h2>\n    <Button>Mulai sekarang</Button>\n  </StarsBackground>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Button from \"$lib/components/markas/Button.svelte\";\n  import StarsBackground from \"$lib/components/markas/StarsBackground.svelte\";\n</script>\n\n<StarsBackground\n  count={120}\n  seed={7}\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">\n    Deploys that ship while you sleep\n  </h2>\n  <Button>Get started</Button>\n</StarsBackground>\n```\n\n## Astro\n\n```astro\n---\nimport Button from \"@/components/markas/Button.astro\";\nimport StarsBackground from \"@/components/markas/StarsBackground.astro\";\n---\n\n<StarsBackground\n  count={120}\n  seed={7}\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">\n    Deploys that ship while you sleep\n  </h2>\n  <Button>Get started</Button>\n</StarsBackground>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Button } from \"./markas/button.component\";\nimport { StarsBackground } from \"./markas/stars-background.component\";\n\n@Component({\n  selector: \"app-launch\",\n  imports: [Button, StarsBackground],\n  template: `\n    <div\n      markas-stars-background\n      count=\"120\"\n      seed=\"7\"\n      class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n    >\n      <h2 class=\"text-2xl font-semibold text-ink\">\n        Deploys that ship while you sleep\n      </h2>\n      <button markas-button>Get started</button>\n    </div>\n  `,\n})\nexport class Launch {}\n```\n\nAngular memakai attribute selector pada div native, jadi `class`, `aria-*`, dan atribut lain tetap di elemen akar.\n\n## Catatan\n\n- Posisi bintang dihitung dari `seed` dengan bilangan bulat, jadi semua framework merender langit yang sama di server dan klien.\n- Tambahkan class `dark` supaya section tetap gelap di semua tema. Dengan reduced motion bintang berhenti berkelip.\n- Komponen ini tidak punya teks bawaan, jadi tidak ada prop label yang perlu diterjemahkan.\n"
+    }
+  },
+  "usage": "## Blade\n\n```blade\n<x-markas.stars-background :count=\"120\" :seed=\"7\" class=\"rounded-xl border border-line bg-surface px-6 py-12\">\n    <h2 class=\"text-2xl font-semibold text-ink\">Deploys that ship while you sleep</h2>\n    <x-markas.button>Get started</x-markas.button>\n</x-markas.stars-background>\n```\n\nNo JavaScript or Alpine.js needed.\n\n## React\n\n```tsx\nimport { Button } from \"@/components/markas/Button\";\nimport { StarsBackground } from \"@/components/markas/StarsBackground\";\n\n<StarsBackground\n  count={120}\n  seed={7}\n  className=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 className=\"text-2xl font-semibold text-ink\">\n    Deploys that ship while you sleep\n  </h2>\n  <Button>Get started</Button>\n</StarsBackground>;\n```\n\n## Vue\n\n```vue\n<template>\n  <StarsBackground\n    :count=\"120\"\n    :seed=\"7\"\n    class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n  >\n    <h2 class=\"text-2xl font-semibold text-ink\">\n      Deploys that ship while you sleep\n    </h2>\n    <Button>Get started</Button>\n  </StarsBackground>\n</template>\n```\n\n## Svelte\n\n```svelte\n<script lang=\"ts\">\n  import Button from \"$lib/components/markas/Button.svelte\";\n  import StarsBackground from \"$lib/components/markas/StarsBackground.svelte\";\n</script>\n\n<StarsBackground\n  count={120}\n  seed={7}\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">\n    Deploys that ship while you sleep\n  </h2>\n  <Button>Get started</Button>\n</StarsBackground>\n```\n\n## Astro\n\n```astro\n---\nimport Button from \"@/components/markas/Button.astro\";\nimport StarsBackground from \"@/components/markas/StarsBackground.astro\";\n---\n\n<StarsBackground\n  count={120}\n  seed={7}\n  class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n>\n  <h2 class=\"text-2xl font-semibold text-ink\">\n    Deploys that ship while you sleep\n  </h2>\n  <Button>Get started</Button>\n</StarsBackground>\n```\n\n## Angular\n\n```ts\nimport { Component } from \"@angular/core\";\nimport { Button } from \"./markas/button.component\";\nimport { StarsBackground } from \"./markas/stars-background.component\";\n\n@Component({\n  selector: \"app-launch\",\n  imports: [Button, StarsBackground],\n  template: `\n    <div\n      markas-stars-background\n      count=\"120\"\n      seed=\"7\"\n      class=\"rounded-xl border border-line bg-surface px-6 py-12\"\n    >\n      <h2 class=\"text-2xl font-semibold text-ink\">\n        Deploys that ship while you sleep\n      </h2>\n      <button markas-button>Get started</button>\n    </div>\n  `,\n})\nexport class Launch {}\n```\n\nAngular uses an attribute selector on the native div, so `class`, `aria-*`, and other attributes stay on the root element.\n\n## Notes\n\n- Star positions come from `seed` with integer math, so all six frameworks render the same sky on the server and client.\n- Add the `dark` class to keep a section dark in every theme. With reduced motion the stars stop twinkling.\n- The component has no built-in text, so there are no label props to translate.\n"
+}

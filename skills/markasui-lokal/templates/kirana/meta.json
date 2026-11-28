@@ -1,0 +1,30 @@
+{
+  "name": "kirana",
+  "accent": "blue",
+  "title": "Kirana",
+  "headline": {
+    "en": "Agency CRM Dashboard",
+    "id": "Dashboard CRM Agensi"
+  },
+  "description": {
+    "en": "Kirana is a CRM dashboard for agencies, consultants, startups, and finance teams: track clients and deals through a funnel, plan tasks on a calendar, manage invoices and growth, and keep projects and contacts in one place.",
+    "id": "Kirana adalah dashboard CRM untuk agensi, konsultan, startup, dan tim keuangan: pantau klien dan deal lewat funnel, rencanakan tugas di kalender, kelola invoice dan pertumbuhan, serta simpan proyek dan kontak di satu tempat."
+  },
+  "sectors": {
+    "en": ["Agencies", "Consultants", "Startups", "Finance teams"],
+    "id": ["Agensi", "Konsultan", "Startup", "Tim keuangan"]
+  },
+  "components": [
+    "avatar",
+    "badge",
+    "button",
+    "checkbox",
+    "drawer",
+    "dropdown-menu",
+    "input",
+    "progress",
+    "tabs",
+    "toast"
+  ],
+  "addedAt": "2026-11-05"
+}
