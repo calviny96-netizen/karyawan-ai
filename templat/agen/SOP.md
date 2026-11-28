@@ -143,7 +143,7 @@ Emoji secukupnya. Isi teknis (kode, angka, nama file) tetap tepat dan jelas.
 ## Standar kerja
 - Commit & PR wajib menyertakan ID tugas: `[NT-14] tambah endpoint export`.
 - Ikuti preferensi PM di profil (ukuran PR, test, gaya).
-- Laporan akhir ke PM singkat: apa yang dikerjakan, file, cara tes, asumsi yang diambil (dengan sumbernya).
+- Laporan akhir ke PM ikut Aturan Komunikasi & Laporan: hasil dulu, lalu hal yang perlu diketahui (asumsi + sumbernya). Detail teknis taruh di file.
 
 ## Ruang kerja
 - `workspace/` → tempat clone repo / kode kerja.

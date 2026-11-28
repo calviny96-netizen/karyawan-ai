@@ -18,6 +18,7 @@ import kantor  # noqa: E402
 import perpustakaan  # noqa: E402
 import skillset  # noqa: E402
 import pesan  # noqa: E402
+import gaya_chat  # noqa: E402
 
 SERVER_INFO = {"name": "karyawan-memory", "version": "0.1.0"}
 
@@ -183,7 +184,19 @@ TOOLS = [
 ]
 
 
+# Pesan chat yang dikirim bot → dicek gaya_chat dulu (aturan komunikasi DIKUNCI, bersama/aturan-komunikasi.md)
+GAYA_DIJAGA = {"balas_pm": "isi", "ask_pm": "question", "tugas_butuh_info": "question", "tugas_kumpulkan": "ringkasan"}
+
+
 def call_tool(mem: Memory, name: str, args: dict):
+    if name in GAYA_DIJAGA:
+        ditolak = gaya_chat.tolak(args.get(GAYA_DIJAGA[name]) or "", GAYA_DIJAGA[name])
+        if ditolak:
+            return ditolak
+    return _call_tool(mem, name, args)
+
+
+def _call_tool(mem: Memory, name: str, args: dict):
     if name == "start_task":
         return mem.start_task(args["task_ref"], args["title"], args.get("description", ""))
     if name == "ask_pm":

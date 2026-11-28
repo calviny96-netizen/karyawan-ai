@@ -12,6 +12,8 @@ Dasar skill ini adalah **UX Writing Skill** (Christopher Greer, MIT, v1.6.0). Sa
 `upstream/`, berbahasa Inggris dan bisa dipakai offline. Skill ini menyesuaikannya untuk Bahasa Indonesia dan
 untuk konteks Kantor AI (laporan audit WhatsApp, dashboard AutoAudit).
 
+- **Pesan chat** (balasan Discord, komentar Notion, laporan singkat ke PM) WAJIB ikut `bersama/aturan-komunikasi.md`
+  (dikunci di SOP semua bot dan dijaga kode). Skill ini untuk dokumen: PDF, dashboard, CRM, tombol, error.
 - **Dipakai bersama:** `laporan-pdf`, `dashboard-crm-html`, `markasui-lokal`, dan `kantor-prompt-engineer`.
 - **Wajib setiap kali:** menulis atau mengedit teks yang akan dibaca PM, klien, atau pengguna.
 

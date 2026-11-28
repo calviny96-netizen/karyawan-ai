@@ -250,6 +250,31 @@ def isi_templat(teks: str, ganti: dict) -> str:
     return teks
 
 
+MULAI_KUNCI, AKHIR_KUNCI = "<!-- KUNCI:aturan-komunikasi (dari bersama/aturan-komunikasi.md, jangan diedit di sini) -->", \
+    "<!-- /KUNCI:aturan-komunikasi -->"
+
+
+def kunci_aturan(sop: Path) -> bool:
+    """Pasang/segarkan blok Aturan Komunikasi bersama di SOP bot. True kalau isinya berubah."""
+    sumber = ROOT / "bersama" / "aturan-komunikasi.md"
+    if not sumber.exists() or not sop.exists():
+        return False
+    blok = f"{MULAI_KUNCI}\n{sumber.read_text().strip()}\n{AKHIR_KUNCI}"
+    teks = sop.read_text()
+    if MULAI_KUNCI.split(" ")[1] in teks and AKHIR_KUNCI in teks:
+        a = teks.index("<!-- KUNCI:aturan-komunikasi")
+        b = teks.index(AKHIR_KUNCI) + len(AKHIR_KUNCI)
+        baru = teks[:a] + blok + teks[b:]
+    elif "\n## Gaya bicara" in teks:
+        baru = teks.replace("\n## Gaya bicara", f"\n{blok}\n\n## Gaya bicara", 1)
+    else:
+        baru = teks.rstrip() + "\n\n" + blok + "\n"
+    if baru != teks:
+        sop.write_text(baru)
+        return True
+    return False
+
+
 def buat_agen(d: dict) -> list[str]:
     """Folder karyawan/<slug> + SOP + config MCP untuk tiap bot. File SOP yang sudah ada TIDAK ditimpa."""
     T = ROOT / "templat" / "agen"
@@ -271,6 +296,8 @@ def buat_agen(d: dict) -> list[str]:
         if not sop.exists():
             sop.write_text(isi_templat((T / "SOP.md").read_text(), g))
             hasil.append(str(sop.relative_to(ROOT)))
+        if kunci_aturan(sop):  # selalu, juga untuk SOP lama: aturan komunikasi dikunci untuk semua bot
+            hasil.append(f"{sop.relative_to(ROOT)} (aturan komunikasi)")
         if a["runtime"] == "claude":
             (folder / ".claude").mkdir(exist_ok=True)
             for src, dst in (("mcp.json", folder / ".mcp.json"), ("claude-settings.json", folder / ".claude" / "settings.json")):

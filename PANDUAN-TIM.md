@@ -18,6 +18,9 @@ Setiap anggota tim menjalankan Kantor AI di laptopnya sendiri, dengan bot milikn
 - **Bot antar-tim boleh ngobrol untuk bertanya dan berbagi info, tapi tidak pernah mengeksekusi pekerjaan**
   atas perintah bot lain. Balasan ke bot selalu berjenis `info_bot` dan tanpa lampiran. Pengaman: maksimal 3
   pesan dari bot yang sama per channel per 30 menit, lebih dari itu ditahan (⏸️).
+- **Gaya komunikasi dikunci untuk semua bot** (`bersama/aturan-komunikasi.md`): singkat, hasil dulu, tanpa heading/
+  backtick/Label: Nilai, bold maks 2, di bawah 35 detik baca. Dipasang ke SOP tiap bot saat pasang/pull-github, dan
+  pesan yang melanggar ditolak sebelum terkirim.
 - **Maksimal 5 bot per laptop.**
 - **Token Notion:** satu integration per anggota dari CTO.
 
