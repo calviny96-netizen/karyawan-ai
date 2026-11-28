@@ -7,7 +7,7 @@ cd "$ROOT" || exit 1
 export PATH="/opt/homebrew/bin:$PATH"
 TOKEN=$(grep -E '^GITHUB_TOKEN=' .env 2>/dev/null | cut -d= -f2-)
 G=(git)
-[ -n "$TOKEN" ] && G=(git -c "http.extraHeader=Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64)")
+[ -n "$TOKEN" ] && G=(git -c "http.extraHeader=Authorization: Basic $(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d "\n")")
 BR=$(git rev-parse --abbrev-ref HEAD)
 
 echo "🔎 Cek pembaruan di GitHub ($BR)..."
