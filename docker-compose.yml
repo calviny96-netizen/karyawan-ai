@@ -1,7 +1,7 @@
 # Kantor AI — layanan pendukung (jalan di Colima).
 #   docker compose up -d      → nyalakan
 #   docker compose down       → matikan
-# n8n: http://localhost:5678
+# n8n: http://localhost:5678 (atau KANTOR_N8N_PORT di .env bila 5678 sudah dipakai)
 
 services:
   n8n:
@@ -9,7 +9,7 @@ services:
     container_name: kantor-n8n
     restart: unless-stopped
     ports:
-      - "127.0.0.1:5678:5678"     # hanya bisa diakses dari Mac ini
+      - "127.0.0.1:${KANTOR_N8N_PORT:-5678}:5678"   # hanya lokal; port diganti lewat KANTOR_N8N_PORT di .env
     environment:
       - TZ=Asia/Jakarta
       - GENERIC_TIMEZONE=Asia/Jakarta

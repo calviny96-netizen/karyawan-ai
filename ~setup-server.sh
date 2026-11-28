@@ -156,9 +156,18 @@ EOF
   sudo loginctl enable-linger "$USER"
   systemctl --user daemon-reload && systemctl --user enable --now kantor-listener.service
   (cd "$PROYEK" && [ -f data/n8n.env ] || python3 tools/n8n_kantor.py)
-  sudo docker compose -f "$PROYEK/docker-compose.yml" --project-directory "$PROYEK" up -d
-  for i in $(seq 1 30); do curl -s http://127.0.0.1:5678/healthz | grep -q ok && break; sleep 3; done
-  curl -s http://127.0.0.1:5678/healthz | grep -q ok && echo "   ✓ n8n menyala: http://localhost:5678" || echo "   ⚠️  n8n belum merespons: sudo docker compose logs n8n"
+  # Port 5678 bisa sudah dipakai layanan lain di server (misal n8n lain) → pilih port kosong, simpan di .env
+  PORT="$(sed -n 's/^KANTOR_N8N_PORT=//p' "$PROYEK/.env" | tail -1)"; PORT="${PORT:-5678}"
+  if ! sudo docker ps --format '{{.Names}}' | grep -qx kantor-n8n && sudo ss -ltn | grep -q "127.0.0.1:$PORT \|0.0.0.0:$PORT \|\[::\]:$PORT \|\*:$PORT "; then
+    for p in $(seq 5679 5699); do sudo ss -ltn | grep -q ":$p " || { PORT=$p; break; }; done
+    sed -i '/^KANTOR_N8N_PORT=/d' "$PROYEK/.env"; echo "KANTOR_N8N_PORT=$PORT" >> "$PROYEK/.env"
+    echo "   Port 5678 sudah dipakai layanan lain → n8n kantor memakai port $PORT"
+  fi
+  grep -q 'KANTOR_N8N_PORT' "$PROYEK/docker-compose.yml" || \
+    sed -i 's/"127.0.0.1:5678:5678"/"127.0.0.1:${KANTOR_N8N_PORT:-5678}:5678"/' "$PROYEK/docker-compose.yml"
+  sudo docker compose -f "$PROYEK/docker-compose.yml" --project-directory "$PROYEK" up -d || echo "   ⚠️  docker compose gagal, lihat pesan di atas"
+  for i in $(seq 1 30); do curl -s "http://127.0.0.1:$PORT/healthz" | grep -q ok && break; sleep 3; done
+  curl -s "http://127.0.0.1:$PORT/healthz" | grep -q ok && echo "   ✓ n8n menyala: http://localhost:$PORT" || echo "   ⚠️  n8n belum merespons: sudo docker compose logs n8n"
   systemctl --user is-active --quiet kantor-listener && echo "   ✓ Listener Discord menyala (systemctl --user status kantor-listener)"
 else
   echo "   Dilewati. Setelah kantor Mac mati, jalankan ulang script ini (aman diulang)."
