@@ -15,7 +15,9 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 
-const BIN = process.env.FLEXPDF_BROWSER || '/Applications/BrowserOS neo.app/Contents/MacOS/BrowserOS neo';
+const BIN = process.env.FLEXPDF_BROWSER || ['/Applications/BrowserOS neo.app/Contents/MacOS/BrowserOS neo',
+  '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'].find((p) => existsSync(p))
+  || '/Applications/BrowserOS neo.app/Contents/MacOS/BrowserOS neo';
 const args = process.argv.slice(2);
 if (!args[0] || args[0].startsWith('--')) { console.error('pakai: node tools/uji_iframe.mjs file.html [opsi]'); process.exit(1); }
 const opt = (k, d) => { const i = args.indexOf(k); return i > -1 ? args[i + 1] : d; };

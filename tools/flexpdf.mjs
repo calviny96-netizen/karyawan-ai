@@ -14,7 +14,9 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname, extname } from 'node:path';
 
 const URL_APP = process.env.FLEXPDF_URL || 'https://flexible-pdf.autoaudit.id/';
-const BIN = process.env.FLEXPDF_BROWSER || '/Applications/BrowserOS neo.app/Contents/MacOS/BrowserOS neo';
+const BIN = process.env.FLEXPDF_BROWSER || ['/Applications/BrowserOS neo.app/Contents/MacOS/BrowserOS neo',
+  '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'].find((p) => existsSync(p))
+  || '/Applications/BrowserOS neo.app/Contents/MacOS/BrowserOS neo';
 
 const CONTOH = {
   output: '/path/absolut/laporan.pdf',

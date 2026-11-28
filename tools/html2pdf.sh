@@ -5,7 +5,10 @@
 set -e
 IN="${1:?pakai: html2pdf.sh input.html output.pdf}"; OUT="${2:?output.pdf}"
 IN="${IN:A}"; OUT="${OUT:A}"
-BIN="/Applications/BrowserOS neo.app/Contents/MacOS/BrowserOS neo"
+BIN="${FLEXPDF_BROWSER:-}"
+for b in "/Applications/BrowserOS neo.app/Contents/MacOS/BrowserOS neo" /usr/bin/chromium /usr/bin/chromium-browser /usr/bin/google-chrome; do
+  [ -z "$BIN" ] && [ -x "$b" ] && BIN="$b"
+done
 PROF="$(mktemp -d -t kantor-pdf)"
 trap 'rm -rf "$PROF"' EXIT
 "$BIN" --headless=new --disable-gpu --no-first-run --no-pdf-header-footer --run-all-compositor-stages-before-draw \
