@@ -24,13 +24,30 @@ langkah "1/9 Cek keutuhan backup"
 if [ -f "$ARSIP.sha256" ]; then (cd "$(dirname "$ARSIP")" && sha256sum -c "$(basename "$ARSIP").sha256"); else echo "(tidak ada .sha256, lewati)"; fi
 
 langkah "2/9 Pasang aplikasi (apt)"
-sudo apt-get update -qq
-sudo apt-get install -y -qq python3 git sqlite3 curl openssl rsync rclone ca-certificates jq docker.io \
-  || { echo "❌ apt gagal"; exit 1; }
-sudo apt-get install -y -qq docker-compose-v2 2>/dev/null || sudo apt-get install -y -qq docker-compose-plugin 2>/dev/null \
-  || echo "⚠️  Plugin docker compose belum terpasang, pasang manual: sudo apt install docker-compose-v2"
-sudo apt-get install -y -qq chromium 2>/dev/null || sudo apt-get install -y -qq chromium-browser 2>/dev/null \
-  || echo "⚠️  Chromium belum terpasang (dipakai untuk PDF/dashboard)."
+sudo apt-get update -qq || echo "⚠️  apt update ada peringatan, lanjut"
+ada_pkg() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed"; }
+pasang_pkg() {  # pasang satu per satu: paket yang sudah ada dilewati, yang bentrok dilaporkan tanpa menghentikan semua
+  for p in "$@"; do
+    ada_pkg "$p" && continue
+    if sudo apt-get install -y -qq "$p" >/dev/null 2>&1; then echo "   ✓ $p"; else
+      echo "   ❌ $p gagal dipasang. Penyebabnya:"; sudo apt-get install -s "$p" 2>&1 | grep -vE "^(Reading|Building|Membaca|Membangun)" | tail -6 | sed 's/^/      /'
+      GAGAL+=("$p")
+    fi
+  done
+}
+GAGAL=()
+pasang_pkg python3 git sqlite3 curl openssl rsync rclone ca-certificates jq
+# Docker: server ini mungkin sudah punya Docker (misal docker-ce untuk Notion). Jangan pasang docker.io di atasnya,
+# karena bentrok dengan containerd.io dan itulah penyebab "pkgProblemResolver ... held packages".
+if command -v docker >/dev/null; then echo "   ✓ Docker sudah ada: $(docker --version)"; else pasang_pkg docker.io; fi
+if docker compose version >/dev/null 2>&1 || sudo docker compose version >/dev/null 2>&1; then echo "   ✓ docker compose sudah ada"
+else pasang_pkg docker-compose-v2; ada_pkg docker-compose-v2 || pasang_pkg docker-compose-plugin; fi
+command -v chromium >/dev/null || command -v chromium-browser >/dev/null || command -v google-chrome >/dev/null \
+  || pasang_pkg chromium || echo "   ⚠️  Chromium belum ada (dipakai untuk PDF/dashboard), boleh menyusul."
+for wajib in python3 git sqlite3 curl openssl rsync jq docker; do
+  command -v "$wajib" >/dev/null || { echo "❌ $wajib belum terpasang, ini wajib. Kirim pesan error di atas ke Claude."; exit 1; }
+done
+[ ${#GAGAL[@]} -eq 0 ] || echo "   ⚠️  Belum terpasang (tidak wajib, lanjut): ${GAGAL[*]}"
 if ! command -v node >/dev/null || [ "$(node -v | tr -d v | cut -d. -f1)" -lt 20 ]; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-get install -y -qq nodejs
 fi
