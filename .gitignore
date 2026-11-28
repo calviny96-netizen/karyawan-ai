@@ -16,3 +16,4 @@ rclone.conf
 __pycache__/
 *.pyc
 node_modules/
+API Notion/permintaan-cto.md
