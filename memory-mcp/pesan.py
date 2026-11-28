@@ -36,7 +36,9 @@ PANDUAN = (
     "sebut di balasan apa yang disimpan. cara kerja berulang → simpan_skill(arahan_pm=true). minta file → lampirkan "
     "file (files=[path]) atau link Drive. Minta PEKERJAAN BARU (prompt, continuous audit, SQL/database, laporan, "
     "dashboard, workflow, dll.) → JANGAN dikerjakan; jenis='pekerjaan_baru' (otomatis diberi info wajib kartu To Do "
-    "Notion). Tidak jelas → jenis='klarifikasi', tanya balik singkat.")
+    "Notion). Owner memutuskan atas kartu (oke/setuju, hold/tunda, lanjut, feedback revisi) → WAJIB nurut: "
+    "tugas_putuskan(record_id, keputusan, pesan_id) dulu, baru balas_pm jenis='arahan'. Tidak pernah ke Done tanpa "
+    "perintah owner. Tidak jelas → jenis='klarifikasi', tanya balik singkat.")
 
 
 def _env() -> dict:

@@ -175,6 +175,17 @@ TOOLS = [
                         "required": ["record_id", "files", "ringkasan"]},
     },
     {
+        "name": "tugas_putuskan",
+        "description": "Jalankan keputusan OWNER atas kartu Notion: done (PM bilang oke/setuju), hold (PM minta tunda), "
+                       "lanjut (PM minta lanjutkan kartu Hold), revisi (PM memberi feedback/koreksi). WAJIB dipakai "
+                       "bila owner memutuskan begitu, dan HANYA atas pesan owner (pesan_id dari pesan_pm). Jangan "
+                       "pernah memindah ke Done atas inisiatif sendiri.",
+        "inputSchema": {**S(record_id=STR, keputusan={"type": "string", "enum": ["done", "hold", "lanjut", "revisi"]},
+                             pesan_id={"type": "integer", "description": "ID pesan PM yang berisi keputusan"},
+                             catatan=STR),
+                        "required": ["record_id", "keputusan", "pesan_id"]},
+    },
+    {
         "name": "tugas_butuh_info",
         "description": "Pertanyaan yang MEMBLOKIR tugas Notion: lewat ask_pm (tidak tanya ulang), lalu status "
                        "→ Butuh Info. Untuk pertanyaan tidak memblokir, pakai ask_pm biasa.",
@@ -252,6 +263,9 @@ def _call_tool(mem: Memory, name: str, args: dict):
         return kantor.ambil(mem, mem.agent, args.get("record_id") or None)
     if name == "tugas_kumpulkan":
         return kantor.kumpulkan(mem, mem.agent, args["record_id"], list(args.get("files") or []), args["ringkasan"])
+    if name == "tugas_putuskan":
+        return kantor.putuskan(mem, mem.agent, args["record_id"], args["keputusan"], int(args["pesan_id"]),
+                               args.get("catatan", ""))
     if name == "tugas_butuh_info":
         return kantor.butuh_info(mem, mem.agent, args["record_id"], args["question"], args.get("context", ""),
                                  bool(args.get("force", False)), args.get("reason", ""))

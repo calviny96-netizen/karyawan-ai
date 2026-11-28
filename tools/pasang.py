@@ -250,27 +250,29 @@ def isi_templat(teks: str, ganti: dict) -> str:
     return teks
 
 
-MULAI_KUNCI, AKHIR_KUNCI = "<!-- KUNCI:aturan-komunikasi (dari bersama/aturan-komunikasi.md, jangan diedit di sini) -->", \
-    "<!-- /KUNCI:aturan-komunikasi -->"
+ATURAN_LAMA = ("   Status **Done** hanya dipindah PM — jangan pernah mencoba.",
+               "   Done, Hold, lanjut, dan revisi hanya atas keputusan owner: lihat **Aturan Kartu & Keputusan PM** (dikunci).")
 
 
 def kunci_aturan(sop: Path) -> bool:
-    """Pasang/segarkan blok Aturan Komunikasi bersama di SOP bot. True kalau isinya berubah."""
-    sumber = ROOT / "bersama" / "aturan-komunikasi.md"
-    if not sumber.exists() or not sop.exists():
+    """Pasang/segarkan semua blok bersama/aturan-*.md di SOP bot (dikunci, sama untuk semua bot). True kalau berubah."""
+    if not sop.exists():
         return False
-    blok = f"{MULAI_KUNCI}\n{sumber.read_text().strip()}\n{AKHIR_KUNCI}"
-    teks = sop.read_text()
-    if MULAI_KUNCI.split(" ")[1] in teks and AKHIR_KUNCI in teks:
-        a = teks.index("<!-- KUNCI:aturan-komunikasi")
-        b = teks.index(AKHIR_KUNCI) + len(AKHIR_KUNCI)
-        baru = teks[:a] + blok + teks[b:]
-    elif "\n## Gaya bicara" in teks:
-        baru = teks.replace("\n## Gaya bicara", f"\n{blok}\n\n## Gaya bicara", 1)
-    else:
-        baru = teks.rstrip() + "\n\n" + blok + "\n"
-    if baru != teks:
-        sop.write_text(baru)
+    teks = asli = sop.read_text().replace(*ATURAN_LAMA)
+    for sumber in sorted((ROOT / "bersama").glob("aturan-*.md")):
+        nama = sumber.stem
+        mulai = f"<!-- KUNCI:{nama} (dari bersama/{sumber.name}, jangan diedit di sini) -->"
+        akhir = f"<!-- /KUNCI:{nama} -->"
+        blok = f"{mulai}\n{sumber.read_text().strip()}\n{akhir}"
+        if f"<!-- KUNCI:{nama} " in teks and akhir in teks:
+            i, j = teks.index(f"<!-- KUNCI:{nama} "), teks.index(akhir) + len(akhir)
+            teks = teks[:i] + blok + teks[j:]
+        elif "\n## Gaya bicara" in teks:
+            teks = teks.replace("\n## Gaya bicara", f"\n{blok}\n\n## Gaya bicara", 1)
+        else:
+            teks = teks.rstrip() + "\n\n" + blok + "\n"
+    if teks != sop.read_text():
+        sop.write_text(teks)
         return True
     return False
 
@@ -296,8 +298,8 @@ def buat_agen(d: dict) -> list[str]:
         if not sop.exists():
             sop.write_text(isi_templat((T / "SOP.md").read_text(), g))
             hasil.append(str(sop.relative_to(ROOT)))
-        if kunci_aturan(sop):  # selalu, juga untuk SOP lama: aturan komunikasi dikunci untuk semua bot
-            hasil.append(f"{sop.relative_to(ROOT)} (aturan komunikasi)")
+        if kunci_aturan(sop):  # selalu, juga untuk SOP lama: bersama/aturan-*.md dikunci untuk semua bot
+            hasil.append(f"{sop.relative_to(ROOT)} (aturan bersama diperbarui)")
         if a["runtime"] == "claude":
             (folder / ".claude").mkdir(exist_ok=True)
             for src, dst in (("mcp.json", folder / ".mcp.json"), ("claude-settings.json", folder / ".claude" / "settings.json")):

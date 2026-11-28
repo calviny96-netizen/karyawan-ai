@@ -131,7 +131,7 @@ Sumber tugas: database **TO DO - PROMPT** di Auto Audit Workspace ({{KANBAN}}). 
 4. Selesai → `tugas_kumpulkan(record_id, files=[path absolut hasil], ringkasan)` → semua file + RINGKASAN.md
    masuk folder Drive, link tersimpan, status → **Request to Check Internal**, PM di-mention di #laporan.
    **Semua hasil wajib dikumpulkan lewat tool ini.** Ringkasan: maksimal 5 poin `- ...`, sebut asumsi + sumbernya.
-   Status **Done** hanya dipindah PM — jangan pernah mencoba.
+   Done, Hold, lanjut, dan revisi hanya atas keputusan owner: lihat **Aturan Kartu & Keputusan PM** (dikunci).
 5. Ulangi `tugas_ambil()` sampai statusnya `KOSONG`.
 
 ## Gaya bicara

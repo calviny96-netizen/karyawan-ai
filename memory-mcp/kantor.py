@@ -132,15 +132,16 @@ class Notion:
             raise NotionError(403, "bukan_tugasmu", f"Tugas {rec.get('task_ref')} {sebab}")
         return rec
 
-    def update(self, rid: str, fields: dict) -> dict:
-        if str(fields.get(self.k["status"], "")).strip().lower() == "done":
-            raise NotionError(403, "khusus_pm", "Status Done hanya boleh dipindah oleh PM.")
+    def update(self, rid: str, fields: dict, izin_pm: bool = False) -> dict:
+        # Done TIDAK PERNAH otomatis: hanya lewat putuskan() dengan perintah eksplisit owner (izin_pm=True).
+        if not izin_pm and str(fields.get(self.k["status"], "")).strip().lower() == "done":
+            raise NotionError(403, "khusus_pm", "Status Done hanya atas perintah PM: pakai tugas_putuskan(keputusan='done').")
         return self.rpc("records.update", {"id": rid, "fields": {k: v for k, v in fields.items() if k}})
 
-    def set_status(self, rid: str, key: str, extra: dict | None = None) -> str | None:
+    def set_status(self, rid: str, key: str, extra: dict | None = None, izin_pm: bool = False) -> str | None:
         """Ubah status; jika API menolak perpindahan, field lain tetap disimpan. Return pesan gagal/None."""
         try:
-            self.update(rid, {self.k["status"]: self.st[key], **(extra or {})})
+            self.update(rid, {self.k["status"]: self.st[key], **(extra or {})}, izin_pm=izin_pm)
             return None
         except NotionError as e:
             if e.code != "invalid_transition":
@@ -339,3 +340,62 @@ def butuh_info(mem, agent: str, record_id: str, pertanyaan: str, konteks: str = 
         res["instruksi"] = ("Tugas DIBLOKIR sampai PM menjawab di Discord. Berhenti mengerjakan tugas ini. "
                             "Jika masih ada To Do lain, kerjakan itu dulu; jika tidak, selesai dan tunggu.")
     return res
+
+
+# ── Keputusan PM atas kartu: Done / Hold / lanjut / revisi ─────────────────────────────────────────────────────
+# Agen tidak pernah memindah ke Done atas inisiatif sendiri, tapi WAJIB nurut bila owner bilang oke/hold/lanjut/revisi.
+KEPUTUSAN = {"done": ("done", ("selesai",)),
+             "hold": ("tahan", ("todo", "jalan", "selesai", "revisi")),
+             "lanjut": ("todo", ("tahan",)),
+             "revisi": ("revisi", ("selesai",))}
+
+
+def putuskan(mem, agent: str, record_id: str, keputusan: str, pesan_id: int, catatan: str = "") -> dict:
+    keputusan = (keputusan or "").strip().lower()
+    if keputusan not in KEPUTUSAN:
+        raise ValueError(f"keputusan harus salah satu dari: {', '.join(KEPUTUSAN)}")
+    row = mem.get_pm_message(int(pesan_id))
+    if not row or row["agent"] != agent:
+        raise PermissionError(f"Pesan {pesan_id} tidak ada atau bukan untukmu.")
+    owner = instansi.owner_ids()
+    if row.get("dari_bot") or (row.get("author_id") and owner and row["author_id"] not in owner):
+        raise PermissionError("Keputusan Done/Hold/revisi hanya dari ownermu, bukan dari bot atau orang lain.")
+    n = Notion(agent)
+    rec = n.get(record_id)
+    ref = rec.get("task_ref") or rec["id"][:8]
+    teks = f"{row.get('content', '')}\n{row.get('konteks', '')}".lower()
+    tujuan, dari = KEPUTUSAN[keputusan]
+    label = n.st[tujuan]
+    if ref.lower() not in teks:
+        return {"status": "KONFIRMASI_DULU", "task_ref": ref,
+                "instruksi": f"Pesan PM tidak menyebut {ref} dan bukan balasan ke laporannya. Jangan pindahkan dulu. "
+                             f"Balas singkat: '{ref} ya bos, aku pindah ke {label}?' lalu tunggu jawabannya."}
+    sekarang = str(n.field(rec, "status") or "")
+    boleh = [n.st[k] for k in dari]
+    if sekarang.lower() not in [b.lower() for b in boleh]:
+        return {"status": "TIDAK_SESUAI", "task_ref": ref, "status_sekarang": sekarang,
+                "instruksi": f"{ref} sedang {sekarang}, jadi tidak bisa langsung ke {label} "
+                             f"(hanya dari {', '.join(boleh)}). Sampaikan ke PM dan tanya maunya bagaimana."}
+    gagal = n.set_status(rec["id"], tujuan, izin_pm=(keputusan == "done"))
+    lanjut = None
+    if not gagal and keputusan == "revisi":
+        lanjut = n.set_status(rec["id"], "jalan")  # Revision → In progress: langsung dikerjakan lagi
+    if gagal:
+        return {"status": "DITOLAK_NOTION", "task_ref": ref, "pesan": gagal,
+                "instruksi": f"Token Notion belum diizinkan memindah {sekarang} → {label} (menunggu CTO). "
+                             f"Kabari PM singkat bahwa {ref} perlu dipindah manual dulu."}
+    if keputusan == "revisi":
+        mem.db.execute("UPDATE tasks SET status='in_progress', outcome='revisi', updated_at=datetime('now') "
+                       "WHERE task_ref=?", (ref,))
+        mem.db.commit()
+    mem.log_event(f"{ref}: {sekarang} → {label} atas perintah PM (pesan #{pesan_id}: {row.get('content', '')[:150]})"
+                  + (f" · {catatan}" if catatan else ""), task_ref=ref, kind="keputusan_pm")
+    instruksi = {
+        "done": "Kartu sudah Done atas persetujuan PM. Balas singkat bahwa sudah dipindah.",
+        "hold": "Kartu ditunda. Berhenti mengerjakannya sampai PM bilang lanjut. Balas singkat bahwa sudah di-hold.",
+        "lanjut": "Kartu kembali ke To Do. Ambil lagi dengan tugas_ambil sesuai prioritas.",
+        "revisi": ("Baca feedback PM (isi + konteks pesan), simpan pelajarannya dengan record_lesson, kerjakan versi "
+                   "berikutnya, lalu tugas_kumpulkan lagi." +
+                   (f" Catatan: status masih {label} karena {lanjut}" if lanjut else "")),
+    }[keputusan]
+    return {"status": "OK", "task_ref": ref, "dari": sekarang, "ke": label, "instruksi": instruksi}

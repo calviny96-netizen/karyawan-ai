@@ -149,6 +149,35 @@ try:
 except kantor.NotionError as e:
     check("budi tidak bisa ambil tugas Rina", e.code == "bukan_tugasmu")
 
+# ── keputusan PM: done / hold / lanjut / revisi ──
+ALLOWED |= {("request to check internal", "hold"), ("hold", "to do"), ("request to check internal", "revision"),
+            ("revision", "in progress")}
+def pm(isi, konteks="", bot=False):
+    r = rina.record_pm_message("rina", "c1", "laporan", f"m{len(isi)}{konteks[:3]}{bot}", "Calvin", isi, konteks, [], "",
+                               dari_bot=bot, author_id="b1" if bot else "")
+    return r["id"] if isinstance(r, dict) and "id" in r else rina.db.execute("SELECT max(id) FROM pm_messages").fetchone()[0]
+p1 = kantor.putuskan(rina, "rina", "a3", "done", pm("oke mantap"))
+check("'oke' tanpa menyebut kartu → konfirmasi dulu, tidak dipindah",
+      p1["status"] == "KONFIRMASI_DULU" and RECS["a3"]["fields"]["Status"] == "Request to Check Internal", p1)
+p2 = kantor.putuskan(rina, "rina", "a3", "done", pm("oke mantap", konteks="📝 Laporan Rina untuk **PR-3**"))
+check("'oke' sebagai balasan laporan PR-3 → Done", p2["status"] == "OK" and RECS["a3"]["fields"]["Status"] == "Done", p2)
+try:
+    kantor.putuskan(rina, "rina", "a3", "done", pm("PR-3 oke", bot=True))
+    check("bot lain tidak bisa memerintah Done", False)
+except PermissionError:
+    check("bot lain tidak bisa memerintah Done", True)
+RECS["a1"]["fields"]["Status"] = "Request to Check Internal"
+p3 = kantor.putuskan(rina, "rina", "a1", "hold", pm("PR-1 hold dulu ya"))
+check("PM bilang hold → Hold", p3["status"] == "OK" and RECS["a1"]["fields"]["Status"] == "Hold", p3)
+p4 = kantor.putuskan(rina, "rina", "a1", "lanjut", pm("PR-1 lanjut"))
+check("PM bilang lanjut → To Do", p4["status"] == "OK" and RECS["a1"]["fields"]["Status"] == "To Do", p4)
+RECS["a1"]["fields"]["Status"] = "Request to Check Internal"
+p5 = kantor.putuskan(rina, "rina", "a1", "revisi", pm("PR-1 judulnya kurang tegas, revisi ya"))
+check("feedback PM → Revision lalu langsung In progress", p5["status"] == "OK"
+      and RECS["a1"]["fields"]["Status"] == "In progress", p5)
+p6 = kantor.putuskan(rina, "rina", "a1", "done", pm("PR-1 oke"))
+check("Done hanya dari Request to Check Internal", p6["status"] == "TIDAK_SESUAI", p6)
+
 import shutil  # noqa: E402
 for ref in ("PR-1", "PR-2", "PR-3"):
     shutil.rmtree(kantor.ROOT / "karyawan" / "rina" / "workspace" / ref, ignore_errors=True)

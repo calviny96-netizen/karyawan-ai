@@ -21,6 +21,8 @@ Setiap anggota tim menjalankan Kantor AI di laptopnya sendiri, dengan bot milikn
 - **Gaya komunikasi dikunci untuk semua bot** (`bersama/aturan-komunikasi.md`): singkat, hasil dulu, tanpa heading/
   backtick/Label: Nilai, bold maks 2, di bawah 35 detik baca. Dipasang ke SOP tiap bot saat pasang/pull-github, dan
   pesan yang melanggar ditolak sebelum terkirim.
+- **Done hanya atas keputusan owner** (`bersama/aturan-kartu.md`): bot tidak pernah memindah ke Done sendiri, tapi
+  wajib nurut kalau owner bilang oke (Done), hold (Hold), lanjut, atau memberi feedback (langsung revisi).
 - **Maksimal 5 bot per laptop.**
 - **Token Notion:** satu integration per anggota dari CTO.
 
