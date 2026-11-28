@@ -33,6 +33,11 @@ sys.path.insert(0, str(ROOT / "memory-mcp"))
 from memory_core import Memory  # noqa: E402
 import instansi  # noqa: E402
 
+
+def log(*a) -> None:
+    """Baris log bercap waktu (dipakai tools/cek_kantor.py untuk memisahkan error baru dari yang lama)."""
+    print(time.strftime("[%Y-%m-%d %H:%M:%S]"), *a, flush=True)
+
 API = "https://discord.com/api/v10"
 STATE = ROOT / "data" / "listener_state.json"
 POLL_SECONDS = 10
@@ -132,7 +137,7 @@ def wake_agent(env: dict, agent: str, reason: str) -> bool:
         urllib.request.urlopen(req, timeout=20).read()
         return True
     except Exception as e:  # jangan sampai listener mati karena webhook
-        print("⚠️  webhook", agent, repr(e), flush=True)
+        log("⚠️  webhook", agent, repr(e))
         return False
 
 
@@ -291,8 +296,9 @@ def run(once: bool = False):
         if cid not in last:  # channel baru: mulai dari sekarang, jangan proses riwayat lama
             latest = dc.messages_after(cid, None)
             last[cid] = latest[-1]["id"] if latest else "0"
-            print(f"▶️  mulai mendengarkan #{name} dari pesan", last[cid], flush=True)
+            log(f"▶️  mulai mendengarkan #{name} dari pesan", last[cid])
     STATE.write_text(json.dumps({"channels": last}))
+    log(f"🟢 listener menyala, memantau {len(channels)} channel")
 
     while True:
         for cid, name in channels.items():
@@ -302,11 +308,11 @@ def run(once: bool = False):
                     if not done:
                         done = handle_mention(m, mem, dc, cid, name, cfg, agent_ids, wake=wake)
                     if done:
-                        print("💾", done, flush=True)
+                        log("💾", done)
                     last[cid] = m["id"]
                     STATE.write_text(json.dumps({"channels": last}))
             except Exception as e:  # jaringan putus dsb. → coba lagi nanti
-                print("⚠️ ", name, repr(e), flush=True)
+                log("⚠️ ", name, repr(e))
         if once:
             return
         time.sleep(POLL_SECONDS)

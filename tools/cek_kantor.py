@@ -155,10 +155,18 @@ def cek_listener():
         lapor("ok" if hidup else "gagal", "Listener jalan." if hidup else "Listener mati. Jalankan ~nyalakan-kantor.command")
     log = ROOT / "data" / "log" / "listener.log"
     if log.exists():
-        baris = log.read_text(errors="ignore").splitlines()[-200:]
-        galat = [b for b in baris[-30:] if "⚠️" in b or "Error" in b or "Traceback" in b]
-        lapor("ok" if len(galat) < 5 else "peringatan", "Log listener bersih." if len(galat) < 5 else
-              f"Ada {len(galat)} error di 30 baris terakhir log, contohnya: {galat[-1][:120]}")
+        import re
+        import time as _t
+        batas = _t.strftime("[%Y-%m-%d %H:%M:%S]", _t.localtime(_t.time() - 30 * 60))
+        baris = log.read_text(errors="ignore").splitlines()[-500:]
+        baru = [b for b in baris if re.match(r"\[\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\]", b) and b[:21] >= batas]
+        galat = [b for b in baru if "⚠️" in b or "Error" in b or "Traceback" in b]
+        if not baru:
+            lapor("ok", "Belum ada catatan baru di log 30 menit terakhir (error lama dari Mac diabaikan).")
+        elif len(galat) * 2 > len(baru):
+            lapor("peringatan", f"{len(galat)} dari {len(baru)} catatan 30 menit terakhir berupa error, contohnya: {galat[-1][22:140]}")
+        else:
+            lapor("ok", f"Log 30 menit terakhir normal ({len(galat)} error sementara dari {len(baru)} catatan).")
 
 
 @bagian("6. Bot Discord, Notion, Google Drive")
