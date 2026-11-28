@@ -150,7 +150,7 @@ except kantor.NotionError as e:
     check("budi tidak bisa ambil tugas Rina", e.code == "bukan_tugasmu")
 
 # ── keputusan PM: done / hold / lanjut / revisi ──
-ALLOWED |= {("request to check internal", "hold"), ("hold", "to do"), ("request to check internal", "revision"),
+ALLOWED |= {("request to check internal", "hold"), ("request to check internal", "revision"),
             ("revision", "in progress")}
 def pm(isi, konteks="", bot=False):
     r = rina.record_pm_message("rina", "c1", "laporan", f"m{len(isi)}{konteks[:3]}{bot}", "Calvin", isi, konteks, [], "",
@@ -170,7 +170,7 @@ RECS["a1"]["fields"]["Status"] = "Request to Check Internal"
 p3 = kantor.putuskan(rina, "rina", "a1", "hold", pm("PR-1 hold dulu ya"))
 check("PM bilang hold → Hold", p3["status"] == "OK" and RECS["a1"]["fields"]["Status"] == "Hold", p3)
 p4 = kantor.putuskan(rina, "rina", "a1", "lanjut", pm("PR-1 lanjut"))
-check("PM bilang lanjut → To Do", p4["status"] == "OK" and RECS["a1"]["fields"]["Status"] == "To Do", p4)
+check("PM bilang lanjut → In progress", p4["status"] == "OK" and RECS["a1"]["fields"]["Status"] == "In progress", p4)
 RECS["a1"]["fields"]["Status"] = "Request to Check Internal"
 p5 = kantor.putuskan(rina, "rina", "a1", "revisi", pm("PR-1 judulnya kurang tegas, revisi ya"))
 check("feedback PM → Revision lalu langsung In progress", p5["status"] == "OK"

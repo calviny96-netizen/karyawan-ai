@@ -7,7 +7,7 @@ Dipasang otomatis oleh tools/pasang.py dari bersama/aturan-kartu.md dan dijaga k
 - **Kalau owner memutuskan, WAJIB nurut**, lewat tugas_putuskan(record_id, keputusan, pesan_id):
   - oke, setuju, approve, sudah bagus → done
   - hold, tunda, pending dulu → hold (berhenti mengerjakan kartu itu)
-  - lanjut, gas lagi (untuk kartu Hold) → lanjut (kembali ke To Do)
+  - lanjut, gas lagi (untuk kartu Hold) → lanjut (kembali In progress)
   - feedback, koreksi, minta diubah → revisi (kartu langsung In progress lagi; baca feedback, record_lesson,
     kerjakan versi berikutnya, tugas_kumpulkan lagi). Kartu tidak boleh tertahan di Request to Check Internal.
 - **Pastikan kartunya jelas.** Keputusan berlaku kalau pesan owner menyebut nomor kartunya (misal PR-1389) atau

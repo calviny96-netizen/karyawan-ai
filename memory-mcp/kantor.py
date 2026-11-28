@@ -346,7 +346,7 @@ def butuh_info(mem, agent: str, record_id: str, pertanyaan: str, konteks: str = 
 # Agen tidak pernah memindah ke Done atas inisiatif sendiri, tapi WAJIB nurut bila owner bilang oke/hold/lanjut/revisi.
 KEPUTUSAN = {"done": ("done", ("selesai",)),
              "hold": ("tahan", ("todo", "jalan", "selesai", "revisi")),
-             "lanjut": ("todo", ("tahan",)),
+             "lanjut": ("jalan", ("tahan",)),  # Workspace: Hold → In progress (Hold → To Do belum dibuka)
              "revisi": ("revisi", ("selesai",))}
 
 
@@ -393,7 +393,7 @@ def putuskan(mem, agent: str, record_id: str, keputusan: str, pesan_id: int, cat
     instruksi = {
         "done": "Kartu sudah Done atas persetujuan PM. Balas singkat bahwa sudah dipindah.",
         "hold": "Kartu ditunda. Berhenti mengerjakannya sampai PM bilang lanjut. Balas singkat bahwa sudah di-hold.",
-        "lanjut": "Kartu kembali ke To Do. Ambil lagi dengan tugas_ambil sesuai prioritas.",
+        "lanjut": "Kartu kembali In progress. Lanjutkan dengan tugas_ambil(record_id).",
         "revisi": ("Baca feedback PM (isi + konteks pesan), simpan pelajarannya dengan record_lesson, kerjakan versi "
                    "berikutnya, lalu tugas_kumpulkan lagi." +
                    (f" Catatan: status masih {label} karena {lanjut}" if lanjut else "")),
