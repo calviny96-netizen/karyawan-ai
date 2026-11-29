@@ -94,7 +94,7 @@ def assigned_by() -> dict | None:
 
 def env() -> dict:
     out = {}
-    p = ROOT / ".env"
+    p = Path(os.environ.get("KANTOR_ENV_FILE") or ROOT / ".env")  # tes: arahkan ke file tiruan
     if p.exists():
         for line in p.read_text().splitlines():
             if "=" in line and not line.strip().startswith("#"):

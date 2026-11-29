@@ -41,7 +41,7 @@ DISCORD = []
 fake = types.ModuleType("send")
 fake.send = lambda agent, channel, content: DISCORD.append((agent, channel, content)) or {"id": str(len(DISCORD))}
 sys.modules["send"] = fake
-os.environ["RINA_BOT_TOKEN"] = "x"  # bot server yang meneruskan pesan
+(TMP / "tanpa.env").write_text("RINA_BOT_TOKEN=x\n")  # bot server (tiruan) yang meneruskan pesan
 
 TOK = {"tok-rina": RINA, "tok-rusdi": RUSDI}
 USERS = [{"id": RINA, "name": "Rina-Karyawan AI", "username": "rina", "account_type": "bot"},
