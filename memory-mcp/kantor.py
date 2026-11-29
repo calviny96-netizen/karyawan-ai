@@ -506,10 +506,13 @@ KEPUTUSAN = {"done": ("done", ("selesai",)),
 
 def _permalink(row: dict) -> str | None:
     """Permalink pesan Discord (bukti perintah owner untuk Done/Hold)."""
-    try:
-        guild = json.loads((ROOT / "data" / "discord.json").read_text()).get("guild_id") or env().get("DISCORD_GUILD_ID")
-    except Exception:
-        guild = env().get("DISCORD_GUILD_ID")
+    guild = os.environ.get("KANTOR_DISCORD_GUILD")  # tes
+    if not guild:
+        try:
+            guild = json.loads((ROOT / "data" / "discord.json").read_text()).get("guild_id")
+        except Exception:
+            guild = None
+    guild = guild or instansi.env().get("DISCORD_GUILD_ID")
     if guild and row.get("channel_id") and row.get("message_id") and str(row["message_id"]).isdigit():
         return f"https://discord.com/channels/{guild}/{row['channel_id']}/{row['message_id']}"
     return None

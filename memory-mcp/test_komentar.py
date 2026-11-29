@@ -29,7 +29,7 @@ RUSDI, FAIZ = "fad9ccc8-bb89-4dd9-9b62-cfbdb8e42256", "999802c0-f882-4be3-96aa-6
              {"slug": "budi", "nama": "Budi", "runtime": "codex", "notion_handled_by": "Budi-Karyawan AI",
               "notion_person_id": BUDI}],
     "notion": {"assigned_by": {"nama": "Devina", "username": "devina", "person_id": DEVINA}}}))
-os.environ.update(KANTOR_ENV_FILE=str(TMP / "tanpa.env"), KANTOR_INSTANSI=str(TMP / "instansi.json"), KARYAWAN_DISCORD="0", KARYAWAN_DB=str(TMP / "t.db"),
+os.environ.update(KANTOR_DISCORD_GUILD="999", KANTOR_ENV_FILE=str(TMP / "tanpa.env"), KANTOR_INSTANSI=str(TMP / "instansi.json"), KARYAWAN_DISCORD="0", KARYAWAN_DB=str(TMP / "t.db"),
                   KANTOR_DRIVE_DIR=str(TMP / "drive"), NOTION_RINA_TOKEN="tok-rina", NOTION_BUDI_TOKEN="tok-budi")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "discord"))

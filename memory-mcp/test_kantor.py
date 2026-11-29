@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 TMP = Path(tempfile.mkdtemp(prefix="kantor-test-"))
-os.environ.update(KANTOR_ENV_FILE=str(TMP / "tanpa.env"), KANTOR_INSTANSI=str(TMP / "tanpa-kunci.json"), KARYAWAN_DISCORD="0", KARYAWAN_DB=str(TMP / "t.db"), KANTOR_DRIVE_DIR=str(TMP / "drive"),
+os.environ.update(KANTOR_DISCORD_GUILD="999", KANTOR_ENV_FILE=str(TMP / "tanpa.env"), KANTOR_INSTANSI=str(TMP / "tanpa-kunci.json"), KARYAWAN_DISCORD="0", KARYAWAN_DB=str(TMP / "t.db"), KANTOR_DRIVE_DIR=str(TMP / "drive"),
                   NOTION_RINA_TOKEN="tok-rina", NOTION_BUDI_TOKEN="tok-budi")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kantor  # noqa: E402
