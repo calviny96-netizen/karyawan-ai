@@ -292,6 +292,22 @@ def kunci_aturan(sop: Path) -> bool:
     return False
 
 
+def blok_laptop(sop: Path, g: dict) -> bool:
+    """Bot di laptop karyawan: sisipkan/segarkan blok MODE LAPTOP (tanpa Discord) tepat di bawah judul SOP."""
+    mulai, akhir = "<!-- KUNCI:mode-laptop -->", "<!-- /KUNCI:mode-laptop -->"
+    blok = f"{mulai}\n{isi_templat((ROOT / 'templat' / 'agen' / 'MODE-LAPTOP.md').read_text().strip(), g)}\n{akhir}"
+    teks = sop.read_text()
+    if mulai in teks and akhir in teks:
+        baru = teks[:teks.index(mulai)] + blok + teks[teks.index(akhir) + len(akhir):]
+    else:
+        baris = teks.split("\n", 1)
+        baru = baris[0] + "\n\n" + blok + "\n" + (baris[1] if len(baris) > 1 else "")
+    if baru != teks:
+        sop.write_text(baru)
+        return True
+    return False
+
+
 def izinkan_tool_codex(cfg: Path) -> list[str]:
     """Codex minta izin per tool MCP: pastikan SEMUA tool ingatan kantor (termasuk tool baru dari pull-github)
     berstatus approve, supaya bot tidak macet menunggu persetujuan."""
@@ -325,6 +341,8 @@ def buat_agen(d: dict) -> list[str]:
         if not sop.exists():
             sop.write_text(isi_templat((T / "SOP.md").read_text(), g))
             hasil.append(str(sop.relative_to(ROOT)))
+        if d.get("mode") == "laptop" and blok_laptop(sop, g):
+            hasil.append(f"{sop.relative_to(ROOT)} (mode laptop)")
         if kunci_aturan(sop):  # selalu, juga untuk SOP lama: bersama/aturan-*.md dikunci untuk semua bot
             hasil.append(f"{sop.relative_to(ROOT)} (aturan bersama diperbarui)")
         if a["runtime"] == "claude":

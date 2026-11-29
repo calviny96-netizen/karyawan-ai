@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Hub kantor (jalan di SERVER): pintu untuk bot yang bekerja di laptop karyawan (mis. Rusdi di laptop Faiz).
+"""Hub kantor (jalan di SERVER, tanpa Discord: bot laptop bicara lewat komentar Notion): pintu untuk bot yang bekerja di laptop karyawan (mis. Rusdi di laptop Faiz).
 
 Laptop karyawan hanya memegang T3 + akun AI-nya + token Notion bot-nya. Lewat Hub (dengan "kode kantor") ia:
-  • mengirim pesan ke Discord        POST /v1/discord        {channel, isi}
   • menaruh hasil kerja di Drive     POST /v1/drive/folder   {nama} · POST /v1/drive/upload (isi file mentah)
   • melapor masih hidup (tiap menit) POST /v1/detak
   • mendaftar saat dipasang          POST /v1/daftar         {notion_token, t3_webhook}
@@ -136,22 +135,6 @@ def drive(b: dict) -> "kantor.Drive":
         d.parent = fid
         ubah_bot(b["slug"], drive_folder=fid)
     return d
-
-
-def discord(b: dict, channel: str, isi: str) -> str | None:
-    """Pesan bot remote ke Discord lewat bot kantor di server (bot remote tidak punya token Discord)."""
-    sys.path.insert(0, str(ROOT / "discord"))
-    from send import send  # type: ignore
-    import instansi
-    pengirim = next((a["slug"] for a in instansi.agen() if instansi.bot_token(a["slug"])), None)
-    if not pengirim:
-        raise RuntimeError("Server belum punya bot Discord untuk meneruskan pesan")
-    o = b.get("owner") or {}
-    panggil = f"<@{o['discord_id']}>" if o.get("discord_id") else o.get("nama", "")
-    for k in ("{CEO}", "{OWNER}"):
-        isi = isi.replace(k, panggil)
-    isi = f"🤖 **{b['nama']}** (laptop {o.get('nama', '?')}): {isi}"[:1990]
-    return send(pengirim, channel, isi).get("id")
 
 
 def bangunkan(b: dict, alasan: str) -> bool:
@@ -388,9 +371,6 @@ class H(BaseHTTPRequestHandler):
             if p == "/v1/webhook":
                 ubah_bot(b["slug"], t3_webhook=str(body.get("t3_webhook", "")).strip())
                 return self.kirim(200, {"ok": True})
-            if p == "/v1/discord":
-                return self.kirim(200, {"ok": True, "id": discord(b, str(body.get("channel") or "laporan"),
-                                                                  str(body.get("isi") or ""))})
             if p == "/v1/drive/folder":
                 return self.kirim(200, {"ok": True, "link": drive(b).folder(str(body["nama"])[:100])})
             self.salah(404, "tidak ada")

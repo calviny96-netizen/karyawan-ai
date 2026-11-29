@@ -207,10 +207,7 @@ klien.panggil("/v1/webhook", {"t3_webhook": WEBHOOK})
 cek("daftar: profil bot kembali ke laptop", prof["slug"] == "rusdi" and prof["owner"]["nama"] == "Faiz", prof)
 
 # ── 3. Discord & Drive lewat server ──
-klien.discord("laporan", "📝 hasil PR-1500 sudah siap {CEO}")
-cek("Discord: diteruskan bot server dengan label Rusdi (laptop Faiz)",
-    DISCORD and DISCORD[-1][1] == "laporan" and DISCORD[-1][2].startswith("🤖 **Rusdi** (laptop Faiz)")
-    and "{CEO}" not in DISCORD[-1][2], DISCORD[-1:])
+cek("Discord tidak dipakai bot laptop", not hasattr(klien, "discord"))
 link = klien.drive_folder("PR-1500")
 f = TMP / "laptop" / "hasil.md"
 f.parent.mkdir()

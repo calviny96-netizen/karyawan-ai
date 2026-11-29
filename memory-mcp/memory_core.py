@@ -195,9 +195,8 @@ class Memory:
             return None
         try:
             import kantor
-            h = kantor.hub()
-            if h:  # bot di laptop karyawan: tidak punya token Discord, dititipkan ke server
-                return h.discord(channel, content)
+            if kantor.hub():  # bot di laptop karyawan: tanpa Discord, semua percakapan lewat komentar Notion
+                return None
         except Exception as e:
             self.last_discord_error = repr(e)
             return None

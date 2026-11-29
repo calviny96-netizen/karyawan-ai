@@ -63,10 +63,6 @@ def panggil(path: str, body: dict | None = None, data: bytes | None = None, head
         raise HubError(f"Server kantor tidak terjangkau (internet putus?): {ex}") from None
 
 
-def discord(channel: str, isi: str) -> str | None:
-    return panggil("/v1/discord", {"channel": channel, "isi": isi}).get("id")
-
-
 def drive_folder(nama: str) -> str:
     return panggil("/v1/drive/folder", {"nama": nama})["link"]
 
