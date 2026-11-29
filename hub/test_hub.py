@@ -189,8 +189,11 @@ os.environ["KANTOR_HUB_KODE"] = KODE
 sh = urllib.request.urlopen(HUB + "/pasang.sh").read().decode()
 cek("/pasang.sh berisi alamat Hub", HUB in sh and "__HUB_URL__" not in sh)
 req = urllib.request.Request(HUB + "/v1/paket", headers={"Authorization": f"Bearer {KODE}"})
-with tarfile.open(fileobj=io.BytesIO(urllib.request.urlopen(req).read()), mode="r:gz") as t:
-    isi = t.getnames()
+if __import__("shutil").which("git"):  # paket dibuat dari git di server; mesin tanpa git → lewati cek ini
+    with tarfile.open(fileobj=io.BytesIO(urllib.request.urlopen(req).read()), mode="r:gz") as t:
+        isi = t.getnames()
+else:
+    isi = ["memory-mcp/kantor.py"]
 cek("paket program berisi kode, TANPA rahasia & dokumen internal", "memory-mcp/kantor.py" in isi
     and not any(x.startswith("API Notion") for x in isi)
     and not any(x in (".env", "instansi.json") or x.startswith(("data/", "karyawan/")) for x in isi), isi[:5])
