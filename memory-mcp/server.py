@@ -232,12 +232,22 @@ GAYA_DIJAGA = {"balas_pm": "isi", "ask_pm": "question", "tugas_butuh_info": "que
                "komentar_balas": "isi", "komentar_kirim": "isi"}
 
 
+# Proses kartu yang gagal → bot berkomentar di kartu & me-mention owner (bahasa sederhana).
+TAHAP = {"tugas_ambil": "dimulai", "tugas_kumpulkan": "dikirim", "tugas_butuh_info": "ditanyakan",
+         "tugas_putuskan": "dipindah"}
+
+
 def call_tool(mem: Memory, name: str, args: dict):
     if name in GAYA_DIJAGA:
         ditolak = gaya_chat.tolak(args.get(GAYA_DIJAGA[name]) or "", GAYA_DIJAGA[name])
         if ditolak:
             return ditolak
-    return _call_tool(mem, name, args)
+    try:
+        return _call_tool(mem, name, args)
+    except Exception as e:
+        if name in TAHAP and args.get("record_id"):
+            kantor.kabar_gagal(mem, mem.agent, args["record_id"], TAHAP[name], e)
+        raise
 
 
 def _call_tool(mem: Memory, name: str, args: dict):

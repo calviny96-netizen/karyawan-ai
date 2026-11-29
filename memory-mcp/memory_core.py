@@ -194,6 +194,14 @@ class Memory:
         if not self.discord_enabled or self.agent not in _slugs_agen():
             return None
         try:
+            import kantor
+            h = kantor.hub()
+            if h:  # bot di laptop karyawan: tidak punya token Discord, dititipkan ke server
+                return h.discord(channel, content)
+        except Exception as e:
+            self.last_discord_error = repr(e)
+            return None
+        try:
             import sys as _sys
             _sys.path.insert(0, str(ROOT / "discord"))
             from send import send  # type: ignore

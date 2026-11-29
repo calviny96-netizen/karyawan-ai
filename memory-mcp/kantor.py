@@ -23,6 +23,14 @@ from pathlib import Path
 import instansi
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def hub():
+    """Klien Hub kantor (laptop karyawan: Discord & Drive dititipkan ke server). None kalau tidak dipakai."""
+    import sys
+    sys.path.insert(0, str(ROOT / "hub"))
+    import klien
+    return klien if klien.aktif() else None
 CFG = json.loads((ROOT / "kantor.json").read_text())
 
 
@@ -260,6 +268,7 @@ class Drive:
         self.parent = (instansi.cari(self.agent) or {}).get("drive_folder") or CFG["drive"]["folder_induk"].get(self.agent, "")
         self.remote = CFG["drive"]["rclone_remote"]
         self.local = e.get("KANTOR_DRIVE_DIR")  # mode tes: folder lokal
+        self.hub = None if self.local else hub()  # laptop karyawan: upload lewat server
 
     def _rc(self, *args) -> str:
         if not self.parent:
@@ -277,6 +286,8 @@ class Drive:
             p = Path(self.local) / self.agent / name
             p.mkdir(parents=True, exist_ok=True)
             return p.resolve().as_uri()
+        if self.hub:
+            return self.hub.drive_folder(name)
         self._rc("mkdir", f"{self.remote}:{name}")
         for item in json.loads(self._rc("lsjson", f"{self.remote}:", "--dirs-only")):
             if item.get("Name") == name and item.get("ID"):
@@ -289,7 +300,9 @@ class Drive:
             src = Path(raw).expanduser().resolve()
             if not src.exists():
                 raise FileNotFoundError(f"File tidak ada: {src}")
-            if self.local:
+            if self.hub:
+                self.hub.drive_upload(name, src)
+            elif self.local:
                 dst = Path(self.local) / self.agent / name / src.name
                 (shutil.copytree(src, dst, dirs_exist_ok=True) if src.is_dir() else shutil.copy2(src, dst))
             elif src.is_dir():
@@ -303,7 +316,7 @@ class Drive:
 # ───────────────────────── Alur kerja agen ─────────────────────────
 def _discord(mem, channel: str, text: str):
     try:
-        mem._notify_discord(channel, text)
+        mem._notify_discord(channel, text)  # laptop karyawan: diteruskan lewat Hub
     except Exception:
         pass
 
@@ -382,6 +395,55 @@ def _komentar_owner(mem, agent: str, n: Notion, rec: dict, isi: str, jenis: str,
     except Exception as e:
         mem.log_event(f"Komentar Notion gagal ({rec.get('task_ref')}): {e!r}", kind="notion_komentar")
         return None
+
+
+def alasan_gagal(err: Exception) -> str | None:
+    """Alasan sederhana untuk owner. None = kesalahan pemakaian tool oleh bot (tidak perlu dikabarkan)."""
+    import socket
+    if isinstance(err, (PermissionError, ValueError, KeyError, TypeError)):
+        return None
+    teks = str(err).lower()
+    if isinstance(err, (urllib.error.URLError, TimeoutError, ConnectionError, socket.timeout)) or "tidak terjangkau" in teks:
+        return "koneksi internet sedang putus"
+    if type(err).__name__ == "HubError":
+        return "server kantor sedang bermasalah"
+    if isinstance(err, NotionError):
+        if err.status >= 500 or err.status == 429:
+            return "Notion sedang sibuk atau bermasalah"
+        if err.code == "bukan_tugasmu":
+            return None
+        return "Notion menolak perubahan kartunya"
+    if "rclone" in teks or "drive" in teks:
+        return "hasil gagal diunggah ke Google Drive"
+    if isinstance(err, FileNotFoundError):
+        return "file hasilnya tidak ditemukan"
+    return "ada kendala teknis"
+
+
+def kabar_gagal(mem, agent: str, record_id: str, tahap: str, err: Exception) -> str | None:
+    """Proses gagal → bot berkomentar di kartu & me-mention owner dengan bahasa sederhana (maks sekali / 30 menit
+    per kartu per alasan). Return teks yang dikirim, atau None."""
+    alasan = alasan_gagal(err)
+    if not alasan or not record_id:
+        return None
+    mem.db.execute("CREATE TABLE IF NOT EXISTS kabar_gagal (record_id TEXT, alasan TEXT, at REAL)")
+    if mem.db.execute("SELECT 1 FROM kabar_gagal WHERE record_id=? AND alasan=? AND at>?",
+                      (record_id, alasan, time.time() - 1800)).fetchone():
+        return None
+    try:
+        n = Notion(agent)
+        rec = n.rpc("records.get", {"id": record_id})
+        ref = rec.get("task_ref") or "Kartu ini"
+        teks = f"{ref} gagal {tahap} karena {alasan}. Nanti dicoba lagi ya."
+        oid = (instansi.owner().get("notion_person_id") if (instansi.muat().get("mode") == "laptop") else None) \
+            or n.owner_id(rec)
+        n.komentar(record_id, (f"@[user:{oid}] " if oid else "") + teks)
+    except Exception:
+        return None  # kalau internet putus, komentar pun tidak terkirim; server yang mengabari (detak berhenti)
+    mem.db.execute("INSERT INTO kabar_gagal VALUES (?,?,?)", (record_id, alasan, time.time()))
+    mem.db.commit()
+    mem.log_event(f"Kabar gagal ke owner ({ref}): {teks} · {err!r}"[:500], task_ref=ref, kind="kabar_gagal")
+    return teks
 
 
 def kumpulkan(mem, agent: str, record_id: str, files: list[str], ringkasan: str) -> dict:

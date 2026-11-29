@@ -115,8 +115,10 @@ def cek_ingatan():
 
 @bagian("3. Tes otomatis")
 def cek_tes():
-    for t in ("test_gaya", "test_multiowner", "test_kantor", "test_pesan", "test_scenario"):
-        kode, out = sh(sys.executable, str(ROOT / "memory-mcp" / f"{t}.py"), timeout=120)
+    for t in ("test_gaya", "test_multiowner", "test_kantor", "test_pesan", "test_scenario", "test_komentar",
+              "../hub/test_hub"):
+        kode, out = sh(sys.executable, str(ROOT / "memory-mcp" / f"{t}.py"), timeout=300)
+        t = t.rsplit("/", 1)[-1]
         akhir = out.splitlines()[-1] if out else ""
         lapor("ok" if kode == 0 else "gagal", f"{t}: {akhir}" if kode == 0 else f"{t} gagal: {akhir[:160]}")
 
@@ -221,6 +223,30 @@ def cek_layanan():
               else f"Google Drive belum tersambung ({out[-120:]}). Jalankan: rclone config reconnect gdrive:")
 
 
+@bagian("6b. Hub untuk bot di laptop karyawan")
+def cek_hub():
+    data = ROOT / "data" / "hub.json"
+    if not data.exists():
+        lapor("ok", "Belum ada bot laptop (Hub tidak dipakai).")
+        return
+    kode, _ = sh("systemctl", "--user", "is-active", "kantor-hub") if LINUX else (1, "")
+    lapor("ok" if kode == 0 else "gagal", "Hub jalan sebagai layanan." if kode == 0
+          else "Hub tidak jalan. Jalankan: systemctl --user restart kantor-hub")
+    d = json.loads(data.read_text())
+    lapor("ok" if d.get("url_publik") else "peringatan", f"Alamat Hub: {d['url_publik']}." if d.get("url_publik")
+          else "Alamat publik Hub belum diatur, laptop karyawan belum bisa terhubung. Lihat hub/README.md.")
+    for slug, b in d.get("bot", {}).items():
+        if b.get("dicabut"):
+            continue
+        if not (b.get("notion_token") and b.get("t3_webhook")):
+            lapor("peringatan", f"{b['nama']} (laptop {b['owner']['nama']}) belum dipasang di laptop.")
+            continue
+        menit = (time.time() - float(b.get("detak_at") or 0)) / 60
+        lapor("ok" if menit < 5 else "peringatan", f"{b['nama']} di laptop {b['owner']['nama']} online."
+              if menit < 5 else f"{b['nama']} offline {menit:.0f} menit (laptop {b['owner']['nama']} mati/tanpa internet). "
+                                "Kartu barunya otomatis dikomentari.")
+
+
 @bagian("7. Mesin agen")
 def cek_mesin():
     for nama, cmd in (("Claude Code", "claude"), ("Codex", "codex")):
@@ -257,7 +283,8 @@ def cek_server():
 
 if __name__ == "__main__":
     print(f"🩺 Cek kesehatan Kantor AI di {platform.node()} ({ROOT})")
-    for cek in (cek_konfigurasi, cek_ingatan, cek_tes, cek_n8n, cek_listener, cek_layanan, cek_mesin, cek_server):
+    for cek in (cek_konfigurasi, cek_ingatan, cek_tes, cek_n8n, cek_listener, cek_layanan, cek_hub, cek_mesin,
+                cek_server):
         cek()
     print(f"\nHasil: {hasil['ok']} beres, {hasil['peringatan']} perlu dilihat, {hasil['gagal']} bermasalah.")
     if not hasil["gagal"]:

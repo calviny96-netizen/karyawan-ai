@@ -20,3 +20,7 @@ Dipasang otomatis oleh tools/pasang.py dari bersama/aturan-notion.md dan dijaga 
 - **Done dan Hold wajib bukti perintah owner.** Kode menolak tanpa bukti. Pertanyaan yang memblokir tidak lagi
   memindah kartu ke Hold: cukup tugas_butuh_info, status tetap.
 - Komentar juga mengikuti Aturan Komunikasi & Laporan: singkat, hasil dulu, tanpa heading/backtick/Label: Nilai.
+- **Kalau proses gagal, owner wajib tahu.** Gangguan teknis (internet putus, Drive/Notion error, laptop offline)
+  otomatis dikomentari di kartu dengan mention owner, misalnya "PR-1500 gagal diproses karena laptop Faiz sedang
+  offline". Kalau kamu sendiri menemui kendala yang membuat kartu tidak bisa lanjut, tulis komentar_kirim ke owner
+  dengan bahasa sederhana: apa yang gagal, kenapa, dan apa yang akan terjadi berikutnya. Jangan diam.
