@@ -15,6 +15,8 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import time
+import calendar
 import urllib.request
 from pathlib import Path
 
@@ -76,7 +78,8 @@ def cek_konfigurasi():
           else "Kunci Assigned By belum diisi, bot bisa mengambil kartu dari siapa saja.")
     e = instansi.env()
     kurang = [k for a in agen for k in (f"{a['slug'].upper()}_BOT_TOKEN", f"T3_WEBHOOK_{a['slug'].upper()}")
-              if not e.get(k)] + ([] if e.get("NOTION_TOKEN") else ["NOTION_TOKEN"])
+              if not e.get(k)] + [k for k in ["NOTION_N8N_TOKEN", *(f"NOTION_{a['slug'].upper()}_TOKEN" for a in agen)]
+                                  if not e.get(k)]
     lapor("ok" if not kurang else "gagal", "Semua token dan webhook terisi." if not kurang
           else f"Masih kosong di .env: {', '.join(kurang)}")
 
@@ -123,7 +126,7 @@ def cek_n8n():
     import instansi
     port = instansi.env().get("KANTOR_N8N_PORT") or "5678"
     docker = ["sudo", "-n", "docker"] if LINUX and sh("docker", "ps")[0] != 0 else ["docker"]
-    kode, out = sh(*docker, "inspect", "-f", "{{.State.Status}} {{.State.Health.Status}}", "kantor-n8n")
+    kode, out = sh(*docker, "inspect", "-f", "{{.State.Status}} {{if .State.Health}}{{.State.Health.Status}}{{end}}", "kantor-n8n")
     if kode != 0:
         lapor("gagal", "Container kantor-n8n tidak ada atau Docker tidak bisa diakses. Kalau baru setup, logout lalu login dulu "
               "(supaya grup docker aktif), lalu: sudo docker compose up -d")
@@ -187,6 +190,29 @@ def cek_layanan():
             lapor("ok", f"Notion {a['nama']}: {len(q['in_progress'])} sedang jalan, {len(q['to_do_urut_prioritas'])} To Do.")
         except Exception as x:
             lapor("gagal", f"Notion untuk {a['nama']} gagal dibaca: {str(x)[:160]}")
+            continue
+        try:  # komentar butuh token bot pribadi
+            kantor.Notion(a["slug"]).rpc("users.list", {})
+        except Exception as x:
+            lapor("gagal", f"Token Notion {a['nama']} bukan token bot pribadi, komentar & status tidak bisa: {str(x)[:120]}")
+            continue
+        db = ROOT / "data" / "office.db"
+        try:
+            c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+            r = c.execute("SELECT diperbarui_at FROM notion_checkpoint WHERE agent=?", (a["slug"],)).fetchone()
+            baru = c.execute("SELECT count(*) FROM notion_komentar WHERE agent=? AND status='baru'", (a["slug"],)).fetchone()[0]
+            c.close()
+        except sqlite3.Error:
+            r, baru = None, 0
+        if not r:
+            lapor("peringatan", f"Komentar Notion {a['nama']} belum pernah dipolling. Restart listener: "
+                                "systemctl --user restart kantor-listener")
+        else:
+            menit = (time.time() - calendar.timegm(time.strptime(r[0], "%Y-%m-%d %H:%M:%S"))) / 60
+            lapor("ok" if menit < 5 else "gagal",
+                  f"Komentar Notion {a['nama']} dipantau (terakhir {menit:.0f} menit lalu"
+                  + (f", {baru} belum ditangani)." if baru else ").") if menit < 5
+                  else f"Polling komentar Notion {a['nama']} berhenti {menit:.0f} menit. Cek data/log/listener.log")
     if not shutil.which("rclone"):
         lapor("gagal", "rclone belum terpasang, upload hasil ke Drive tidak bisa.")
     else:

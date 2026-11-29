@@ -9,6 +9,10 @@
 3. Bot milik anggota tim lain yang me-mention bot kita → disimpan sebagai "pesan bot" (dari_bot=1): boleh dijawab
    sebatas info, TIDAK PERNAH dieksekusi. Pengaman ping-pong: maks BOT_MAKS pesan per bot per channel / 30 menit.
 
+4. Komentar kartu Notion (Auto Audit Workspace) — tiap 60 detik per bot dengan token bot pribadinya
+   (memory-mcp/komentar.py): komentar yang me-mention bot / membalas bot / di kartu milik bot disimpan, lalu
+   botnya dibangunkan.
+
 Multi-owner: daftar bot & owner dibaca dari instansi.json (memory-mcp/instansi.py). Perintah hanya dari owner.
 
 Jalan terus (cek tiap 10 detik):   python3 discord/listener.py
@@ -41,6 +45,7 @@ def log(*a) -> None:
 API = "https://discord.com/api/v10"
 STATE = ROOT / "data" / "listener_state.json"
 POLL_SECONDS = 10
+KOMENTAR_SECONDS = 60  # comments.list sekali per menit per bot (batas Workspace 60 permintaan/menit/token)
 BOT_MAKS = 3          # pesan bot lain → agen kita per channel per 30 menit; lebih dari itu diabaikan (anti ping-pong)
 Q_PATTERN = re.compile(r"^\s*\**\s*Q-?(\d+)\s*\**\s*[:.\-–]\s*(.+)", re.S | re.I)
 
@@ -268,6 +273,26 @@ def handle_mention(msg: dict, mem: Memory, dc: Discord, channel: str, channel_na
     return f"{'bot' if dari_bot else 'mention'} #{channel_name} → {', '.join(saved)}: {content[:60]}"
 
 
+def poll_komentar(mem: Memory, env: dict, wake=None) -> list[str]:
+    """Satu putaran polling komentar Notion untuk semua bot yang punya token bot pribadi."""
+    import komentar
+    out = []
+    for a in instansi.slugs():
+        if not env.get(f"NOTION_{a.upper().replace('-', '_')}_TOKEN"):
+            continue
+        try:
+            baru = komentar.poll(mem, a)
+        except Exception as e:  # Workspace mati/502 → checkpoint tidak maju, coba lagi menit berikutnya
+            log("⚠️  komentar Notion", a, repr(e)[:300])
+            continue
+        if baru:
+            dari = ", ".join(sorted({b["peran"] for b in baru}))
+            out.append(f"komentar Notion → {a}: {len(baru)} baru ({dari})")
+            if wake:
+                wake(a, f"{len(baru)} komentar Notion baru")
+    return out
+
+
 def run(once: bool = False):
     env = load_env()
     cfg = json.loads((ROOT / "data" / "discord.json").read_text())
@@ -298,9 +323,14 @@ def run(once: bool = False):
             last[cid] = latest[-1]["id"] if latest else "0"
             log(f"▶️  mulai mendengarkan #{name} dari pesan", last[cid])
     STATE.write_text(json.dumps({"channels": last}))
-    log(f"🟢 listener menyala, memantau {len(channels)} channel")
+    log(f"🟢 listener menyala, memantau {len(channels)} channel + komentar Notion")
+    terakhir_komentar = 0.0
 
     while True:
+        if time.time() - terakhir_komentar >= KOMENTAR_SECONDS:
+            terakhir_komentar = time.time()
+            for d in poll_komentar(mem, load_env(), wake=wake):
+                log("💬", d)
         for cid, name in channels.items():
             try:
                 for m in dc.messages_after(cid, last[cid]):

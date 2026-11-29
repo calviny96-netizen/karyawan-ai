@@ -13,7 +13,7 @@ MAKS_POIN = 5
 _HEADING = re.compile(r"^\s{0,3}#{1,6}\s+\S", re.M)
 _BOLD = re.compile(r"\*\*[^*\n]+?\*\*")
 _POIN = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+", re.M)
-_URL = re.compile(r"https?://\S+|<[@#][!&]?\d+>")
+_URL = re.compile(r"https?://\S+|<[@#][!&]?\d+>|@\[user:[0-9a-fA-F-]{36}\]")
 # "Kosong: 0", "Status: selesai", "Total: 5 item" — label pendek + nilai pendek di satu baris
 _LABEL = re.compile(r"^\s*(?:[-*•]\s*)?\**([A-Za-zÀ-ÿ][\w ()/-]{0,24}?)\**\s*:\s*\**([^\n:]{1,24}?)\**\s*\.?\s*$", re.M)
 _PROSES = re.compile(r"\b(saya|aku|\w+ )?(klik|mengeklik|membuka menu|buka menu|navigasi|scroll|login ke|refresh halaman)\b", re.I)

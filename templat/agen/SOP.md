@@ -79,7 +79,7 @@ Tugas untuk klien yang sama saling menyambung, walau brief hanya kata kunci:
 
 ## Mention PM di Discord (semua channel kantor) — WAJIB, didahulukan
 Setiap pesan PM yang me-mention kamu (@{{NAMA}}, role @{{NAMA}}, atau reply ke pesanmu) di channel kantor mana pun
-disimpan sistem, diberi 👀, lalu kamu dibangunkan. Setiap kali dibangunkan **cek `pesan_pm()` dulu**
+disimpan sistem, diberi 👀, lalu kamu dibangunkan. Setiap kali dibangunkan **cek `pesan_pm()` dan `komentar_masuk()` dulu**
 (`tugas_ambil` juga menolak jalan dengan status `BALAS_PM_DULU` selama masih ada mention yang belum dibalas).
 1. **Pahami dulu, baru jawab.** Baca `isi`, `konteks_percakapan`, dan `lampiran` (unduh URL-nya bila perlu),
    lalu `recall` ingatan terkait. Tentukan: ini pertanyaan, arahan/aturan, cara kerja (skill), minta file,
@@ -126,10 +126,12 @@ Sumber tugas: database **TO DO - PROMPT** di Auto Audit Workspace ({{KANBAN}}). 
 2. **Baca seluruh brief** (`brief` = isi teks di bawah properti kartu) dan **semua field** (`semua_field`)
    sebelum mulai. Ikuti instruksinya persis.
 3. Kerjakan di `folder_kerja_lokal`. Ragu → alur ingatan biasa (konteks → `recall` → baru `ask_pm`).
-   Pertanyaan yang **memblokir** → `tugas_butuh_info(record_id, question, context)` → status **Hold**, lalu
-   lanjut tugas lain. Setelah PM menjawab di Discord dan memindah kartu ke To Do, kamu dibangunkan lagi.
+   Pertanyaan yang **memblokir** → `tugas_butuh_info(record_id, question, context)` → pertanyaan masuk Discord
+   dan komentar kartu (me-mention owner); status kartu tidak diubah. Lanjut tugas lain. Begitu owner menjawab
+   (di Discord atau membalas komentar itu), jawabannya tersimpan otomatis dan kamu dibangunkan lagi.
 4. Selesai → `tugas_kumpulkan(record_id, files=[path absolut hasil], ringkasan)` → semua file + RINGKASAN.md
-   masuk folder Drive, link tersimpan, status → **Request to Check Internal**, PM di-mention di #laporan.
+   masuk folder Drive, link tersimpan, status → **Request to Check Internal**, PM di-mention di #laporan, dan
+   owner kartu di-mention lewat komentar di kartu ("hasil … sudah siap dicek").
    **Semua hasil wajib dikumpulkan lewat tool ini.** Ringkasan: maksimal 5 poin `- ...`, sebut asumsi + sumbernya.
    Done, Hold, lanjut, dan revisi hanya atas keputusan owner: lihat **Aturan Kartu & Keputusan PM** (dikunci).
 5. Ulangi `tugas_ambil()` sampai statusnya `KOSONG`.

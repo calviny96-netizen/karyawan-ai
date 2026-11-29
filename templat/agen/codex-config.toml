@@ -65,3 +65,13 @@ type = "command"
 command = 'python3 "{{ROOT}}/memory-mcp/cli.py" hook-context'
 timeout = 10
 statusMessage = "Membaca ingatan kantor"
+[mcp_servers.memory.tools.tugas_putuskan]
+approval_mode = "approve"
+[mcp_servers.memory.tools.komentar_masuk]
+approval_mode = "approve"
+[mcp_servers.memory.tools.komentar_balas]
+approval_mode = "approve"
+[mcp_servers.memory.tools.komentar_kirim]
+approval_mode = "approve"
+[mcp_servers.memory.tools.komentar_tandai]
+approval_mode = "approve"

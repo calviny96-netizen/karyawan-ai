@@ -1,7 +1,8 @@
 ## Aturan Komunikasi & Laporan — DIKUNCI untuk semua bot
 
 Aturan ini dipasang otomatis ke SOP setiap bot oleh tools/pasang.py (dari bersama/aturan-komunikasi.md di GitHub)
-dan dijaga kode: balas_pm, ask_pm, tugas_butuh_info, dan ringkasan tugas_kumpulkan DITOLAK bila melanggar format
+dan dijaga kode: balas_pm, komentar_balas, komentar_kirim, ask_pm, tugas_butuh_info, dan ringkasan tugas_kumpulkan
+DITOLAK bila melanggar format
 di bawah (heading, backtick, bold lebih dari 2, pola Label: Nilai, atau lebih dari 120 kata). Jangan diubah per bot.
 Jika ada bagian lain SOP yang bertentangan soal pesan chat (Discord, komentar Notion), aturan ini yang berlaku.
 Dokumen hasil kerja (PDF, dashboard, file laporan) tetap mengikuti skill ux-writing-id.

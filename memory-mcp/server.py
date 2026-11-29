@@ -19,6 +19,7 @@ import perpustakaan  # noqa: E402
 import skillset  # noqa: E402
 import pesan  # noqa: E402
 import gaya_chat  # noqa: E402
+import komentar  # noqa: E402
 
 SERVER_INFO = {"name": "karyawan-memory", "version": "0.1.0"}
 
@@ -179,24 +180,56 @@ TOOLS = [
         "description": "Jalankan keputusan OWNER atas kartu Notion: done (PM bilang oke/setuju), hold (PM minta tunda), "
                        "lanjut (PM minta lanjutkan kartu Hold), revisi (PM memberi feedback/koreksi). WAJIB dipakai "
                        "bila owner memutuskan begitu, dan HANYA atas pesan owner (pesan_id dari pesan_pm). Jangan "
-                       "pernah memindah ke Done atas inisiatif sendiri.",
+                       "pernah memindah ke Done atas inisiatif sendiri. Bukti perintah owner (permalink Discord / ID komentar) "
+                       "otomatis dikirim ke Workspace.",
         "inputSchema": {**S(record_id=STR, keputusan={"type": "string", "enum": ["done", "hold", "lanjut", "revisi"]},
-                             pesan_id={"type": "integer", "description": "ID pesan PM yang berisi keputusan"},
+                             pesan_id={"type": "integer", "description": "ID pesan Discord owner (dari pesan_pm)"},
+                             komentar_id={**STR, "description": "ATAU ID komentar owner di kartu (dari komentar_masuk)"},
                              catatan=STR),
-                        "required": ["record_id", "keputusan", "pesan_id"]},
+                        "required": ["record_id", "keputusan"]},
     },
     {
         "name": "tugas_butuh_info",
-        "description": "Pertanyaan yang MEMBLOKIR tugas Notion: lewat ask_pm (tidak tanya ulang), lalu status "
-                       "→ Butuh Info. Untuk pertanyaan tidak memblokir, pakai ask_pm biasa.",
+        "description": "Pertanyaan yang MEMBLOKIR tugas Notion: lewat ask_pm (tidak tanya ulang) + komentar di kartu "
+                       "yang me-mention owner. Status kartu tidak diubah (Hold hanya atas perintah owner). Balasan "
+                       "owner di Discord atau di thread komentar otomatis tercatat. Untuk pertanyaan tidak memblokir, "
+                       "pakai ask_pm biasa.",
         "inputSchema": {**S(record_id=STR, question=STR, context=STR, force={"type": "boolean"}, reason=STR),
                         "required": ["record_id", "question"]},
+    },
+    # ── Komentar kartu Notion (polling tiap menit oleh listener) ──
+    {
+        "name": "komentar_masuk",
+        "description": "Komentar Notion untukmu yang belum ditangani: yang me-mention kamu, membalas komentarmu, atau "
+                       "ada di kartu milikmu. Cek SETIAP kali dibangunkan, bersama pesan_pm.",
+        "inputSchema": S(),
+    },
+    {
+        "name": "komentar_balas",
+        "description": "Balas komentar Notion di thread yang sama (parentId otomatis), atas nama bot-mu. Aturan "
+                       "komunikasi berlaku. mention = nama/username yang perlu dipanggil (opsional).",
+        "inputSchema": {**S(komentar_id=STR, isi=STR, mention={"type": "array", "items": STR}),
+                        "required": ["komentar_id", "isi"]},
+    },
+    {
+        "name": "komentar_kirim",
+        "description": "Tulis komentar baru di kartu milikmu, misalnya untuk memanggil rekan atau owner. mention = "
+                       "daftar nama/username Workspace (mis. ['Rina','Devina']), otomatis jadi @[user:<uuid>] dan "
+                       "penerima dapat notifikasi.",
+        "inputSchema": {**S(record_id=STR, isi=STR, mention={"type": "array", "items": STR}),
+                        "required": ["record_id", "isi"]},
+    },
+    {
+        "name": "komentar_tandai",
+        "description": "Tandai komentar Notion sudah dibaca tanpa dibalas (mis. ucapan terima kasih, basa-basi bot).",
+        "inputSchema": {**S(komentar_id=STR), "required": ["komentar_id"]},
     },
 ]
 
 
 # Pesan chat yang dikirim bot → dicek gaya_chat dulu (aturan komunikasi DIKUNCI, bersama/aturan-komunikasi.md)
-GAYA_DIJAGA = {"balas_pm": "isi", "ask_pm": "question", "tugas_butuh_info": "question", "tugas_kumpulkan": "ringkasan"}
+GAYA_DIJAGA = {"balas_pm": "isi", "ask_pm": "question", "tugas_butuh_info": "question", "tugas_kumpulkan": "ringkasan",
+               "komentar_balas": "isi", "komentar_kirim": "isi"}
 
 
 def call_tool(mem: Memory, name: str, args: dict):
@@ -253,6 +286,8 @@ def _call_tool(mem: Memory, name: str, args: dict):
         pm = pesan.masuk(mem)
         if pm["jumlah"]:
             out["pesan_pm_belum_dibalas"] = pm
+        if komentar.masuk_jumlah(mem):
+            out["komentar_notion_belum_ditangani"] = komentar.masuk(mem)
         return out
     if name == "tugas_ambil":
         pm = pesan.masuk(mem)
@@ -260,12 +295,24 @@ def _call_tool(mem: Memory, name: str, args: dict):
             # Mention PM didahulukan: balas dulu, baru ambil tugas.
             return {"status": "BALAS_PM_DULU", **pm,
                     "lanjut": "Setelah semua dibalas dengan balas_pm, panggil tugas_ambil() lagi."}
+        if komentar.masuk_jumlah(mem) and not args.get("record_id"):
+            return {"status": "BALAS_KOMENTAR_DULU", **komentar.masuk(mem),
+                    "lanjut": "Setelah semua ditangani (komentar_balas / komentar_tandai), panggil tugas_ambil() lagi."}
         return kantor.ambil(mem, mem.agent, args.get("record_id") or None)
     if name == "tugas_kumpulkan":
         return kantor.kumpulkan(mem, mem.agent, args["record_id"], list(args.get("files") or []), args["ringkasan"])
     if name == "tugas_putuskan":
-        return kantor.putuskan(mem, mem.agent, args["record_id"], args["keputusan"], int(args["pesan_id"]),
-                               args.get("catatan", ""))
+        return kantor.putuskan(mem, mem.agent, args["record_id"], args["keputusan"],
+                               int(args["pesan_id"]) if args.get("pesan_id") else None, args.get("catatan", ""),
+                               args.get("komentar_id") or None)
+    if name == "komentar_masuk":
+        return komentar.masuk(mem)
+    if name == "komentar_balas":
+        return komentar.balas(mem, args["komentar_id"], args["isi"], list(args.get("mention") or []))
+    if name == "komentar_kirim":
+        return komentar.kirim(mem, mem.agent, args["record_id"], args["isi"], list(args.get("mention") or []))
+    if name == "komentar_tandai":
+        return komentar.tandai(mem, args["komentar_id"])
     if name == "tugas_butuh_info":
         return kantor.butuh_info(mem, mem.agent, args["record_id"], args["question"], args.get("context", ""),
                                  bool(args.get("force", False)), args.get("reason", ""))

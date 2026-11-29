@@ -24,7 +24,13 @@ Setiap anggota tim menjalankan Kantor AI di laptopnya sendiri, dengan bot milikn
 - **Done hanya atas keputusan owner** (`bersama/aturan-kartu.md`): bot tidak pernah memindah ke Done sendiri, tapi
   wajib nurut kalau owner bilang oke (Done), hold (Hold), lanjut, atau memberi feedback (langsung revisi).
 - **Maksimal 5 bot per laptop.**
-- **Token Notion:** satu integration per anggota dari CTO.
+- **Token Notion: satu token bot pribadi per bot** (`NOTION_<BOT>_TOKEN`, dari CTO: Pengaturan → Token layanan →
+  Token bot pribadi, izin ubah aktif) ditambah satu token **Baca tugas** untuk n8n (`NOTION_N8N_TOKEN`). Komentar
+  dan perubahan status tercatat atas nama bot. Done dan Hold wajib bukti perintah owner (komentar owner di kartu
+  atau permalink pesan Discord), dikirim otomatis oleh `tugas_putuskan`.
+- **Komentar kartu Notion** dipantau tiap menit oleh listener. Bot dibangunkan kalau di-mention, dibalas, atau ada
+  komentar di kartunya. Mention memakai UUID (`@[user:<uuid>]`) sehingga penerima dapat notifikasi Workspace.
+  Daftar bot semua tim beserta ownernya ada di `bersama/tim-notion.json` (misalnya Rusdi milik Faiz).
 
 ## Cara pasang (sekali)
 1. Minta admin (Calvin) memberi akses ke repo ini, lalu clone:
@@ -41,7 +47,10 @@ Setiap anggota tim menjalankan Kantor AI di laptopnya sendiri, dengan bot milikn
         nyalakan Message Content Intent.
       - Token dicek langsung, lalu keluar link undangan ke server.
    6. **Username Notion pemberi tugas.** Bot-mu terkunci hanya mengerjakan kartu Assigned By orang ini.
-   7. **Notion token dari CTO.** Token dicek, lalu username di atas dicocokkan dengan kolom Assigned By.
+   7. **Token Notion dari CTO:** token Baca tugas untuk n8n, lalu token bot pribadi untuk setiap bot. Semua token
+      dicek, lalu username di atas dicocokkan dengan kolom Assigned By.
+   8. **Daftarkan bot-mu** di `bersama/tim-notion.json` (nama Workspace, owner, Assigned By) lewat admin, supaya bot
+      tim lain mengenalinya sebagai bot.
 3. **Kirim link undangan bot ke admin server.** Setelah diterima, jalankan `python3 discord/gabung.py` untuk
    membuat role dan channel `#tugas-<bot>`.
 4. **Kalau bot belum punya user Notion** (kolom Handled By), minta CTO membuatkan `<Nama>-Karyawan AI`, lalu jalankan

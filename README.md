@@ -80,7 +80,7 @@ PM buat kartu (To Do, Assigned By Devina, Handled By Rina/Budi) di TO DO - PROMP
 n8n juga mengabarkan SETIAP perpindahan status di #laporan (RCI/Hold/Done me-mention @CEO).
 ```
 - Konfigurasi: `kantor.json` (URL, database, nama kolom, folder induk Drive). Rahasia di `.env`:
-  `NOTION_TOKEN` (satu token "KaryawanAI": PIC Devina, penerima Rina & Budi), `T3_WEBHOOK_RINA/BUDI`.
+  `NOTION_RINA_TOKEN` / `NOTION_BUDI_TOKEN` (token bot pribadi, untuk tugas, komentar, dan status), `NOTION_N8N_TOKEN` (Baca tugas, untuk n8n), `T3_WEBHOOK_RINA/BUDI`. Token bersama lama `NOTION_TOKEN` sudah dicabut.
 - Kode: `memory-mcp/kantor.py` (tool MCP `tugas_antrean/ambil/kumpulkan/butuh_info`),
   workflow `n8n/antrean-notion.workflow.json`. Drive lewat `rclone` (remote `gdrive`).
 - Pertanyaan memblokir → Discord #tanya-pm; tugas dilewati sampai dijawab. Begitu PM membalas,

@@ -228,6 +228,21 @@ def cek_notion(token: str, username: str, bots: list[dict]) -> tuple[dict | None
             "person_id": (orang or {}).get("id", "")}, None
 
 
+def cek_token_bot(token: str) -> str | None:
+    """Token bot pribadi bisa memanggil users.list (token tim/baca biasa ditolak 403)."""
+    if OFFLINE:
+        return None
+    cfg = kantor_cfg()["notion"]
+    try:
+        http_json(f"{cfg['base_url'].rstrip('/')}/api/rpc/users.list", {"Authorization": f"Bearer {token}"}, {})
+        return None
+    except urllib.error.HTTPError as e:
+        return ("ini bukan token bot pribadi (403) — minta CTO menerbitkan Token bot pribadi untuk bot ini"
+                if e.code == 403 else f"token ditolak ({e.code})")
+    except Exception as e:
+        return f"tidak bisa menghubungi Notion: {e}"
+
+
 # ───────────────────────────── 8. tulis config ─────────────────────────────
 def tulis_env(nilai: dict) -> None:
     p = ROOT / ".env"
@@ -277,6 +292,18 @@ def kunci_aturan(sop: Path) -> bool:
     return False
 
 
+def izinkan_tool_codex(cfg: Path) -> list[str]:
+    """Codex minta izin per tool MCP: pastikan SEMUA tool ingatan kantor (termasuk tool baru dari pull-github)
+    berstatus approve, supaya bot tidak macet menunggu persetujuan."""
+    import server  # memory-mcp/server.py
+    teks = cfg.read_text()
+    kurang = [t["name"] for t in server.TOOLS if f"[mcp_servers.memory.tools.{t['name']}]" not in teks]
+    if kurang:
+        cfg.write_text(teks.rstrip() + "\n" + "".join(f"[mcp_servers.memory.tools.{n}]\napproval_mode = \"approve\"\n"
+                                                      for n in kurang))
+    return kurang
+
+
 def buat_agen(d: dict) -> list[str]:
     """Folder karyawan/<slug> + SOP + config MCP untuk tiap bot. File SOP yang sudah ada TIDAK ditimpa."""
     T = ROOT / "templat" / "agen"
@@ -310,6 +337,7 @@ def buat_agen(d: dict) -> list[str]:
             dst = folder / ".codex" / "config.toml"
             if not dst.exists():
                 dst.write_text(isi_templat((T / "codex-config.toml").read_text(), g))
+            izinkan_tool_codex(dst)
         if i == next((j for j, x in enumerate(agen) if x["runtime"] == "claude"), -1) and not (folder / "KONSOLIDASI.md").exists():
             (folder / "KONSOLIDASI.md").write_text(isi_templat((T / "KONSOLIDASI.md").read_text(), g))
     import skillset
@@ -360,7 +388,7 @@ def wizard() -> None:
     username = tanya("  Username Notion pemberi tugas (bot HANYA mengerjakan kartu yang Assigned By orang ini)",
                      contoh="devina", valid=lambda v: None if v else "wajib diisi")
     while True:
-        token = tanya("  Notion token (dari CTO, tidak tampil saat diketik)", rahasia=True,
+        token = tanya("  Token Notion 'Baca tugas' untuk n8n (dari CTO, tidak tampil saat diketik)", rahasia=True,
                       valid=lambda v: None if len(v) > 10 else "token terlalu pendek")
         ab, err = cek_notion(token, username, bots)
         if not err:
@@ -369,13 +397,25 @@ def wizard() -> None:
         if "tidak ditemukan" in err:
             username = tanya("  Username Notion pemberi tugas", valid=lambda v: None if v else "wajib diisi")
     print(f"  {H}✓ Dikunci: hanya kartu Assigned By {ab['nama']}{R}")
+    print("  Setiap bot memakai TOKEN BOT PRIBADI sendiri (CTO: Pengaturan → Token layanan → Token bot pribadi,\n"
+          "  izin ubah aktif). Komentar & perubahan status tercatat atas nama bot itu.")
+    for b in bots:
+        while True:
+            t = tanya(f"  Token bot pribadi Notion untuk {b['nama']}", rahasia=True,
+                      valid=lambda v: None if len(v) > 10 else "token terlalu pendek")
+            err = cek_token_bot(t)
+            if not err:
+                b["_notion_token"] = t
+                break
+            print(f"  {M}✗ {err}{R}")
 
     d = {"versi": 1, "owner": {"nama": nama_owner, "discord_id": discord_id},
          "agen": [{k: v for k, v in b.items() if not k.startswith("_") and k != "undangan"} for b in bots],
          "notion": {"assigned_by": ab}, "hardware": {k: hw[k] for k in ("model", "chip", "ram_gb")}}
     instansi.simpan(d)
-    env = {"NOTION_TOKEN": token}
+    env = {"NOTION_N8N_TOKEN": token}
     for b in bots:
+        env[f"NOTION_{b['slug'].upper()}_TOKEN"] = b.get("_notion_token", "")
         env[f"{b['slug'].upper()}_APP_ID"] = b["_app_id"]
         env[f"{b['slug'].upper()}_BOT_TOKEN"] = b["_token"]
         env.setdefault(f"T3_WEBHOOK_{b['slug'].upper()}", "")
@@ -401,7 +441,9 @@ def wizard() -> None:
 def perbarui_notion() -> None:
     d = instansi.muat()
     e = instansi.env()
-    ab, err = cek_notion(e.get("NOTION_TOKEN", ""), (d.get("notion", {}).get("assigned_by") or {}).get("username", ""), d["agen"])
+    tok = e.get("NOTION_N8N_TOKEN") or next((e.get(f"NOTION_{a['slug'].upper()}_TOKEN") for a in d["agen"]
+                                             if e.get(f"NOTION_{a['slug'].upper()}_TOKEN")), "")
+    ab, err = cek_notion(tok, (d.get("notion", {}).get("assigned_by") or {}).get("username", ""), d["agen"])
     if err:
         sys.exit(err)
     d["notion"]["assigned_by"] = ab

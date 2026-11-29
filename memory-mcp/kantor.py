@@ -2,8 +2,10 @@
 
 Tanpa dependensi Python luar. Drive memakai `rclone` (open source, remote "gdrive").
 Konfigurasi: ../kantor.json (bukan rahasia) + ../.env (token):
-    NOTION_RINA_TOKEN, NOTION_BUDI_TOKEN   → token "Baca dan ubah tugas milik agen"
-    NOTION_N8N_TOKEN                       → token "Baca tugas" (dipakai n8n)
+    NOTION_<BOT>_TOKEN (mis. NOTION_RINA_TOKEN) → token BOT PRIBADI tiap bot ("Baca dan ubah tugas milik agen").
+                                                 Komentar & perubahan status tercatat atas nama bot itu.
+    NOTION_N8N_TOKEN                            → token "Baca tugas" (dipakai n8n membaca antrean)
+Token bersama lama (NOTION_TOKEN) sudah dicabut dan TIDAK dipakai lagi.
 Untuk tes: env KANTOR_NOTION_URL (server tiruan) dan KANTOR_DRIVE_DIR (folder lokal pengganti Drive).
 """
 
@@ -26,7 +28,7 @@ CFG = json.loads((ROOT / "kantor.json").read_text())
 
 def env() -> dict:
     out = {}
-    p = ROOT / ".env"
+    p = Path(os.environ.get("KANTOR_ENV_FILE") or ROOT / ".env")  # tes: arahkan ke file kosong
     if p.exists():
         for line in p.read_text().splitlines():
             if "=" in line and not line.strip().startswith("#"):
@@ -44,17 +46,19 @@ class NotionError(Exception):
 
 # ───────────────────────── Notion (Auto Audit Workspace) ─────────────────────────
 class Notion:
-    """Satu token layanan (NOTION_TOKEN) untuk Rina & Budi; kode ini memastikan agen hanya
-    menyentuh tugas yang Handled By dirinya."""
+    """Satu token bot pribadi per bot (NOTION_<BOT>_TOKEN). Kode ini tetap memastikan agen hanya menyentuh tugas
+    yang Handled By dirinya dan Assigned By pemberi tugas yang dikunci."""
 
     def __init__(self, agent: str):
         e = env()
         self.agent = agent.lower()
         self.base = (e.get("KANTOR_NOTION_URL") or CFG["notion"]["base_url"]).rstrip("/")
         self.db = CFG["notion"]["database"]
-        self.token = e.get(f"NOTION_{self.agent.upper()}_TOKEN") or e.get("NOTION_TOKEN")
+        kunci = f"NOTION_{self.agent.upper().replace('-', '_')}_TOKEN"
+        self.token = e.get(kunci)
         if not self.token:
-            raise RuntimeError("Token Notion belum diisi di .env (NOTION_TOKEN).")
+            raise RuntimeError(f"Token bot pribadi Notion belum diisi di .env ({kunci}). Minta CTO menerbitkan "
+                               "token bot pribadi untuk bot ini (Pengaturan → Token layanan → Token bot pribadi).")
         self.k = CFG["notion"]["kolom"]
         self.st = CFG["notion"]["status"]
         a = instansi.cari(self.agent) or {}
@@ -64,7 +68,9 @@ class Notion:
         if not (self.me["handled_by"] or self.me["person_id"]):
             raise RuntimeError(f"Agen '{self.agent}' belum punya identitas Notion (Handled By) di instansi.json.")
         # Kunci per owner: hanya kartu yang "Assigned By" orang ini (kolom person ATAU select lama "(Notion)").
-        self.assigned_by = instansi.assigned_by()
+        # Bot boleh punya pemberi tugas sendiri (mis. Rusdi → Faiz); kalau tidak, ikut kunci instalasi.
+        self.assigned_by = a.get("assigned_by") or instansi.assigned_by()
+        self._users = None
 
     def rpc(self, method: str, body: dict):
         req = urllib.request.Request(f"{self.base}/api/rpc/{method}", method="POST",
@@ -132,23 +138,91 @@ class Notion:
             raise NotionError(403, "bukan_tugasmu", f"Tugas {rec.get('task_ref')} {sebab}")
         return rec
 
-    def update(self, rid: str, fields: dict, izin_pm: bool = False) -> dict:
-        # Done TIDAK PERNAH otomatis: hanya lewat putuskan() dengan perintah eksplisit owner (izin_pm=True).
-        if not izin_pm and str(fields.get(self.k["status"], "")).strip().lower() == "done":
-            raise NotionError(403, "khusus_pm", "Status Done hanya atas perintah PM: pakai tugas_putuskan(keputusan='done').")
-        return self.rpc("records.update", {"id": rid, "fields": {k: v for k, v in fields.items() if k}})
+    def update(self, rid: str, fields: dict, bukti: dict | None = None) -> dict:
+        """bukti = {"owner_command_comment_id": ...} atau {"owner_command_ref": <permalink Discord>}.
+        Done & Hold TIDAK PERNAH otomatis: wajib bukti perintah owner (hanya lewat putuskan())."""
+        st = str(fields.get(self.k["status"], "")).strip().lower()
+        if st in (self.st["done"].lower(), self.st["tahan"].lower()) and not bukti:
+            raise NotionError(403, "khusus_pm", f"Status {fields[self.k['status']]} hanya atas perintah owner: "
+                                                "pakai tugas_putuskan dengan pesan_id atau komentar_id owner.")
+        body = {"id": rid, "fields": {k: v for k, v in fields.items() if k}}
+        body.update({k: v for k, v in (bukti or {}).items() if k in ("owner_command_comment_id", "owner_command_ref") and v})
+        return self.rpc("records.update", body)
 
-    def set_status(self, rid: str, key: str, extra: dict | None = None, izin_pm: bool = False) -> str | None:
+    def set_status(self, rid: str, key: str, extra: dict | None = None, bukti: dict | None = None) -> str | None:
         """Ubah status; jika API menolak perpindahan, field lain tetap disimpan. Return pesan gagal/None."""
         try:
-            self.update(rid, {self.k["status"]: self.st[key], **(extra or {})}, izin_pm=izin_pm)
+            self.update(rid, {self.k["status"]: self.st[key], **(extra or {})}, bukti=bukti)
             return None
         except NotionError as e:
-            if e.code != "invalid_transition":
+            if e.code not in ("invalid_transition", "bad_request", "bot_token_required"):
                 raise
             if extra:
                 self.update(rid, extra)
             return e.message
+
+    # ── pengguna & komentar ──
+    def users(self) -> list[dict]:
+        if self._users is None:
+            self._users = self.rpc("users.list", {}).get("users") or []
+        return self._users
+
+    def cari_user(self, q: str) -> dict | None:
+        """Cari pengguna Workspace dari UUID, username, atau nama (Rina → 'Rina-Karyawan AI')."""
+        q = str(q or "").strip().lstrip("@").lower()
+        if not q:
+            return None
+        us = self.users()
+        for cocok in (lambda u: u["id"].lower() == q, lambda u: (u.get("username") or "").lower() == q,
+                      lambda u: (u.get("name") or "").lower() == q,
+                      lambda u: (u.get("name") or "").lower().replace(" ", "").startswith(q.replace(" ", ""))):
+            hit = [u for u in us if cocok(u)]
+            if len(hit) == 1:
+                return hit[0]
+        return None
+
+    def mention(self, q: str) -> str:
+        u = self.cari_user(q)
+        if not u:
+            raise ValueError(f"Pengguna Workspace '{q}' tidak ditemukan (cek nama/username di users.list).")
+        return f"@[user:{u['id']}]"
+
+    def owner_id(self, rec: dict | None = None) -> str | None:
+        """UUID owner kartu = Assigned By yang dikunci (kalau ada di kartu), atau Assigned By pertama di kartu."""
+        ab = self.assigned_by or {}
+        if ab.get("person_id"):
+            return ab["person_id"]
+        v = ((rec or {}).get("fields") or {}).get(self.k.get("assigned_by", "Assigned By"))
+        v = v if isinstance(v, list) else [v]
+        return next((x for x in v if isinstance(x, str) and len(x) == 36), None)
+
+    def komentar(self, record_id: str, body: str, parent_id: str | None = None) -> dict:
+        b = {"recordId": record_id, "body": body}
+        if parent_id:
+            b["parentId"] = parent_id
+        return self.rpc("comments.create", b)
+
+    def komentar_sejak(self, updated_since: str) -> list[dict]:
+        """Semua komentar database sejak updated_since (semua halaman, cursor dengan updated_since yang sama)."""
+        out, cursor = [], None
+        while True:
+            d = self.rpc("comments.list", {"database": self.db, "updated_since": updated_since, "limit": 100,
+                                           "cursor": cursor})
+            out += d.get("comments") or []
+            cursor = d.get("next_cursor")
+            if not cursor:
+                return out
+
+    def kartu_saya(self) -> set[str]:
+        """UUID semua kartu dalam cakupan bot ini (semua status)."""
+        out, cursor = set(), None
+        while True:
+            d = self.rpc("records.list", {"database": self.db, "filter": {"handled_by": [self.me["handled_by"]]},
+                                          "limit": 100, "cursor": cursor})
+            out |= {r["id"] for r in d["records"] if self.mine(r)}
+            cursor = d.get("next_cursor")
+            if not cursor:
+                return out
 
     # ── bantuan ──
     def field(self, rec: dict, key: str):
@@ -298,6 +372,18 @@ def ambil(mem, agent: str, record_id: str | None = None) -> dict:
     }
 
 
+def _komentar_owner(mem, agent: str, n: Notion, rec: dict, isi: str, jenis: str, question_id: int | None = None):
+    """Komentar di kartu yang me-mention owner kartu (notifikasi Workspace). Gagal kirim tidak menggagalkan kerja."""
+    import komentar
+    oid = n.owner_id(rec)
+    try:
+        return komentar.kirim(mem, agent, rec["id"], (f"@[user:{oid}] " if oid else "") + isi, jenis=jenis,
+                              question_id=question_id, n=n)["komentar_id"]
+    except Exception as e:
+        mem.log_event(f"Komentar Notion gagal ({rec.get('task_ref')}): {e!r}", kind="notion_komentar")
+        return None
+
+
 def kumpulkan(mem, agent: str, record_id: str, files: list[str], ringkasan: str) -> dict:
     n, d = Notion(agent), Drive(agent)
     rec = n.get(record_id)
@@ -313,12 +399,15 @@ def kumpulkan(mem, agent: str, record_id: str, files: list[str], ringkasan: str)
         extra[n.k["ringkasan"]] = ringkasan[:20000]
     gagal = n.set_status(rec["id"], "selesai", extra)
     mem.finish_task(ref, ringkasan, files=", ".join(sent), commits="", outcome="done")
+    komentar_id = _komentar_owner(mem, agent, n, rec, f"hasil {ref} sudah siap dicek ya. {link}\n{ringkasan[:1500]}",
+                                  jenis="laporan")
     (catatan.parent / ".lock").unlink(missing_ok=True)
     # Kabar perpindahan status (+ mention PM) dikirim n8n; di sini cukup laporan isinya.
     _discord(mem, "laporan", f"📝 Laporan {agent.capitalize()} untuk **{ref}** — {judul}\n📁 {link}\n{ringkasan[:1500]}"
                               + (f"\n⚠️ Status belum bisa dipindah otomatis: {gagal} — {{CEO}} tolong dipindah manual ya bos 🙏"
                                  if gagal else ""))
     return {"status": "TERKUMPUL", "task_ref": ref, "folder_drive": link, "file": sent,
+            "komentar_notion": komentar_id or "(gagal dikirim, cek log)",
             "status_notion": n.st["selesai"] if not gagal else n.st["jalan"],
             "catatan_status": gagal or "",
             "pesan": "Hasil terkumpul. Lanjut cek tugas berikutnya (tugas_ambil)."
@@ -332,13 +421,16 @@ def butuh_info(mem, agent: str, record_id: str, pertanyaan: str, konteks: str = 
     ref = rec.get("task_ref") or rec["id"][:8]
     res = mem.ask_pm(pertanyaan, ref, konteks, force, reason)
     if res.get("status") == "PERLU_DITANYAKAN":
-        extra = {n.k["ringkasan"]: f"Menunggu jawaban PM (Q-{res.get('question_id')}): {pertanyaan}"[:2000]} \
-            if n.k.get("ringkasan") else None
-        gagal = n.set_status(rec["id"], "butuh_info", extra)
-        res["status_notion"] = n.field(rec, "status") if gagal else n.st["butuh_info"]
+        # Hold kini wajib perintah owner, jadi status kartu TIDAK diubah. Pertanyaan dikirim sebagai komentar yang
+        # me-mention owner kartu; balasan owner di thread itu otomatis tercatat sebagai jawaban Q-<id>.
+        if n.k.get("ringkasan"):
+            n.update(rec["id"], {n.k["ringkasan"]: f"Menunggu jawaban PM (Q-{res.get('question_id')}): {pertanyaan}"[:2000]})
+        res["komentar_notion"] = _komentar_owner(mem, agent, n, rec, f"mau tanya dulu soal {ref} ya. {pertanyaan}",
+                                                 jenis="pertanyaan", question_id=res.get("question_id"))
+        res["status_notion"] = n.field(rec, "status")
         (ROOT / "karyawan" / agent / "workspace" / ref / ".lock").unlink(missing_ok=True)
-        res["instruksi"] = ("Tugas DIBLOKIR sampai PM menjawab di Discord. Berhenti mengerjakan tugas ini. "
-                            "Jika masih ada To Do lain, kerjakan itu dulu; jika tidak, selesai dan tunggu.")
+        res["instruksi"] = ("Tugas DIBLOKIR sampai PM menjawab (Discord atau balasan komentar di kartu). Berhenti "
+                            "mengerjakan tugas ini. Jika masih ada To Do lain, kerjakan itu dulu; jika tidak, selesai.")
     return res
 
 
@@ -350,19 +442,49 @@ KEPUTUSAN = {"done": ("done", ("selesai",)),
              "revisi": ("revisi", ("selesai",))}
 
 
-def putuskan(mem, agent: str, record_id: str, keputusan: str, pesan_id: int, catatan: str = "") -> dict:
+def _permalink(row: dict) -> str | None:
+    """Permalink pesan Discord (bukti perintah owner untuk Done/Hold)."""
+    try:
+        guild = json.loads((ROOT / "data" / "discord.json").read_text()).get("guild_id") or env().get("DISCORD_GUILD_ID")
+    except Exception:
+        guild = env().get("DISCORD_GUILD_ID")
+    if guild and row.get("channel_id") and row.get("message_id") and str(row["message_id"]).isdigit():
+        return f"https://discord.com/channels/{guild}/{row['channel_id']}/{row['message_id']}"
+    return None
+
+
+def putuskan(mem, agent: str, record_id: str, keputusan: str, pesan_id: int | None = None, catatan: str = "",
+             komentar_id: str | None = None) -> dict:
     keputusan = (keputusan or "").strip().lower()
     if keputusan not in KEPUTUSAN:
         raise ValueError(f"keputusan harus salah satu dari: {', '.join(KEPUTUSAN)}")
-    row = mem.get_pm_message(int(pesan_id))
-    if not row or row["agent"] != agent:
-        raise PermissionError(f"Pesan {pesan_id} tidak ada atau bukan untukmu.")
-    owner = instansi.owner_ids()
-    if row.get("dari_bot") or (row.get("author_id") and owner and row["author_id"] not in owner):
-        raise PermissionError("Keputusan Done/Hold/revisi hanya dari ownermu, bukan dari bot atau orang lain.")
+    if not pesan_id and not komentar_id:
+        raise ValueError("Sertakan pesan_id (pesan Discord owner) atau komentar_id (komentar owner di kartu).")
     n = Notion(agent)
     rec = n.get(record_id)
     ref = rec.get("task_ref") or rec["id"][:8]
+    if komentar_id:
+        import komentar
+        k = komentar.get(mem, komentar_id)
+        if not k:
+            raise PermissionError(f"Komentar {komentar_id} tidak ada di kotak masukmu (komentar_masuk).")
+        if k["peran"] != "owner":
+            raise PermissionError("Keputusan Done/Hold/revisi hanya dari ownermu, bukan dari bot atau orang lain.")
+        if k["record_id"] != rec["id"]:
+            return {"status": "KONFIRMASI_DULU", "task_ref": ref,
+                    "instruksi": f"Komentar owner itu ada di kartu lain, bukan {ref}. Jangan pindahkan; tanya dulu."}
+        row = {"content": komentar.tampil(n, k["body"]), "konteks": ref}  # komentar di kartu itu = jelas kartunya
+        bukti = {"owner_command_comment_id": komentar_id}
+        sumber = f"komentar Notion {komentar_id}"
+    else:
+        row = mem.get_pm_message(int(pesan_id))
+        if not row or row["agent"] != agent:
+            raise PermissionError(f"Pesan {pesan_id} tidak ada atau bukan untukmu.")
+        owner = instansi.owner_ids()
+        if row.get("dari_bot") or (row.get("author_id") and owner and row["author_id"] not in owner):
+            raise PermissionError("Keputusan Done/Hold/revisi hanya dari ownermu, bukan dari bot atau orang lain.")
+        bukti = {"owner_command_ref": _permalink(row)}
+        sumber = f"pesan #{pesan_id}"
     teks = f"{row.get('content', '')}\n{row.get('konteks', '')}".lower()
     tujuan, dari = KEPUTUSAN[keputusan]
     label = n.st[tujuan]
@@ -376,19 +498,23 @@ def putuskan(mem, agent: str, record_id: str, keputusan: str, pesan_id: int, cat
         return {"status": "TIDAK_SESUAI", "task_ref": ref, "status_sekarang": sekarang,
                 "instruksi": f"{ref} sedang {sekarang}, jadi tidak bisa langsung ke {label} "
                              f"(hanya dari {', '.join(boleh)}). Sampaikan ke PM dan tanya maunya bagaimana."}
-    gagal = n.set_status(rec["id"], tujuan, izin_pm=(keputusan == "done"))
+    if keputusan in ("done", "hold") and not any(bukti.values()):
+        return {"status": "BUKTI_TIDAK_ADA", "task_ref": ref,
+                "instruksi": "Permalink pesan Discord owner tidak bisa dibuat (guild/pesan tidak dikenal). Minta owner "
+                             "menulis keputusannya sebagai komentar di kartu, lalu pakai komentar_id."}
+    gagal = n.set_status(rec["id"], tujuan, bukti=bukti if keputusan in ("done", "hold") else None)
     lanjut = None
     if not gagal and keputusan == "revisi":
         lanjut = n.set_status(rec["id"], "jalan")  # Revision → In progress: langsung dikerjakan lagi
     if gagal:
         return {"status": "DITOLAK_NOTION", "task_ref": ref, "pesan": gagal,
-                "instruksi": f"Token Notion belum diizinkan memindah {sekarang} → {label} (menunggu CTO). "
+                "instruksi": f"Workspace menolak {sekarang} → {label}: {gagal}. "
                              f"Kabari PM singkat bahwa {ref} perlu dipindah manual dulu."}
     if keputusan == "revisi":
         mem.db.execute("UPDATE tasks SET status='in_progress', outcome='revisi', updated_at=datetime('now') "
                        "WHERE task_ref=?", (ref,))
         mem.db.commit()
-    mem.log_event(f"{ref}: {sekarang} → {label} atas perintah PM (pesan #{pesan_id}: {row.get('content', '')[:150]})"
+    mem.log_event(f"{ref}: {sekarang} → {label} atas perintah PM ({sumber}: {row.get('content', '')[:150]})"
                   + (f" · {catatan}" if catatan else ""), task_ref=ref, kind="keputusan_pm")
     instruksi = {
         "done": "Kartu sudah Done atas persetujuan PM. Balas singkat bahwa sudah dipindah.",

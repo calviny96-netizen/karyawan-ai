@@ -36,7 +36,7 @@ def nilai() -> dict:
         "KANTOR_ASSIGNED_BY_JSON": json.dumps((d.get("notion") or {}).get("assigned_by")),
         "KANTOR_CH_PENGUMUMAN": cfg["channels"]["pengumuman"],
         "KANTOR_CH_LAPORAN": cfg["channels"]["laporan"],
-        "NOTION_N8N_TOKEN": e.get("NOTION_N8N_TOKEN") or e.get("NOTION_TOKEN", ""),
+        "NOTION_N8N_TOKEN": e.get("NOTION_N8N_TOKEN", ""),  # token "Baca tugas"; token bersama lama sudah dicabut
     }
     for a in agen:  # nama lama (workflow versi awal memakai $env.T3_WEBHOOK_<BOT>)
         out[f"T3_WEBHOOK_{a['slug'].upper()}"] = instansi.webhook(a["slug"], e)
