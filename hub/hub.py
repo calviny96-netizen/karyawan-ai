@@ -308,6 +308,10 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, fmt, *a):
         pass
 
+    def log_request(self, code="-", size="-"):  # catat jalur + status saja (tanpa header/kode/token)
+        ip = self.headers.get("Cf-Connecting-Ip", self.client_address[0]) if self.headers else self.client_address[0]
+        log(f"↪ {self.command} {self.path.split('?')[0][:80]} {code} dari {ip}")
+
     def kirim(self, code: int, obj=None, raw: bytes | None = None, ctype="application/json"):
         b = raw if raw is not None else json.dumps(obj, ensure_ascii=False).encode()
         self.send_response(code)
