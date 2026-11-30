@@ -138,7 +138,7 @@ def wake_agent(env: dict, agent: str, reason: str) -> bool:
         return False
     try:
         req = urllib.request.Request(url, method="POST", data=json.dumps({"agent": agent, "alasan": reason}).encode(),
-                                     headers={"Content-Type": "application/json"})
+                                     headers={"Content-Type": "application/json", "User-Agent": "kantor-ai/1"})
         urllib.request.urlopen(req, timeout=20).read()
         return True
     except Exception as e:  # jangan sampai listener mati karena webhook

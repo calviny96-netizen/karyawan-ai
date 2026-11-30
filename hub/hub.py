@@ -142,7 +142,7 @@ def bangunkan(b: dict, alasan: str) -> bool:
     if not url:
         return False
     try:
-        req = urllib.request.Request(url, method="POST", headers={"Content-Type": "application/json"},
+        req = urllib.request.Request(url, method="POST", headers={"Content-Type": "application/json", "User-Agent": "kantor-ai/1"},
                                      data=json.dumps({"agent": b["slug"], "alasan": alasan}).encode())
         urllib.request.urlopen(req, timeout=20).read()
         return True

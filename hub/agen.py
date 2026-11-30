@@ -36,7 +36,7 @@ def bangunkan(slug: str, alasan: str) -> bool:
         log("⚠️  webhook T3 belum diisi untuk", slug)
         return False
     try:
-        req = urllib.request.Request(url, method="POST", headers={"Content-Type": "application/json"},
+        req = urllib.request.Request(url, method="POST", headers={"Content-Type": "application/json", "User-Agent": "kantor-ai/1"},
                                      data=json.dumps({"agent": slug, "alasan": alasan}).encode())
         urllib.request.urlopen(req, timeout=20).read()
         return True
