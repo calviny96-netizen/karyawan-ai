@@ -18,10 +18,10 @@ Gunakan untuk laporan pengingat langganan, prospek, respons, keluhan, dan iklan.
 ## Format laporan sesuai PR-1404
 
 - Tulis tanggal lengkap, seperti 12 November 2026. Pakai kartu pastel dan satu tabel detail dengan kolom No. yang berlanjut saat pindah halaman. Gunakan label kategori pastel dengan latar membulat tanpa segitiga. Hindari istilah teknis yang tidak diperlukan pembaca.
-- Untuk pengingat, pakai BELUM DIINGATKAN jika riwayat yang tersedia bisa diperiksa. Tandai Pengingat tidak terverifikasi jika nomor tidak punya padanan. Lampirkan tangkapan layar BrowserOS neo dan jelaskan bahwa tangkapan layar menunjukkan sampel pencarian.
-- Untuk prospek, gunakan Lead masuk, Tanya informasi atau pricelist, Trial, Visit, Pendaftaran, Subscribe, dan Batal sesuai bukti. Ringkas pertanyaan atau topik terakhir di keterangan.
+- Untuk pengingat, gunakan Tidak diingatkan jika tidak ada bukti sebelum tenggat, termasuk nomor tanpa padanan chat. Sebut keterbatasan cakupan di catatan. Lampirkan tangkapan layar BrowserOS neo dan jelaskan bahwa tangkapan layar menunjukkan sampel pencarian.
+- Untuk prospek, susun tabel ringkasan dari Lead masuk, Tanya informasi atau pricelist, Trial, Visit, dan Pendaftaran hingga Closing. Tampilkan Batal terpisah. Pakai warna berbeda pada setiap status. Ringkas pertanyaan atau topik terakhir di keterangan.
 - Warnai respons pertama hijau di bawah 10 menit, oranye pada 10–30 menit, dan merah di atas 30 menit. Tampilkan kualitas sebagai label kategori.
-- Tulis pesan relevan secara utuh dalam urutan asli dengan waktu dan peran pengirim. Jika keluhan diteruskan, isi nomor pelapor hanya bila sumber mengonfirmasinya. Warnai merah perkembangan yang belum selesai.
+- Gunakan heading H3 dan garis pemisah pada tiap kasus di bagian bukti chat. Tulis pesan relevan secara utuh dalam urutan asli dengan waktu dan peran pengirim. Jika keluhan diteruskan, isi nomor pelapor hanya bila sumber mengonfirmasinya. Warnai merah perkembangan yang belum selesai.
 - Satukan template berulang dan kandidat tunggal dalam satu tabel iklan. Untuk laporan EIF, gunakan jumlah kemunculan dan hilangkan kolom Status.
 
 - Bedakan periode jatuh tempo dari periode bukti chat. Untuk koreksi cuplikan di luar periode, tampilkan rangkaian lengkap dalam klarifikasi di luar hitungan.
