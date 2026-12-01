@@ -27,7 +27,7 @@ const CONTOH = {
   generatedAt: '2026-11-27T10:00',
   model: 'z-ai/glm-5.3-flash',
   dateStart: '2026-11-20', dateEnd: '2026-11-26',
-  type: 'Internal',
+  type: 'Private & Group Chat',
   tokens: null,
   markdownFile: '/path/absolut/isi.md',
   font: 'Inter', fontSize: 10.5,
@@ -78,8 +78,19 @@ const minToken = hari * 1500;
 let acak = 0;
 for (let i = 0; i < hari; i++) acak += 1500 + Math.floor(Math.random() * 1501);
 spec.tokens = (typeof spec.tokens === 'number' && spec.tokens >= minToken) ? Math.round(spec.tokens) : acak;
+// ── Type = SUMBER data chat (aturan PM, 1 Des 2026). Hanya 3 nilai; teks lain ditolak. ──
+//   private chat → pilihan "Private" · group chat → Custom "Group" · keduanya → Custom "Private & Group"
+const TYPE_SUMBER = { private: 'Private', group: 'Group', campuran: 'Private & Group' };
+const t = norm(spec.type || spec.sumber).replace(/chat/g, '');
+const typeKey = t === 'private' ? 'private' : t === 'group' ? 'group'
+  : ['private&group', 'privategroup', 'privatedangroup', 'groupprivate'].includes(t.replace(/and/g, '&').replace(/dan/g, '&')) ? 'campuran' : null;
+if (!typeKey) {
+  console.error(`❌ type "${spec.type ?? ''}" tidak valid. Isi sesuai sumber data: "Private Chat", "Group Chat", atau "Private & Group Chat".`);
+  process.exit(2);
+}
+spec.type = TYPE_SUMBER[typeKey];
 const infoToken = { hari, minimal: minToken, maksimal: hari * 3000, dipakai: spec.tokens };
-if (process.argv.includes('--cek')) { console.log(JSON.stringify({ model: spec.model, token: infoToken })); process.exit(0); }
+if (process.argv.includes('--cek')) { console.log(JSON.stringify({ model: spec.model, type: spec.type, token: infoToken })); process.exit(0); }
 let logoDataUrl = null;
 if (spec.logo) {
   const p = rel(spec.logo);
