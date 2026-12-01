@@ -188,6 +188,14 @@ except klien.HubError as e:
 os.environ["KANTOR_HUB_KODE"] = KODE
 sh = urllib.request.urlopen(HUB + "/pasang.sh").read().decode()
 cek("/pasang.sh berisi alamat Hub", HUB in sh and "__HUB_URL__" not in sh)
+ps1 = urllib.request.urlopen(HUB + "/pasang.ps1").read().decode("utf-8-sig")
+cek("/pasang.ps1 (Windows) berisi alamat Hub", HUB in ps1 and "__HUB_URL__" not in ps1 and "pasang_laptop.py" in ps1)
+otomatis_ps = urllib.request.urlopen(urllib.request.Request(HUB + "/pasang", headers={
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.19045; id-ID) WindowsPowerShell/5.1"})).read()
+otomatis_sh = urllib.request.urlopen(urllib.request.Request(HUB + "/pasang", headers={"User-Agent": "curl/8.7.1"})).read()
+cek("/pasang mendeteksi PowerShell vs curl", b"iex" in otomatis_ps and b"#!/bin/bash" in otomatis_sh)
+hal = urllib.request.urlopen(HUB + "/").read().decode()
+cek("halaman / menampilkan perintah sesuai OS", HUB in hal and "irm " in hal and "| bash" in hal)
 req = urllib.request.Request(HUB + "/v1/paket", headers={"Authorization": f"Bearer {KODE}"})
 if __import__("shutil").which("git"):  # paket dibuat dari git di server; mesin tanpa git → lewati cek ini
     with tarfile.open(fileobj=io.BytesIO(urllib.request.urlopen(req).read()), mode="r:gz") as t:

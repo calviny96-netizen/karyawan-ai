@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pasang Kantor AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#f5f7fb; --card:#fff; --teks:#1b2333; --redup:#5b6577; --garis:#e3e8f0; --biru:#2563eb; --kode:#0f172a; --kodeteks:#e2e8f0; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0b1020; --card:#141b2d; --teks:#e6eaf2; --redup:#9aa4b8; --garis:#24304a; --kode:#050914; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--teks); font-family:"Plus Jakarta Sans",system-ui,sans-serif; line-height:1.55; }
+main { max-width:680px; margin:0 auto; padding:40px 16px 60px; }
+h1 { font-size:26px; margin:0 0 6px; }
+p.sub { color:var(--redup); margin:0 0 28px; }
+.kartu { background:var(--card); border:1px solid var(--garis); border-radius:16px; padding:22px; margin-bottom:18px; }
+.tab { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+.tab button { border:1px solid var(--garis); background:transparent; color:var(--teks); padding:7px 16px; border-radius:999px; font:inherit; font-weight:600; cursor:pointer; }
+.tab button[aria-pressed="true"] { background:var(--biru); border-color:var(--biru); color:#fff; }
+.deteksi { font-size:13px; color:var(--redup); margin:0 0 14px; }
+ol { padding-left:20px; margin:0; }
+li { margin-bottom:12px; }
+.kode { display:flex; gap:8px; align-items:stretch; margin-top:8px; }
+code { flex:1; background:var(--kode); color:var(--kodeteks); padding:12px 14px; border-radius:10px; font-size:14px; overflow-x:auto; white-space:nowrap; }
+.salin { border:0; background:var(--biru); color:#fff; border-radius:10px; padding:0 16px; font:inherit; font-weight:600; cursor:pointer; }
+.catatan { font-size:14px; color:var(--redup); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pasang bot Kantor AI</h1>
+  <p class="sub">Siapkan dua hal: <b>kode kantor</b> (dari admin) dan <b>token Notion bot</b> (dari CTO).</p>
+
+  <div class="kartu">
+    <div class="tab" role="group" aria-label="Pilih sistem">
+      <button data-os="mac">macOS</button>
+      <button data-os="windows">Windows</button>
+      <button data-os="linux">Linux</button>
+    </div>
+    <p class="deteksi" id="deteksi"></p>
+    <ol>
+      <li id="buka"></li>
+      <li>Tempel perintah ini, lalu tekan Enter:
+        <div class="kode"><code id="perintah"></code><button class="salin" id="salin">Salin</button></div>
+      </li>
+      <li>Ikuti pertanyaannya: kode kantor, token Notion, lalu link webhook dari T3 Code.</li>
+    </ol>
+  </div>
+
+  <p class="catatan">Memperbarui program nanti: klik dua kali ikon <b>Perbarui Kantor AI</b> di Desktop, atau jalankan perintah yang sama.</p>
+</main>
+<script>
+const HUB = "__HUB_URL__";
+const OS = {
+  mac:     { buka: "Buka aplikasi <b>Terminal</b> (cari \"Terminal\" di Spotlight, ⌘ + Spasi).", cmd: `curl -fsSL ${HUB}/pasang | bash` },
+  linux:   { buka: "Buka <b>Terminal</b>.", cmd: `curl -fsSL ${HUB}/pasang | bash` },
+  windows: { buka: "Buka <b>PowerShell</b> (klik Start, ketik \"PowerShell\", Enter). Tidak perlu Run as administrator.", cmd: `irm ${HUB}/pasang | iex` },
+};
+const ua = navigator.userAgent.toLowerCase();
+const tebak = ua.includes("windows") ? "windows" : (ua.includes("mac") ? "mac" : "linux");
+function pilih(os) {
+  document.querySelectorAll(".tab button").forEach(b => b.setAttribute("aria-pressed", b.dataset.os === os));
+  document.getElementById("buka").innerHTML = OS[os].buka;
+  document.getElementById("perintah").textContent = OS[os].cmd;
+  document.getElementById("deteksi").textContent = os === tebak ? "Terdeteksi otomatis dari laptop ini." : "Dipilih manual.";
+}
+document.querySelectorAll(".tab button").forEach(b => b.onclick = () => pilih(b.dataset.os));
+document.getElementById("salin").onclick = async (e) => {
+  try { await navigator.clipboard.writeText(document.getElementById("perintah").textContent); e.target.textContent = "Tersalin ✓"; }
+  catch { e.target.textContent = "Salin manual"; }
+  setTimeout(() => e.target.textContent = "Salin", 2000);
+};
+pilih(tebak);
+</script>
+</body>
+</html>

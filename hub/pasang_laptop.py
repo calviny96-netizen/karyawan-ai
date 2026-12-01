@@ -49,15 +49,53 @@ def cek_aplikasi(runtime: str) -> None:
           + ("" if shutil.which(mesin) else f"  {K}→ pasang & login dulu: "
              + ("npm install -g @anthropic-ai/claude-code lalu jalankan: claude" if mesin == "claude"
                 else "npm install -g @openai/codex lalu jalankan: codex login") + R))
-    t3 = any(Path(p).exists() for p in ("/Applications/T3 Code.app", "/Applications/T3 Code (Beta).app")) \
-        or bool(shutil.which("t3code")) or Path("/opt/T3 Code").exists()
+    lad = Path(os.environ.get("LOCALAPPDATA", "~")).expanduser() / "Programs"
+    t3 = any(Path(p).exists() for p in ("/Applications/T3 Code.app", "/Applications/T3 Code (Beta).app", "/opt/T3 Code",
+                                       lad / "T3 Code", lad / "t3code", lad / "T3 Code (Beta)")) \
+        or bool(shutil.which("t3code"))
     print(f"  {'✓' if t3 else '✗'} T3 Code" + ("" if t3 else f"  {K}→ unduh di https://github.com/pingdotgg/t3code/releases{R}"))
+
+
+def layanan_windows(agen: Path) -> str:
+    """Task Scheduler: jalan saat login, tanpa jendela (pythonw), dan langsung dinyalakan sekarang."""
+    pyw = Path(sys.executable).with_name("pythonw.exe")
+    py = pyw if pyw.exists() else Path(sys.executable)
+    tr = f'"{py}" "{agen}"'
+    subprocess.run(["schtasks", "/End", "/TN", "KantorAI-Agen"], capture_output=True)
+    r = subprocess.run(["schtasks", "/Create", "/F", "/SC", "ONLOGON", "/RL", "LIMITED", "/TN", "KantorAI-Agen",
+                        "/TR", tr], capture_output=True, text=True)
+    if r.returncode:  # sebagian Windows butuh admin untuk ONLOGON → pakai folder Startup saja
+        st = Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
+        (st / "KantorAI-Agen.cmd").write_text(f'@start "" {tr}\r\n')
+        subprocess.Popen([str(py), str(agen)], cwd=str(ROOT), creationflags=0x00000008)  # DETACHED_PROCESS
+        return "folder Startup Windows (KantorAI-Agen)"
+    subprocess.run(["schtasks", "/Run", "/TN", "KantorAI-Agen"], capture_output=True)
+    return "Task Scheduler Windows (KantorAI-Agen)"
+
+
+def pintasan_perbarui(hub: str) -> str:
+    """Ikon di Desktop: klik dua kali untuk memperbarui program (kode & token diambil dari .env, tanpa ditanya)."""
+    desk = Path.home() / "Desktop"
+    if not desk.exists():
+        return ""
+    if platform.system() == "Windows":
+        f = desk / "Perbarui Kantor AI.cmd"
+        f.write_text("@echo off\r\nset KANTOR_PERBARUI=1\r\npowershell -NoProfile -ExecutionPolicy Bypass -Command "
+                     f'"irm {hub}/pasang.ps1 | iex"\r\npause\r\n')
+    else:
+        f = desk / "Perbarui Kantor AI.command"
+        f.write_text(f"#!/bin/bash\nexport KANTOR_PERBARUI=1\ncurl -fsSL {hub}/pasang.sh | bash\n"
+                     "read -n1 -p 'Selesai. Tekan tombol apa saja untuk menutup.'\n")
+        os.chmod(f, 0o755)
+    return str(f)
 
 
 def pasang_layanan() -> str:
     """kantor-agen jalan otomatis di belakang layar (nyala lagi setelah laptop restart)."""
     py, agen, log = sys.executable, ROOT / "hub" / "agen.py", ROOT / "data" / "log" / "agen.log"
     log.parent.mkdir(parents=True, exist_ok=True)
+    if platform.system() == "Windows":
+        return layanan_windows(agen)
     if platform.system() == "Darwin":
         pl = Path.home() / "Library" / "LaunchAgents" / "com.kantorai.agen.plist"
         pl.parent.mkdir(parents=True, exist_ok=True)
@@ -113,8 +151,11 @@ def main() -> None:
     lama = instansi.muat().get("agen") if instansi.FILE.exists() else None
     slug_lama = lama[0]["slug"] if lama else ""
     tok = baca_env().get(f"NOTION_{slug_lama.upper()}_TOKEN", "") if slug_lama else ""
+    perbarui = os.environ.get("KANTOR_PERBARUI") == "1" and bool(tok)
     while True:
-        if tok:
+        if perbarui:
+            print("  (memakai token yang sudah tersimpan)")
+        elif tok:
             print("  (memakai token yang sudah tersimpan; ketik baru kalau mau ganti, Enter untuk lanjut)")
             baru = getpass.getpass("  Token Notion: ").strip()
             tok = baru or tok
@@ -125,7 +166,7 @@ def main() -> None:
             break
         except klien.HubError as e:
             print(f"  {M}✗ {e}{R}")
-            tok = ""
+            tok, perbarui = "", False
     slug = prof["slug"]
     print(f"  {H}✓ Bot {prof['nama']} milik {prof['owner']['nama']}. Hanya mengerjakan kartu Assigned By "
           f"{prof['assigned_by']['nama']}.{R}")
@@ -147,7 +188,8 @@ def main() -> None:
     print(f"  a. Buka T3 Code → tambah project → pilih folder:\n     {B}{folder}{R}")
     print("  b. Di project itu, buat webhook pembangun, lalu salin link-nya.")
     lama_wh = baca_env().get(f"T3_WEBHOOK_{slug.upper()}", "")
-    wh = input(f"  Tempel link webhook{' (Enter = pakai yang lama)' if lama_wh else ''}: ").strip() or lama_wh
+    wh = lama_wh if perbarui and lama_wh else \
+        input(f"  Tempel link webhook{' (Enter = pakai yang lama)' if lama_wh else ''}: ").strip() or lama_wh
     if wh and wh.startswith("https://"):
         tulis_env({f"T3_WEBHOOK_{slug.upper()}": wh})
         klien.panggil("/v1/webhook", {"t3_webhook": wh})
@@ -157,6 +199,7 @@ def main() -> None:
               f"setelah webhook dibuat.{R}")
 
     cara = pasang_layanan()
+    ikon = pintasan_perbarui(a.hub.rstrip("/"))
     try:
         klien.detak({"host": platform.node(), "os": platform.system(), "bot": slug})
         ok = True
@@ -166,7 +209,8 @@ def main() -> None:
     print(f"  Penghubung ke server jalan otomatis ({cara}){'' if ok else ' — tapi server belum terjangkau'}.")
     print("  Biarkan laptop menyala & T3 Code terbuka saat ada tugas. Kalau laptop mati/offline, "
           f"{prof['nama']} akan berkomentar di kartunya dan otomatis lanjut saat online lagi.")
-    print("  Memperbarui program: jalankan lagi perintah pasang yang sama.")
+    print("  Memperbarui program: " + (f"klik dua kali ikon \"{Path(ikon).name}\" di Desktop." if ikon
+                                       else "jalankan lagi perintah pasang yang sama."))
 
 
 if __name__ == "__main__":

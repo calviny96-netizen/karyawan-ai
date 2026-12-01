@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -16,6 +17,14 @@ def _links() -> list[Path]:
             for a in instansi.agen()]
 
 
+def tautkan(src: Path, link: Path) -> None:
+    """Symlink; di Windows tanpa Developer Mode symlink ditolak → salin foldernya."""
+    try:
+        link.symlink_to(src)
+    except OSError:
+        shutil.copytree(src, link, dirs_exist_ok=True)
+
+
 def tautkan_semua() -> int:
     """Pastikan setiap skill di skills/ tertaut ke semua agen (dipakai setelah pull-github / pasang)."""
     n = 0
@@ -24,7 +33,7 @@ def tautkan_semua() -> int:
         for d in sorted(SKILLS.iterdir()):
             link = base / d.name
             if (d / "SKILL.md").exists() and not (link.is_symlink() or link.exists()):
-                link.symlink_to(d)
+                tautkan(d, link)
                 n += 1
     return n
 PROTECTED = {"kantor-prompt-engineer", "sqlite-data-whatsapp", "laporan-pdf", "dashboard-crm-html", "markasui-lokal", "ux-writing-id"}  # inti: ubah hanya atas arahan PM
@@ -54,7 +63,7 @@ def simpan(mem, nama: str, deskripsi: str, isi: str, alasan: str = "", task_ref:
         base.mkdir(parents=True, exist_ok=True)
         link = base / nama
         if not (link.is_symlink() or link.exists()):
-            link.symlink_to(SKILLS / nama)
+            tautkan(SKILLS / nama, link)
     if (ROOT / ".git").exists():
         _git("add", "-A", "--", f"skills/{nama}")
         _git("-c", "user.name=Kantor AI", "-c", f"user.email={mem.agent}@kantor-ai.local", "commit", "-qm",

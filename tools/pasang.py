@@ -265,6 +265,15 @@ def isi_templat(teks: str, ganti: dict) -> str:
     return teks
 
 
+def python_windows(teks: str) -> str:
+    """Di Windows perintah `python3` sering tidak ada: pakai interpreter yang menjalankan pemasang ini."""
+    if os.name != "nt":
+        return teks
+    exe = Path(sys.executable).as_posix()
+    return (teks.replace('python3 \\"', '\\"' + exe + '\\" \\"').replace("'python3 \"", "'\"" + exe + "\" \"")
+            .replace('"python3"', json.dumps(exe)))
+
+
 ATURAN_LAMA = ("   Status **Done** hanya dipindah PM — jangan pernah mencoba.",
                "   Done, Hold, lanjut, dan revisi hanya atas keputusan owner: lihat **Aturan Kartu & Keputusan PM** (dikunci).")
 
@@ -330,7 +339,7 @@ def buat_agen(d: dict) -> list[str]:
     hasil = []
     for i, a in enumerate(agen):
         rekan = [x["nama"] for x in agen if x["slug"] != a["slug"]]
-        g = {"NAMA": a["nama"], "SLUG": a["slug"], "SLUG_BESAR": a["slug"].upper(), "OWNER": owner, "ROOT": str(ROOT),
+        g = {"NAMA": a["nama"], "SLUG": a["slug"], "SLUG_BESAR": a["slug"].upper(), "OWNER": owner, "ROOT": ROOT.as_posix(),
              "PERAN": a.get("peran") or "prompt engineer & analis", "PERAN_JUDUL": a.get("peran_judul") or "Prompt Engineer",
              "REKAN": (f"Rekan kerjamu: {', '.join('**' + r + '**' for r in rekan)} (ingatan kantor dipakai bersama)."
                        if rekan else ""),
@@ -349,12 +358,12 @@ def buat_agen(d: dict) -> list[str]:
             (folder / ".claude").mkdir(exist_ok=True)
             for src, dst in (("mcp.json", folder / ".mcp.json"), ("claude-settings.json", folder / ".claude" / "settings.json")):
                 if not dst.exists():
-                    dst.write_text(isi_templat((T / src).read_text(), g))
+                    dst.write_text(python_windows(isi_templat((T / src).read_text(), g)))
         else:
             (folder / ".codex").mkdir(exist_ok=True)
             dst = folder / ".codex" / "config.toml"
             if not dst.exists():
-                dst.write_text(isi_templat((T / "codex-config.toml").read_text(), g))
+                dst.write_text(python_windows(isi_templat((T / "codex-config.toml").read_text(), g)))
             izinkan_tool_codex(dst)
         if i == next((j for j, x in enumerate(agen) if x["runtime"] == "claude"), -1) and not (folder / "KONSOLIDASI.md").exists():
             (folder / "KONSOLIDASI.md").write_text(isi_templat((T / "KONSOLIDASI.md").read_text(), g))

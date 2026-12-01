@@ -26,6 +26,11 @@ import klien  # noqa: E402
 JEDA = 60
 
 
+if sys.stdout is None:  # dijalankan pythonw (Task Scheduler Windows)
+    (ROOT / "data" / "log").mkdir(parents=True, exist_ok=True)
+    sys.stdout = sys.stderr = open(ROOT / "data" / "log" / "agen.log", "a", encoding="utf-8", buffering=1)
+
+
 def log(*a) -> None:
     print(time.strftime("[%Y-%m-%d %H:%M:%S]"), *a, flush=True)
 

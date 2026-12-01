@@ -6,7 +6,7 @@ Laptop karyawan hanya memegang T3 + akun AI-nya + token Notion bot-nya. Lewat Hu
   • melapor masih hidup (tiap menit) POST /v1/detak
   • mendaftar saat dipasang          POST /v1/daftar         {notion_token, t3_webhook}
   • mengambil paket program          GET  /v1/paket          (git archive HEAD: kode, skill, aturan; TANPA rahasia)
-Tanpa auth:                          GET  /pasang.sh         (installer laptop), GET /sehat
+Tanpa auth:                          GET  /pasang.sh (Mac/Linux), GET /pasang.ps1 (Windows), GET /sehat
 
 PENJAGA (tiap 60 detik, per bot remote, memakai token Notion bot itu):
   • kartu To Do / Revision baru → bangunkan bot lewat webhook T3 laptop
@@ -341,9 +341,18 @@ class H(BaseHTTPRequestHandler):
         try:
             if self.path == "/sehat":
                 return self.kirim(200, {"ok": True})
+            if self.path in ("/", "/index.html"):  # halaman: deteksi OS di browser, tampilkan 1 perintah yang cocok
+                s = (ROOT / "hub" / "pasang.html").read_text().replace("__HUB_URL__", self.url_publik())
+                return self.kirim(200, raw=s.encode(), ctype="text/html; charset=utf-8")
+            if self.path.split("?")[0] == "/pasang":  # satu alamat untuk semua: PowerShell → .ps1, selain itu → .sh
+                ps = "powershell" in self.headers.get("User-Agent", "").lower()
+                self.path = "/pasang.ps1" if ps else "/pasang.sh"
             if self.path.startswith("/pasang.sh"):
                 s = (ROOT / "hub" / "pasang-laptop.sh").read_text().replace("__HUB_URL__", self.url_publik())
                 return self.kirim(200, raw=s.encode(), ctype="text/x-shellscript; charset=utf-8")
+            if self.path.startswith("/pasang.ps1"):  # Windows: irm <hub>/pasang.ps1 | iex
+                s = (ROOT / "hub" / "pasang-windows.ps1").read_text().replace("__HUB_URL__", self.url_publik())
+                return self.kirim(200, raw=s.encode("utf-8-sig"), ctype="text/plain; charset=utf-8")
             b = self.bot()
             if not b:
                 return

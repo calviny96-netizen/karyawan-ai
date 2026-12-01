@@ -61,7 +61,10 @@ def simpan(mem, nama: str, jenis: str, files: list[str], klien: str = "", deskri
     latest = base / "TERBARU"
     if latest.is_symlink() or latest.exists():
         latest.unlink()
-    latest.symlink_to(dest.name)
+    try:
+        latest.symlink_to(dest.name)
+    except OSError:  # Windows tanpa izin symlink
+        latest.write_text(dest.name + "\n")
     mem.db.execute("UPDATE assets SET path=? WHERE id=?", (str(dest), int(reg["id"][2:])))
     mem.db.commit()
     _git("add", "-A")
