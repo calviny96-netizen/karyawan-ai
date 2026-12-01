@@ -1,6 +1,6 @@
 ---
 name: audit-kinerja-whatsapp-cabang
-description: Struktur audit private chat lintas cabang untuk pengingat jatuh tempo, funnel prospek, waktu respons dan kualitas CS, keluhan, serta iklan.
+description: Struktur dan penyajian audit chat pribadi lintas cabang untuk pengingat langganan, funnel prospek, respons CS, keluhan, dan iklan.
 ---
 
 # Audit kinerja WhatsApp lintas cabang
@@ -14,3 +14,12 @@ Gunakan untuk laporan pengingat langganan, prospek, respons, keluhan, dan iklan.
 5. Keluhan: buat PDF per cabang dengan ringkasan jumlah dan tabel keluhan atau ketidakpuasan, bukti singkat, respons CS, dan penyelesaian yang diketahui.
 6. Iklan: kelompokkan template dari pesan masuk pertama yang terlihat, cek metadata atribusi bila tersedia, lalu hitung volume prospek dan progres hingga penjualan per template. Nyatakan ukuran yang dipakai memilih performa terbaik. Gunakan ROAS atau biaya per prospek hanya dengan pembelanjaan dan atribusi yang memadai.
 7. Gunakan FlexiblePDF dan cek semua halaman. Kelompokkan folder hasil berdasarkan nomor tugas, lalu cabang dan gabungan. Nomor lengkap mengikuti aturan laporan internal yang berlaku.
+
+## Format laporan sesuai PR-1404
+
+- Tulis tanggal lengkap, seperti 12 November 2026. Pakai kartu pastel dan satu tabel detail dengan kolom No. yang berlanjut saat pindah halaman. Gunakan label kategori pastel bergaya dropdown. Hindari istilah teknis yang tidak diperlukan pembaca.
+- Untuk pengingat, pakai BELUM DIINGATKAN jika riwayat yang tersedia bisa diperiksa. Tandai Chat tidak ditemukan jika nomor tidak punya padanan. Lampirkan tangkapan layar BrowserOS neo dan jelaskan bahwa tangkapan layar menunjukkan sampel pencarian.
+- Untuk prospek, gunakan Lead masuk, Tanya informasi atau pricelist, Trial, Visit, Pendaftaran, Subscribe, dan Batal sesuai bukti. Ringkas pertanyaan atau topik terakhir di keterangan.
+- Warnai respons pertama hijau di bawah 10 menit, oranye pada 10–30 menit, dan merah di atas 30 menit. Tampilkan kualitas sebagai label kategori.
+- Kutip bukti chat pelanggan pada laporan keluhan. Warnai merah perkembangan yang belum selesai.
+- Satukan template berulang dan kandidat tunggal dalam satu tabel iklan. Bedakan kategorinya di kolom Status.
