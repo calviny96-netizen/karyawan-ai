@@ -22,4 +22,7 @@ Gunakan untuk laporan pengingat langganan, prospek, respons, keluhan, dan iklan.
 - Untuk prospek, gunakan Lead masuk, Tanya informasi atau pricelist, Trial, Visit, Pendaftaran, Subscribe, dan Batal sesuai bukti. Ringkas pertanyaan atau topik terakhir di keterangan.
 - Warnai respons pertama hijau di bawah 10 menit, oranye pada 10–30 menit, dan merah di atas 30 menit. Tampilkan kualitas sebagai label kategori.
 - Tulis pesan relevan secara utuh dalam urutan asli dengan waktu dan peran pengirim. Jika keluhan diteruskan, isi nomor pelapor hanya bila sumber mengonfirmasinya. Warnai merah perkembangan yang belum selesai.
-- Satukan template berulang dan kandidat tunggal dalam satu tabel iklan. Bedakan kategorinya di kolom Status.
+- Satukan template berulang dan kandidat tunggal dalam satu tabel iklan. Untuk laporan EIF, gunakan jumlah kemunculan dan hilangkan kolom Status.
+
+- Bedakan periode jatuh tempo dari periode bukti chat. Untuk koreksi cuplikan di luar periode, tampilkan rangkaian lengkap dalam klarifikasi di luar hitungan.
+- Untuk kursus, keluhan memerlukan ketidakpuasan atau gangguan layanan yang konkret. Pertanyaan jadwal, harga, rencana bayar, dan koordinasi izin rutin tidak dihitung.
