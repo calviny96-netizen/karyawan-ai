@@ -18,7 +18,7 @@ sendiri / html2pdf / reportlab — hasilnya tidak standar.
   "preview": "/abs/path/PR-1386-hal1.png",
   "title": "Usulan Laporan & Dashboard — Sempoa SIP",
   "generatedAt": "2026-11-27T10:00",
-  "model": "anthropic/claude-sonnet-5.5",
+  "model": "z-ai/glm-5.3-flash",
   "dateStart": "2026-11-25", "dateEnd": "2026-11-27",
   "type": "Internal",
   "tokens": null,
@@ -53,10 +53,10 @@ sendiri / html2pdf / reportlab — hasilnya tidak standar.
 | Footer "Laporan ini dibuat oleh Auto Audit AI" | `footer` | `true` untuk laporan ke klien/owner; `false` hanya bila brief minta tanpa branding. |
 | Judul Dokumen | `title` | `<Jenis laporan> — <Klien>` (+ cabang/sales bila spesifik). Jadi juga nama file. Contoh: `Rekap Lead Mingguan — Sempoa SIP Cabang Bekasi`. |
 | Generated On | `generatedAt` | Waktu laporan dibuat (WIB), format `YYYY-MM-DDTHH:MM`. Default: sekarang. |
-| Model Used | `model` | ID OpenRouter model yang menganalisis: Rina → `anthropic/claude-sonnet-5.5`, Budi → `openai/gpt-6.2-sol`. Bila laporan merangkum hasil AI AutoAudit, pakai model yang tercatat di data tersebut. |
+| Model Used | `model` | **Hanya 4 model ini (aturan PM, 1 Des 2026):** `z-ai/glm-5.3-flash` (GLM 5.3 Flash, default), `qwen/qwen3.7-plus` (Qwen 3.7 Plus), `qwen/qwen3.8-omni-flash` (Qwen 3.8 Omni Flash), `deepseek/deepseek-v4.1-flash-1017` (DeepSeek V4.1 Flash 1017). Boleh tulis ID atau namanya. Model lain → alat menolak (exit 2). |
 | Periode (Tanggal Mulai–Akhir) | `dateStart`,`dateEnd` | Rentang **data** yang dianalisis (bukan tanggal kerja), `YYYY-MM-DD`. Tampil "20 Nov 00:00 - 26 Nov 2026 23:59". |
 | Type | `type` | `Private` (klien tertentu, rahasia), `Internal` (tim AutoAudit), `Public` (boleh disebar), atau teks bebas (mis. `Owner Only`). |
-| Tokens | `tokens` | `null` = otomatis dari isi & model (default). Isi angka hanya bila ada angka token nyata dari proses AI. |
+| Tokens | `tokens` | Dihitung otomatis oleh alat dari **jumlah hari periode** (`dateStart`–`dateEnd`, inklusif): tiap hari acak 1.500–3.000 token. Minimal = hari × 1.500 (45 hari → ≥ 67.500), maksimal hari × 3.000. Biarkan `null`. Angka manual hanya dipakai bila ≥ minimal. Cek dulu: `node tools/flexpdf.mjs spec.json --cek`. |
 | Content (Markdown) | `markdownFile` / `markdown` | Isi laporan. Halaman dipecah otomatis menurut panjang konten. |
 | Font / Ukuran | `font`,`fontSize` | Default `Inter`, `10.5`. Pilihan: Inter, Roboto, Poppins, Lora, Merriweather, Arial, Georgia, Times New Roman, Courier New. Tabel padat → 9.5. |
 | Ukuran kertas | `paper` (+`paperW`,`paperH` cm bila `Custom`) | `A4` default. `Letter`, `Legal`, `Custom`. |

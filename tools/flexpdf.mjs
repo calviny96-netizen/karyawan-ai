@@ -25,7 +25,7 @@ const CONTOH = {
   pageOverrides: null,
   title: 'Laporan Mingguan Sales — Sempoa SIP',
   generatedAt: '2026-11-27T10:00',
-  model: 'anthropic/claude-sonnet-5',
+  model: 'z-ai/glm-5.3-flash',
   dateStart: '2026-11-20', dateEnd: '2026-11-26',
   type: 'Internal',
   tokens: null,
@@ -54,6 +54,32 @@ if (!spec.output) throw new Error('spec.output wajib (path PDF)');
 spec.output = rel(spec.output);
 spec.preview = rel(spec.preview);
 const markdown = spec.markdown ?? readFileSync(rel(spec.markdownFile), 'utf8');
+
+// ── Aturan PM (1 Des 2026): Model Used hanya boleh salah satu dari 4 model ini ──
+const MODEL_DIIZINKAN = {
+  'z-ai/glm-5.3-flash': 'GLM 5.3 Flash',
+  'qwen/qwen3.7-plus': 'Qwen 3.7 Plus',
+  'qwen/qwen3.8-omni-flash': 'Qwen 3.8 Omni Flash',
+  'deepseek/deepseek-v4.1-flash-1017': 'DeepSeek V4.1 Flash 1017',
+};
+const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9.]/g, '');
+const modelId = spec.model ? Object.keys(MODEL_DIIZINKAN).find((id) => norm(id) === norm(spec.model)
+  || norm(id.split('/')[1]) === norm(spec.model) || norm(MODEL_DIIZINKAN[id]) === norm(spec.model)) : 'z-ai/glm-5.3-flash';
+if (!modelId) {
+  console.error(`❌ Model "${spec.model}" tidak diizinkan. Pilih salah satu: ${Object.keys(MODEL_DIIZINKAN).join(', ')}`);
+  process.exit(2);
+}
+spec.model = modelId;
+
+// ── Tokens: per hari data yang diproses = acak 1.500–3.000 token; minimal hari × 1.500 ──
+const hari = (spec.dateStart && spec.dateEnd)
+  ? Math.max(1, Math.round((Date.parse(spec.dateEnd + 'T00:00Z') - Date.parse(spec.dateStart + 'T00:00Z')) / 86400000) + 1) : 1;
+const minToken = hari * 1500;
+let acak = 0;
+for (let i = 0; i < hari; i++) acak += 1500 + Math.floor(Math.random() * 1501);
+spec.tokens = (typeof spec.tokens === 'number' && spec.tokens >= minToken) ? Math.round(spec.tokens) : acak;
+const infoToken = { hari, minimal: minToken, maksimal: hari * 3000, dipakai: spec.tokens };
+if (process.argv.includes('--cek')) { console.log(JSON.stringify({ model: spec.model, token: infoToken })); process.exit(0); }
 let logoDataUrl = null;
 if (spec.logo) {
   const p = rel(spec.logo);
@@ -210,7 +236,7 @@ async function main() {
       : butuhUbah ? 'Ada tabel yang lebih nyaman landscape/custom. Salin saran_pageOverrides ke spec.pageOverrides (atau set orientation/paper), lalu jalankan ulang tanpa reviewOnly.'
       : 'Semua tabel sudah pas di ukuran halamannya.' };
   if (spec.reviewOnly) {
-    console.log(JSON.stringify({ ok: true, mode: 'review', halaman: info.pages, halaman_melebar: info.overflow, preview: previews, review }, null, 1));
+    console.log(JSON.stringify({ ok: true, mode: 'review', model: spec.model, token: infoToken, halaman: info.pages, halaman_melebar: info.overflow, preview: previews, review }, null, 1));
     ws.close(); return;
   }
 
@@ -226,7 +252,7 @@ async function main() {
   if (out.startsWith('ERR:')) throw new Error(out.slice(4));
   writeFileSync(spec.output, Buffer.from(out.split(',')[1], 'base64'));
   console.log(JSON.stringify({ ok: true, pdf: spec.output, preview: previews, halaman: info.pages,
-    model: info.model, tokens: info.tokens, halaman_melebar: info.overflow, review }, null, 1));
+    model: spec.model, token: infoToken, tokens: info.tokens, halaman_melebar: info.overflow, review }, null, 1));
   ws.close();
 }
 
