@@ -154,6 +154,17 @@ def poll(mem, agent: str, n: "kantor.Notion | None" = None) -> list[dict]:
             qq = mem.get_question(int(q[0]))
             if qq and qq["status"] != "answered":
                 mem.record_answer(int(q[0]), tampil(n, c.get("body", "")), answered_by=f"PM ({a.get('name', '?')}) via Notion")
+        elif pr == "owner" and status == "baru":
+            # Owner memberi arahan BARU di kartu yang tugasnya masih menunggu jawaban Q → kartu jangan macet:
+            # arahan owner dianggap keputusan terbaru (bot membaca komentar ini lalu lanjut bekerja).
+            for (qid,) in db.execute("SELECT question_id FROM notion_komentar_saya WHERE agent=? AND record_id=? "
+                                     "AND question_id IS NOT NULL", (agent, c.get("recordId"))).fetchall():
+                qq = mem.get_question(int(qid))
+                if qq and qq["status"] != "answered":
+                    mem.record_answer(int(qid), "Owner tidak menjawab langsung, tapi memberi arahan baru di kartu: "
+                                      + tampil(n, c.get("body", "")) + " → ikuti arahan ini; bila pertanyaan tadi "
+                                      "masih penting, tanyakan lagi sambil tetap mengerjakan yang bisa.",
+                                      answered_by=f"PM ({a.get('name', '?')}) via Notion")
         if status == "baru":
             baru.append({"id": c["id"], "peran": pr, "alasan": alasan, "record_id": c.get("recordId")})
     db.execute("INSERT OR REPLACE INTO notion_checkpoint VALUES (?,?,datetime('now'))", (agent, _iso(mulai)))
