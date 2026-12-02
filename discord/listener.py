@@ -136,14 +136,21 @@ def wake_agent(env: dict, agent: str, reason: str) -> bool:
     url = instansi.webhook(agent, env)
     if not url:
         return False
-    try:
-        req = urllib.request.Request(url, method="POST", data=json.dumps({"agent": agent, "alasan": reason}).encode(),
-                                     headers={"Content-Type": "application/json", "User-Agent": "kantor-ai/1"})
-        urllib.request.urlopen(req, timeout=20).read()
-        return True
-    except Exception as e:  # jangan sampai listener mati karena webhook
-        log("⚠️  webhook", agent, repr(e))
-        return False
+    for coba in range(3):  # relay T3 kadang sesaat menjawab 404 hook_not_found → coba lagi
+        try:
+            req = urllib.request.Request(url, method="POST", data=json.dumps({"agent": agent, "alasan": reason}).encode(),
+                                         headers={"Content-Type": "application/json", "User-Agent": "kantor-ai/1"})
+            urllib.request.urlopen(req, timeout=20).read()
+            return True
+        except urllib.error.HTTPError as e:
+            if e.code != 404 or coba == 2:
+                log("⚠️  webhook", agent, repr(e))
+                return False
+            time.sleep(8)
+        except Exception as e:  # jangan sampai listener mati karena webhook
+            log("⚠️  webhook", agent, repr(e))
+            return False
+    return False
 
 
 def handle(msg: dict, mem: Memory, dc: Discord, channel: str, bot_ids: set[str], wake=None,
