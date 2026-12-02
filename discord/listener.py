@@ -297,6 +297,10 @@ def poll_komentar(mem: Memory, env: dict, wake=None) -> list[str]:
             out.append(f"komentar Notion → {a}: {len(baru)} baru ({dari})")
             if wake:
                 wake(a, f"{len(baru)} komentar Notion baru")
+        elif (sisa := komentar.belum_dibalas(mem, a)):  # SETIAP komentar wajib dijawab: bangunkan lagi
+            out.append(f"komentar Notion → {a}: {sisa} belum dibalas, dibangunkan lagi")
+            if wake:
+                wake(a, f"{sisa} komentar Notion belum dibalas")
     return out
 
 

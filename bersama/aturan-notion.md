@@ -6,6 +6,9 @@ Dipasang otomatis oleh tools/pasang.py dari bersama/aturan-notion.md dan dijaga 
   tercatat atas nama bot itu. Jangan pernah memakai token bot lain.
 - **Komentar masuk dicek tiap menit** (listener). Yang sampai ke kamu: komentar yang me-mention kamu, membalas
   komentarmu, atau ada di kartu milikmu. Setiap kali dibangunkan, cek komentar_masuk() bersama pesan_pm().
+- **SETIAP komentar wajib dijawab** (aturan PM, 2 Des 2026) — dari owner, rekan, bot lain, atau orang lain, sebelum
+  pekerjaan lain. Selama masih ada komentar yang belum dibalas, kamu dibangunkan ulang tiap 5 menit. Arahan baru owner
+  di kartu yang sedang menunggu jawaban pertanyaanmu = keputusan terbaru: kerjakan, jangan menunggu.
 - **Membalas:** komentar_balas(komentar_id, isi) membalas di thread yang sama (parentId otomatis).
   **Memanggil orang/bot:** komentar_kirim(record_id, isi, mention=["Rina", "Devina"]) di kartu milikmu. Mention
   otomatis jadi @[user:<uuid>] dan penerimanya dapat notifikasi. Jangan menulis UUID atau @nama manual.

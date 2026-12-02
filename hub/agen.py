@@ -66,6 +66,9 @@ def putaran(mem) -> None:
         if baru:
             log("💬", slug, f"{len(baru)} komentar baru")
             bangunkan(slug, f"{len(baru)} komentar Notion baru")
+        elif (sisa := komentar.belum_dibalas(mem, slug)):  # SETIAP komentar wajib dijawab: bangunkan lagi
+            log("💬", slug, f"{sisa} komentar belum dibalas, dibangunkan lagi")
+            bangunkan(slug, f"{sisa} komentar Notion belum dibalas")
 
 
 def main(sekali: bool = False) -> None:

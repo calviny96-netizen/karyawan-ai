@@ -192,7 +192,7 @@ def masuk(mem) -> dict:
                     "isi": tampil(n, r["body"]), "membalas": induk, "waktu": r["created_at"],
                     "aturan": ATURAN[r["peran"]]})
     return {"jumlah": len(out), "komentar": out,
-            "panduan": "Tangani satu per satu: komentar_balas(komentar_id, isi) untuk menjawab di thread yang sama, "
+            "panduan": "SETIAP komentar WAJIB dijawab sebelum kerja lain (bot dibangunkan ulang tiap 5 menit selama masih ada yang belum dibalas). Tangani satu per satu: komentar_balas(komentar_id, isi) untuk menjawab di thread yang sama, "
                        "atau komentar_tandai(komentar_id) kalau cukup dibaca (mis. ucapan terima kasih). Keputusan "
                        "owner atas kartu → tugas_putuskan(..., komentar_id=...)."}
 
@@ -235,6 +235,24 @@ def tandai(mem, komentar_id: str) -> dict:
                      (komentar_id, mem.agent))
     db.commit()
     return {"ok": bool(cur.rowcount), "sisa_komentar": masuk_jumlah(mem)}
+
+
+def belum_dibalas(mem, agent: str, umur_menit: int = 3, jeda_menit: int = 5) -> int:
+    """Komentar yang masih 'baru' > umur_menit (bot belum menjawab, mis. webhook gagal / sesi terputus).
+    Mengembalikan jumlahnya bila sudah waktunya membangunkan lagi (paling sering tiap jeda_menit), selain itu 0."""
+    db = _db(mem)
+    db.execute("CREATE TABLE IF NOT EXISTS notion_bangun (agent TEXT PRIMARY KEY, at TEXT)")
+    batas = _iso(_now() - timedelta(minutes=umur_menit))
+    n = db.execute("SELECT count(*) FROM notion_komentar WHERE agent=? AND status='baru' AND created_at<=?",
+                   (agent, batas)).fetchone()[0]
+    if not n:
+        return 0
+    r = db.execute("SELECT at FROM notion_bangun WHERE agent=?", (agent,)).fetchone()
+    if r and r[0] > _iso(_now() - timedelta(minutes=jeda_menit)):
+        return 0
+    db.execute("INSERT OR REPLACE INTO notion_bangun VALUES (?,?)", (agent, _iso(_now())))
+    db.commit()
+    return n
 
 
 def masuk_jumlah(mem) -> int:
