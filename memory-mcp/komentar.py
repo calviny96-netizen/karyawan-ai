@@ -73,7 +73,16 @@ def tim() -> dict:
 
 def owner_ids(n: "kantor.Notion") -> set[str]:
     out = {x for x in [(n.assigned_by or {}).get("person_id"), instansi.owner().get("notion_person_id")] if x}
-    return out
+    return out | admin_ids()
+
+
+def admin_ids() -> set[str]:
+    """Admin kantor (bersama/tim-notion.json → admin): perintahnya wajib dijalankan semua bot, setara owner."""
+    try:
+        d = json.loads((ROOT / "bersama" / "tim-notion.json").read_text()).get("admin") or {}
+    except (OSError, ValueError):
+        return set()
+    return {v["id"] for k, v in d.items() if isinstance(v, dict) and v.get("id")}
 
 
 def peran(n: "kantor.Notion", author: dict | None, author_id: str, author_type: str) -> str:
