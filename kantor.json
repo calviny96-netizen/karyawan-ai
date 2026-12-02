@@ -23,6 +23,7 @@
    "judul": "Prompt Name",
    "prioritas": "Priority",
    "deadline": "Due Date",
+      "end_date": "End Date",
    "link_hasil": "Pengumpulan Hasil",
    "ringkasan": null
   },

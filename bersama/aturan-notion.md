@@ -36,3 +36,6 @@ Dipasang otomatis oleh tools/pasang.py dari bersama/aturan-notion.md dan dijaga 
   otomatis dikomentari di kartu dengan mention owner, misalnya "PR-1500 gagal diproses karena laptop Faiz sedang
   offline". Kalau kamu sendiri menemui kendala yang membuat kartu tidak bisa lanjut, tulis komentar_kirim ke owner
   dengan bahasa sederhana: apa yang gagal, kenapa, dan apa yang akan terjadi berikutnya. Jangan diam.
+- **Due Date & End Date kosong = hari ini.** Saat membaca/mengambil kartu (tugas_ambil), Due Date dan End Date
+  yang kosong otomatis diisi tanggal hari itu; kartu baru dari tugas_buat tanpa tenggat juga bertenggat hari ini.
+  Kalau Workspace menolak pengisian (lihat catatan_tanggal), tetap anggap tenggatnya hari ini dan kerjakan.

@@ -336,6 +336,21 @@ def antrean(agent: str) -> dict:
                       "Status lain (Notes, Hold, Done, dll.) tidak boleh dikerjakan."}
 
 
+def isi_tanggal(n: "Notion", rec: dict) -> str | None:
+    """Due Date / End Date kosong → diisi tanggal hari ini (zona waktu laptop/server). Return catatan bila ditolak."""
+    hari_ini = time.strftime("%Y-%m-%d")
+    kosong = {n.k[k]: hari_ini for k in ("deadline", "end_date") if n.k.get(k) and not n.field(rec, k)}
+    if not kosong:
+        return None
+    try:
+        n.update(rec["id"], kosong)
+        for nama in kosong:
+            (rec.setdefault("fields", {}))[nama] = {"start": hari_ini}
+        return None
+    except NotionError as e:
+        return f"{', '.join(kosong)} kosong tapi tidak bisa diisi otomatis ({e.message}). Anggap tenggatnya hari ini."
+
+
 def ambil(mem, agent: str, record_id: str | None = None) -> dict:
     n, d = Notion(agent), Drive(agent)
     if not record_id:
@@ -367,6 +382,7 @@ def ambil(mem, agent: str, record_id: str | None = None) -> dict:
         fields[n.k["link_hasil"]] = link
     if fields:
         n.update(rec["id"], fields)
+    catatan_tanggal = isi_tanggal(n, rec)
     judul = n.field(rec, "judul") or ref
     brief = ((rec.get("briefing") or {}).get("text") or (rec.get("description") or {}).get("text") or "").strip()
     memori = mem.start_task(ref, judul, brief[:4000])
@@ -379,6 +395,7 @@ def ambil(mem, agent: str, record_id: str | None = None) -> dict:
         "semua_field": {k: v for k, v in (rec.get("fields") or {}).items() if v not in (None, "", [])},
         "brief": brief or "(briefing kosong — baca semua field; jika tetap tidak jelas, tanya PM)",
         "folder_drive": link, "folder_kerja_lokal": str(kerja),
+        **({"catatan_tanggal": catatan_tanggal} if catatan_tanggal else {}),
         "ingatan": memori,
         "instruksi": "Baca SELURUH brief & field. Kerjakan. Simpan hasil di folder_kerja_lokal, lalu panggil "
                      "tugas_kumpulkan. Jika ada yang memblokir, panggil tugas_butuh_info.",
@@ -626,8 +643,7 @@ def buat_tugas(mem, agent: str, komentar_id: str, judul: str, brief: str, priori
     body = {"database": n.db, "id": rid, "prompt_name": judul.strip()[:300], "briefing": isi, "assigned_by": [owner]}
     if prioritas:
         body["priority"] = prioritas
-    if tenggat:
-        body["due_date"] = tenggat
+    body["due_date"] = tenggat or time.strftime("%Y-%m-%d")  # tenggat kosong → hari ini
     n.rpc("records.create", body)
     baru = n.get(rid)
     ref_baru = baru.get("task_ref") or rid[:8]
