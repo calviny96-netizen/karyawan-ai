@@ -590,3 +590,52 @@ def putuskan(mem, agent: str, record_id: str, keputusan: str, pesan_id: int | No
                    (f" Catatan: status masih {label} karena {lanjut}" if lanjut else "")),
     }[keputusan]
     return {"status": "OK", "task_ref": ref, "dari": sekarang, "ke": label, "instruksi": instruksi}
+
+
+def buat_tugas(mem, agent: str, komentar_id: str, judul: str, brief: str, prioritas: str = "",
+               tenggat: str = "") -> dict:
+    """Bot membuat kartu To Do BARU untuk DIRINYA SENDIRI (API hanya mengizinkan Handled By = bot pemegang token),
+    mis. saat diminta membantu/dioper dari kartu bot lain. Wajib atas komentar OWNER bot ini:
+      - peminta = owner (mis. Devina untuk Rina/Budi) → langsung dibuat;
+      - peminta bukan owner (mis. Devina meminta Rusdi milik Faiz) → PERLU_IZIN_OWNER: balas 'siap', mention
+        owner, tunggu 'ya' → panggil lagi dengan komentar_id balasan owner itu.
+    Satu komentar = satu kartu (dipanggil ulang tidak membuat dobel)."""
+    import uuid
+    import komentar
+    k = komentar.get(mem, komentar_id)
+    if not k:
+        raise PermissionError(f"Komentar {komentar_id} tidak ada di kotak masukmu (komentar_masuk).")
+    n = Notion(agent)
+    try:  # kartu asal biasanya milik bot lain → token ini tidak boleh membacanya; cukup tautannya
+        sumber = n.get(k["record_id"]) if k.get("record_id") else {}
+    except NotionError:
+        sumber = {"id": k.get("record_id")}
+    ref = sumber.get("task_ref") or "kartu asal"
+    if k["peran"] != "owner":
+        o = n.assigned_by or instansi.owner() or {}
+        return {"status": "PERLU_IZIN_OWNER", "peminta": k.get("author_nama"), "owner": o.get("nama"),
+                "instruksi": f"Permintaan dari {k.get('author_nama')} (bukan ownermu). Balas dengan komentar_balas: "
+                             f"'Siap, aku bantu. @{o.get('nama', 'owner')} boleh aku proses?' (mention=[\"{o.get('nama', '')}\"]). "
+                             "Tunggu jawaban owner. Bila owner setuju, panggil tugas_buat lagi dengan komentar_id "
+                             "balasan owner. Bila owner menolak, sampaikan ke peminta dengan sopan."}
+    owner = n.owner_id(sumber if sumber.get("fields") else None) or k.get("author_id")
+    rid = str(uuid.uuid5(uuid.NAMESPACE_URL, f"kantor-ai/{agent}/{komentar_id}"))  # idempoten
+    tautan = f"{n.base}/r/{sumber['id']}" if sumber.get("id") else ""
+    isi = (f"{brief.strip()}\n\n---\nDioper dari **{ref}** {tautan} atas permintaan {k.get('author_nama')} "
+           f"(komentar {komentar_id}):\n> {komentar.tampil(n, k['body'])[:1500]}")
+    body = {"database": n.db, "id": rid, "prompt_name": judul.strip()[:300], "briefing": isi, "assigned_by": [owner]}
+    if prioritas:
+        body["priority"] = prioritas
+    if tenggat:
+        body["due_date"] = tenggat
+    n.rpc("records.create", body)
+    baru = n.get(rid)
+    ref_baru = baru.get("task_ref") or rid[:8]
+    try:
+        n.komentar(k["record_id"], f"Kartu baru {ref_baru} sudah dibuat untuk aku kerjakan: {judul.strip()[:120]}",
+                   parent_id=k.get("parent_id") or komentar_id)
+    except Exception:
+        pass
+    komentar.tandai(mem, komentar_id)
+    return {"status": "DIBUAT", "task_ref": ref_baru, "record_id": rid, "url": f"{n.base}/r/{rid}",
+            "lanjut": "Kartu masuk To Do milikmu. Ambil dengan tugas_ambil() seperti tugas biasa."}

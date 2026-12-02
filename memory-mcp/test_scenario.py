@@ -94,7 +94,7 @@ p = subprocess.run([sys.executable, str(HERE / "server.py")],
                    input="\n".join(json.dumps(m) for m in msgs) + "\n",
                    capture_output=True, text=True, env={**os.environ, "KARYAWAN_DB": db, "AGENT_NAME": "rina"})
 resp = [json.loads(l) for l in p.stdout.splitlines() if l.strip()]
-check("MCP initialize + tools/list", len(resp) == 3 and len(resp[1]["result"]["tools"]) == 25, p.stdout + p.stderr)
+check("MCP initialize + tools/list", len(resp) == 3 and len(resp[1]["result"]["tools"]) == 26, p.stdout + p.stderr)
 
 # --- Digest konsolidasi --------------------------------------------------------
 d = mem.daily_digest(24)

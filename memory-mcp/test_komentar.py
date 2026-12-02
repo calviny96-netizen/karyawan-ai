@@ -130,6 +130,15 @@ class H(BaseHTTPRequestHandler):
             UPDATES.append(b)
             r["fields"].update(b["fields"])
             return ok({"id": r["id"], "updated_at": "2099-01-01T01:00:00Z"})
+        if m == "records.create":
+            if b.get("handled_by") not in (None, me) or any(x not in (DEVINA, FAIZ) for x in b["assigned_by"]):
+                return self.err(400, "bad_request", "Penugasan di luar cakupan token")
+            rid = b.get("id") or f"baru{len(RECS)}"
+            if rid not in RECS:
+                RECS[rid] = {"id": rid, "task_ref": f"PR-{1600 + len(RECS)}", "briefing": b["briefing"],
+                             "fields": {"Prompt Name": b["prompt_name"], "Handled By": [me],
+                                        "Assigned By": b["assigned_by"], "Status": "To Do"}}
+            return ok({"id": rid})
         self.err(404, "not_found", m)
 
 
@@ -248,6 +257,32 @@ bangun = []
 tambah(DEVINA, "k2", "satu lagi, judulnya pakai huruf kapital di awal saja")
 hasil = listener.poll_komentar(pm, {"NOTION_RINA_TOKEN": "x", "NOTION_BUDI_TOKEN": "x"}, wake=lambda a, r: bangun.append(a))
 cek("listener: polling semua bot & membangunkan yang dapat komentar", bangun == ["rina"], (hasil, bangun))
+
+# 7. Tugas dioper lewat komentar → bot membuat kartu To Do sendiri
+c = tambah(FAIZ, "k1", f"@[user:{RINA}] tolong bantu buatkan dashboard dari data ini")
+komentar.poll(pm, "rina")
+r1 = kantor.buat_tugas(rina, "rina", c["id"], "Dashboard bantuan PR-1389", "Buat dashboard dari data PR-1389")
+cek("bukan owner yang minta → PERLU_IZIN_OWNER, kartu belum dibuat", r1["status"] == "PERLU_IZIN_OWNER"
+    and not any(x.get("briefing") for x in RECS.values()), r1)
+c2 = tambah(DEVINA, "k1", f"@[user:{RINA}] ya boleh, tolong kerjakan dashboardnya")
+komentar.poll(pm, "rina")
+r2 = kantor.buat_tugas(rina, "rina", c2["id"], "Dashboard bantuan PR-1389", "Buat dashboard dari data PR-1389")
+baru = RECS.get(r2.get("record_id"), {})
+cek("owner minta → kartu To Do baru milik bot itu, Assigned By owner, brief menyebut kartu asal",
+    r2["status"] == "DIBUAT" and baru["fields"]["Handled By"] == [RINA] and baru["fields"]["Assigned By"] == [DEVINA]
+    and "PR-1389" in baru["briefing"] and baru["fields"]["Status"] == "To Do", (r2, baru))
+cek("kartu asal diberi komentar 'kartu baru sudah dibuat'", r2["task_ref"] in COMMENTS[-1]["body"], COMMENTS[-1:])
+r3 = kantor.buat_tugas(rina, "rina", c2["id"], "Dashboard bantuan PR-1389", "Buat dashboard dari data PR-1389")
+cek("dipanggil ulang tidak membuat kartu dobel", r3["record_id"] == r2["record_id"]
+    and sum(1 for x in RECS.values() if x.get("briefing")) == 1)
+
+# 8. Komentar yang belum dibalas → bot dibangunkan ulang (maks tiap 5 menit)
+pm.db.execute("UPDATE notion_komentar SET status='baru', created_at='2000-01-01T00:00:00.000Z' WHERE agent='budi' AND rowid=(SELECT max(rowid) FROM notion_komentar WHERE agent='budi')")
+pm.db.commit()
+bangun = []
+listener.poll_komentar(pm, {"NOTION_RINA_TOKEN": "x", "NOTION_BUDI_TOKEN": "x"}, wake=lambda a, r: bangun.append((a, r)))
+listener.poll_komentar(pm, {"NOTION_RINA_TOKEN": "x", "NOTION_BUDI_TOKEN": "x"}, wake=lambda a, r: bangun.append((a, r)))
+cek("komentar belum dibalas → dibangunkan ulang sekali per 5 menit", [a for a, r in bangun if "belum dibalas" in r] == ["budi"], bangun)
 
 srv.shutdown()
 print(f"\n{lulus} lulus, {gagal} gagal")

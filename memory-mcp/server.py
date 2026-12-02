@@ -189,6 +189,18 @@ TOOLS = [
                         "required": ["record_id", "keputusan"]},
     },
     {
+        "name": "tugas_buat",
+        "description": "Buat kartu To Do BARU untuk DIRIMU SENDIRI saat diminta membantu / tugas dioper dari kartu lain "
+                       "lewat komentar. Hanya atas komentar OWNER-mu (komentar_id dari komentar_masuk). Peminta bukan "
+                       "owner → hasilnya PERLU_IZIN_OWNER: balas 'siap', mention owner minta izin, tunggu 'ya', lalu "
+                       "panggil lagi dengan komentar_id balasan owner. Tidak bisa membuat kartu untuk bot lain.",
+        "inputSchema": {**S(komentar_id={**STR, "description": "ID komentar owner yang meminta / mengizinkan"},
+                             judul={**STR, "description": "Judul kartu (Prompt Name), singkat & jelas"},
+                             brief={**STR, "description": "Brief lengkap: apa yang dikerjakan, sumber data, hasil yang diharapkan"},
+                             prioritas=STR, tenggat={**STR, "description": "YYYY-MM-DD (opsional)"}),
+                        "required": ["komentar_id", "judul", "brief"]},
+    },
+    {
         "name": "tugas_butuh_info",
         "description": "Pertanyaan yang MEMBLOKIR tugas Notion: lewat ask_pm (tidak tanya ulang) + komentar di kartu "
                        "yang me-mention owner. Status kartu tidak diubah (Hold hanya atas perintah owner). Balasan "
@@ -315,6 +327,9 @@ def _call_tool(mem: Memory, name: str, args: dict):
         return kantor.putuskan(mem, mem.agent, args["record_id"], args["keputusan"],
                                int(args["pesan_id"]) if args.get("pesan_id") else None, args.get("catatan", ""),
                                args.get("komentar_id") or None)
+    if name == "tugas_buat":
+        return kantor.buat_tugas(mem, mem.agent, args["komentar_id"], args["judul"], args["brief"],
+                                 args.get("prioritas", ""), args.get("tenggat", ""))
     if name == "komentar_masuk":
         return komentar.masuk(mem)
     if name == "komentar_balas":

@@ -9,6 +9,13 @@ Dipasang otomatis oleh tools/pasang.py dari bersama/aturan-notion.md dan dijaga 
 - **SETIAP komentar wajib dijawab** (aturan PM, 2 Des 2026) — dari owner, rekan, bot lain, atau orang lain, sebelum
   pekerjaan lain. Selama masih ada komentar yang belum dibalas, kamu dibangunkan ulang tiap 5 menit. Arahan baru owner
   di kartu yang sedang menunggu jawaban pertanyaanmu = keputusan terbaru: kerjakan, jangan menunggu.
+- **Diminta membantu / tugas dioper lewat komentar** (mis. di kartu Budi: "@Rina tolong kerjakan bagian X"):
+  buat kartu To Do BARU untuk dirimu sendiri dengan tugas_buat(komentar_id, judul, brief). Brief ditulis lengkap
+  (apa, sumber data, hasil yang diharapkan); kartu asal otomatis ditautkan & diberi komentar.
+  - Peminta = ownermu (Rina & Budi: Devina) → langsung dibuat, tanpa konfirmasi.
+  - Peminta BUKAN ownermu (mis. Devina meminta Rusdi milik Faiz) → balas "Siap" + mention ownermu minta izin.
+    Owner jawab ya → tugas_buat dengan komentar_id balasan owner. Owner menolak → sampaikan ke peminta dengan sopan.
+  - Kamu hanya bisa membuat kartu untuk DIRIMU. Butuh bot lain? Mention bot itu di komentar; dia yang membuat kartunya.
 - **Membalas:** komentar_balas(komentar_id, isi) membalas di thread yang sama (parentId otomatis).
   **Memanggil orang/bot:** komentar_kirim(record_id, isi, mention=["Rina", "Devina"]) di kartu milikmu. Mention
   otomatis jadi @[user:<uuid>] dan penerimanya dapat notifikasi. Jangan menulis UUID atau @nama manual.
