@@ -80,7 +80,7 @@ class Notion:
         self.assigned_by = a.get("assigned_by") or instansi.assigned_by()
         self._users = None
 
-    def rpc(self, method: str, body: dict):
+    def rpc(self, method: str, body: dict, *, gambar=False):
         req = urllib.request.Request(f"{self.base}/api/rpc/{method}", method="POST",
                                      data=json.dumps(body).encode(), headers={
                                          "Authorization": f"Bearer {self.token}",
@@ -89,6 +89,15 @@ class Notion:
         for attempt in range(4):
             try:
                 with urllib.request.urlopen(req, timeout=30) as r:
+                    if gambar:
+                        mime = r.headers.get_content_type()
+                        if mime not in ("image/png", "image/jpeg", "image/gif", "image/webp"):
+                            raise NotionError(502, "format_gambar", "Workspace tidak mengirim gambar yang didukung")
+                        limit = 30 * 1024 * 1024
+                        raw = r.read(limit + 1)
+                        if len(raw) > limit:
+                            raise NotionError(413, "ukuran_gambar", "Lampiran melebihi 30 MB")
+                        return mime, raw
                     return json.loads(r.read())["data"]
             except urllib.error.HTTPError as ex:
                 try:
@@ -220,6 +229,27 @@ class Notion:
             cursor = d.get("next_cursor")
             if not cursor:
                 return out
+
+    def konteks_kartu(self, record_id: str) -> dict:
+        kartu = self.get(record_id)
+        return {**kartu, "comments": self.komentar_kartu(record_id)}
+
+    def komentar_kartu(self, record_id: str) -> list[dict]:
+        out, cursor = [], None
+        while True:
+            page = self.rpc("comments.list", {"recordId": record_id, "limit": 100, "cursor": cursor})
+            out.extend(page.get("comments") or [])
+            cursor = page.get("next_cursor")
+            if not cursor:
+                return out
+
+    def gambar_kartu(self, record_id: str, nama: str, komentar_id: str | None = None) -> tuple[str, bytes]:
+        body = {"recordId": record_id, "name": nama}
+        if komentar_id:
+            body["commentId"] = komentar_id
+        else:
+            self.get(record_id)
+        return self.rpc("attachments.get", body, gambar=True)
 
     def kartu_saya(self) -> set[str]:
         """UUID semua kartu dalam cakupan bot ini (semua status)."""
@@ -394,10 +424,12 @@ def ambil(mem, agent: str, record_id: str | None = None) -> dict:
         "record_id": rec["id"], "task_ref": ref, "judul": judul, "url": rec.get("url"),
         "semua_field": {k: v for k, v in (rec.get("fields") or {}).items() if v not in (None, "", [])},
         "brief": brief or "(briefing kosong — baca semua field; jika tetap tidak jelas, tanya PM)",
+        "notes": rec.get("notes") or {"text": brief, "images": []},
         "folder_drive": link, "folder_kerja_lokal": str(kerja),
         **({"catatan_tanggal": catatan_tanggal} if catatan_tanggal else {}),
         "ingatan": memori,
-        "instruksi": "Baca SELURUH brief & field. Kerjakan. Simpan hasil di folder_kerja_lokal, lalu panggil "
+        "instruksi": "Baca SELURUH brief, field, dan notes. Gunakan tugas_konteks untuk riwayat komentar kartu "
+                     "dan kartu_gambar untuk membaca gambar. Kerjakan. Simpan hasil di folder_kerja_lokal, lalu panggil "
                      "tugas_kumpulkan. Jika ada yang memblokir, panggil tugas_butuh_info.",
     }
 

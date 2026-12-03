@@ -40,3 +40,10 @@ Memperbarui program: jalankan perintah yang sama lagi.
 | Google Drive, penjaga antrean (Discord hanya untuk bot server) | T3 Code, akun AI, folder kerja bot |
 | `data/hub.json`: bot laptop, token Notion (untuk kabar offline), webhook T3 | `.env`: token Notion bot, kode kantor, webhook T3 |
 | Penjaga: antrean, kabar offline/gagal | `kantor-agen`: detak tiap menit + komentar Notion |
+
+
+## Konteks kartu dan gambar
+
+Dengan kode kantor bot, kirim `POST /v1/kartu/konteks` dengan `{"record_id":"<UUID>"}` untuk membaca field, notes (termasuk struktur editor), dan riwayat komentar beserta daftar gambar. Panggil `POST /v1/kartu/gambar` dengan `record_id` dan `nama` untuk mengambil byte gambar internal. Tambahkan `komentar_id` untuk gambar di komentar. Hub meminta data saat dibaca memakai token Workspace bot dan tidak menyimpan salinan gambar. Gambar eksternal ditampilkan sebagai URL pada metadata notes.
+
+Dalam alat agen, `tugas_konteks` membaca konteks kartu dan `kartu_gambar` mengembalikan gambar visual ke klien MCP. Gambar komentar hanya tersedia sebelum tanggal kedaluwarsa di Workspace.

@@ -7,6 +7,7 @@ Tanpa dependensi luar. Jalankan oleh Claude Code / Codex lewat konfigurasi MCP:
 
 from __future__ import annotations
 
+import base64
 import json
 import sys
 import traceback
@@ -167,6 +168,17 @@ TOOLS = [
         "inputSchema": S(record_id={**STR, "description": "UUID record (opsional)"}),
     },
     {
+        "name": "tugas_konteks",
+        "description": "Baca field, notes lengkap, riwayat komentar, dan daftar gambar pada kartu milikmu.",
+        "inputSchema": {**S(record_id=STR), "required": ["record_id"]},
+    },
+    {
+        "name": "kartu_gambar",
+        "description": "Baca gambar Workspace sebagai gambar visual. Pakai nama dari notes.images atau images/gambar "
+                       "di komentar. Untuk lampiran komentar, sertakan komentar_id. Untuk gambar notes, kosongkan komentar_id.",
+        "inputSchema": {**S(record_id=STR, nama=STR, komentar_id=STR), "required": ["record_id", "nama"]},
+    },
+    {
         "name": "tugas_kumpulkan",
         "description": "Kumpulkan hasil: upload file/folder ke folder Drive tugas, isi Link Hasil + Ringkasan Agen, "
                        "status → Review, finish_task, lapor ke Discord #laporan.",
@@ -321,6 +333,18 @@ def _call_tool(mem: Memory, name: str, args: dict):
             return {"status": "BALAS_KOMENTAR_DULU", **komentar.masuk(mem),
                     "lanjut": "Setelah semua ditangani (komentar_balas / komentar_tandai), panggil tugas_ambil() lagi."}
         return kantor.ambil(mem, mem.agent, args.get("record_id") or None)
+    if name == "tugas_konteks":
+        remote = kantor.hub()
+        if remote:
+            return remote.panggil("/v1/kartu/konteks", {"record_id": args["record_id"]})["data"]
+        return kantor.Notion(mem.agent).konteks_kartu(args["record_id"])
+    if name == "kartu_gambar":
+        remote = kantor.hub()
+        if remote:
+            mime, raw = remote.panggil("/v1/kartu/gambar", args, gambar=True)
+        else:
+            mime, raw = kantor.Notion(mem.agent).gambar_kartu(args["record_id"], args["nama"], args.get("komentar_id"))
+        return {"type": "image", "mimeType": mime, "data": base64.b64encode(raw).decode("ascii")}
     if name == "tugas_kumpulkan":
         return kantor.kumpulkan(mem, mem.agent, args["record_id"], list(args.get("files") or []), args["ringkasan"])
     if name == "tugas_putuskan":
@@ -359,7 +383,8 @@ def handle(mem: Memory, msg: dict):
         p = msg.get("params") or {}
         try:
             out = call_tool(mem, p.get("name", ""), p.get("arguments") or {})
-            result = {"content": [{"type": "text", "text": dumps(out)}], "isError": False}
+            content = out if p.get("name") == "kartu_gambar" else {"type": "text", "text": dumps(out)}
+            result = {"content": [content], "isError": False}
         except Exception as e:  # kembalikan error sebagai hasil tool agar agen bisa memperbaiki
             result = {"content": [{"type": "text", "text": f"Error: {e!r}"}], "isError": True}
     else:

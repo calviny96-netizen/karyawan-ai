@@ -37,7 +37,7 @@ class HubError(Exception):
 
 
 def panggil(path: str, body: dict | None = None, data: bytes | None = None, header: dict | None = None,
-            timeout: int = 60) -> dict:
+            timeout: int = 60, *, gambar: bool = False) -> dict | tuple[str, bytes]:
     e = _env()
     url, kode = e.get("KANTOR_HUB_URL", "").rstrip("/"), e.get("KANTOR_HUB_KODE", "")
     if not url or not kode:
@@ -52,6 +52,13 @@ def panggil(path: str, body: dict | None = None, data: bytes | None = None, head
     req = urllib.request.Request(url + path, data=data, method="POST", headers=h)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
+            if gambar:
+                mime = r.headers.get_content_type()
+                limit = 30 * 1024 * 1024
+                raw = r.read(limit + 1)
+                if mime not in ("image/png", "image/jpeg", "image/gif", "image/webp") or len(raw) > limit:
+                    raise HubError("Respons gambar Hub tidak didukung")
+                return mime, raw
             return json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as ex:
         try:

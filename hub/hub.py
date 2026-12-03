@@ -5,6 +5,8 @@ Laptop karyawan hanya memegang T3 + akun AI-nya + token Notion bot-nya. Lewat Hu
   • menaruh hasil kerja di Drive     POST /v1/drive/folder   {nama} · POST /v1/drive/upload (isi file mentah)
   • melapor masih hidup (tiap menit) POST /v1/detak
   • mendaftar saat dipasang          POST /v1/daftar         {notion_token, t3_webhook}
+  • membaca notes dan komentar      POST /v1/kartu/konteks {record_id}
+  • membaca gambar kartu           POST /v1/kartu/gambar  {record_id, nama, komentar_id?}
   • mengambil paket program          GET  /v1/paket          (git archive HEAD: kode, skill, aturan; TANPA rahasia)
 Tanpa auth:                          GET  /pasang.sh (Mac/Linux), GET /pasang.ps1 (Windows), GET /sehat
 
@@ -317,6 +319,7 @@ class H(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "private, no-store")
         self.end_headers()
         self.wfile.write(b)
 
@@ -376,6 +379,20 @@ class H(BaseHTTPRequestHandler):
             if p == "/v1/drive/upload":
                 return self.kirim(200, unggah(b, raw, self.headers))
             body = json.loads(raw or b"{}")
+            if p in ("/v1/kartu/konteks", "/v1/kartu/gambar"):
+                if not b.get("notion_token"):
+                    return self.salah(403, "token Workspace belum terdaftar")
+                n = notion(b)
+                record_id = body.get("record_id")
+                if not isinstance(record_id, str) or not record_id:
+                    return self.salah(400, "record_id wajib diisi")
+                if p == "/v1/kartu/konteks":
+                    return self.kirim(200, {"ok": True, "data": n.konteks_kartu(record_id)})
+                nama, komentar_id = body.get("nama"), body.get("komentar_id")
+                if not isinstance(nama, str) or not nama or (komentar_id is not None and not isinstance(komentar_id, str)):
+                    return self.salah(400, "nama gambar atau komentar_id tidak valid")
+                mime, gambar = n.gambar_kartu(record_id, nama, komentar_id)
+                return self.kirim(200, raw=gambar, ctype=mime)
             if p == "/v1/detak":
                 ubah_bot(b["slug"], detak_at=time.time(), detak_info={k: str(v)[:200] for k, v in body.items()})
                 return self.kirim(200, {"ok": True, "bot": b["slug"]})
@@ -387,6 +404,8 @@ class H(BaseHTTPRequestHandler):
             if p == "/v1/drive/folder":
                 return self.kirim(200, {"ok": True, "link": drive(b).folder(str(body["nama"])[:100])})
             self.salah(404, "tidak ada")
+        except kantor.NotionError as e:
+            self.salah(e.status, e.message)
         except Exception as e:
             log("⚠️  POST", self.path, traceback.format_exc()[-400:])
             self.salah(500, str(e)[:300])

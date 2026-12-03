@@ -6,6 +6,7 @@ Jalankan: python3 hub/test_hub.py
 from __future__ import annotations
 
 import argparse
+import base64
 import io
 import json
 import os
@@ -49,6 +50,7 @@ USERS = [{"id": RINA, "name": "Rina-Karyawan AI", "username": "rina", "account_t
          {"id": DEVINA, "name": "Devina", "username": "devina", "account_type": "human"},
          {"id": FAIZ, "name": "Faiz", "username": "faiz", "account_type": "human"}]
 RECS, COMMENTS = {}, []
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRSUAAAAASUVORK5CYII=")
 NAMA = {"Rina-Karyawan AI": RINA, "Rusdi - Karyawan AI": RUSDI}
 
 
@@ -106,8 +108,20 @@ class W(BaseHTTPRequestHandler):
             r = RECS.get(b["id"])
             return ok(r) if r and milik(r) else self.kirim(404, {"ok": False, "error": {"code": "not_found", "message": "x"}})
         if m == "comments.list":
-            return ok({"comments": [c for c in COMMENTS if c["created_at"] >= b["updated_since"] and milik(RECS[c["recordId"]])],
-                       "next_cursor": None})
+            return ok({"comments": [c for c in COMMENTS if c["created_at"] >= b.get("updated_since", "")
+                                    and (not b.get("recordId") or c["recordId"] == b["recordId"])
+                                    and milik(RECS[c["recordId"]])], "next_cursor": None})
+        if m == "attachments.get":
+            r = RECS.get(b["recordId"])
+            cm = next((c for c in COMMENTS if c["id"] == b.get("commentId") and c["recordId"] == b["recordId"]), None)
+            gambar = ((cm or {}).get("images") if b.get("commentId") else (r or {}).get("notes", {}).get("images")) or []
+            if not r or not milik(r) or not any(g["name"] == b["name"] for g in gambar):
+                return self.kirim(404, {"error": {"code": "not_found", "message": "gambar"}})
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.end_headers()
+            self.wfile.write(PNG)
+            return
         if m == "comments.create":
             if not milik(RECS[b["recordId"]]):
                 return self.kirim(404, {"ok": False, "error": {"code": "not_found", "message": "x"}})
@@ -322,6 +336,36 @@ cek("salah pakai tool (bukan gangguan) tidak dikabarkan", kantor.alasan_gagal(Va
     and kantor.alasan_gagal(PermissionError("x")) is None)
 kantor.Drive.upload = asli_upload
 os.environ.update(KANTOR_HUB_URL=HUB)
+
+# ── Konteks dan byte gambar kartu diteruskan Hub dengan token bot ──
+RECS["r1"]["notes"] = {"text": "Screenshot di notes", "images": [{"name": "notes.png"}]}
+cm = tambah_komentar(FAIZ, "r1", "")
+cm["images"] = [{"name": "comment.png"}]
+context = klien.panggil("/v1/kartu/konteks", {"record_id": "r1"})["data"]
+cek("Hub memuat notes dan metadata gambar komentar", context["notes"] == RECS["r1"]["notes"]
+    and any(c.get("images") == cm["images"] for c in context["comments"]))
+
+def gambar_hub(params):
+    req = urllib.request.Request(HUB + "/v1/kartu/gambar", method="POST",
+                                 data=json.dumps(params).encode(),
+                                 headers={"Authorization": f"Bearer {KODE}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req) as r:
+        return r.headers.get_content_type(), r.read()
+
+cek("Hub meneruskan byte gambar notes", gambar_hub({"record_id": "r1", "nama": "notes.png"}) == ("image/png", PNG))
+cek("Hub meneruskan byte gambar komentar",
+    gambar_hub({"record_id": "r1", "nama": "comment.png", "komentar_id": cm["id"]}) == ("image/png", PNG))
+try:
+    gambar_hub({"record_id": "r9", "nama": "comment.png", "komentar_id": cm["id"]})
+    cek("Hub menolak gambar di luar cakupan", False)
+except urllib.error.HTTPError as e:
+    cek("Hub menolak gambar di luar cakupan", e.code == 404)
+os.environ["NOTION_RUSDI_TOKEN"] = "tok-rusdi"
+data = server.handle(types.SimpleNamespace(agent="rusdi"), {"id": 1, "method": "tools/call", "params": {
+    "name": "kartu_gambar", "arguments": {"record_id": "r1", "nama": "comment.png", "komentar_id": cm["id"]},
+}})["result"]
+cek("Agen menerima gambar visual lewat MCP", not data["isError"] and data["content"] == [
+    {"type": "image", "mimeType": "image/png", "data": base64.b64encode(PNG).decode("ascii")}], data)
 
 # ── 10. cabut ──
 hub.ubah_bot("rusdi", dicabut=True)

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import re
+import sqlite3
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -59,6 +60,11 @@ def _iso(d: datetime) -> str:
 
 def _db(mem):
     mem.db.executescript(SKEMA)
+    try:
+        mem.db.execute("ALTER TABLE notion_komentar ADD COLUMN gambar TEXT")
+    except sqlite3.OperationalError as e:
+        if "duplicate column name" not in str(e):
+            raise
     return mem.db
 
 
@@ -130,7 +136,9 @@ def poll(mem, agent: str, n: "kantor.Notion | None" = None) -> list[dict]:
                                                 c.get("created_at")))
             continue
         if db.execute("SELECT 1 FROM notion_komentar WHERE id=? AND agent=?", (c["id"], agent)).fetchone():
-            continue  # dedup
+            db.execute("UPDATE notion_komentar SET body=?, gambar=? WHERE id=? AND agent=?",
+                       (c.get("body", ""), json.dumps(c.get("images") or []), c["id"], agent))
+            continue  # pembaruan isi tidak membuka ulang komentar yang sudah dibalas
         alasan = None
         if me in (c.get("mention_ids") or []):
             alasan = "mention"
@@ -153,9 +161,10 @@ def poll(mem, agent: str, n: "kantor.Notion | None" = None) -> list[dict]:
             if jml >= BOT_MAKS:
                 status = "ditahan"
         db.execute("INSERT INTO notion_komentar(id, agent, record_id, parent_id, author_id, author_nama, author_type, "
-                   "peran, alasan, body, created_at, status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                   "peran, alasan, body, created_at, status, gambar) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                    (c["id"], agent, c.get("recordId"), c.get("parentId"), c.get("author_id"), a.get("name", "?"),
-                    c.get("author_type"), pr, alasan, c.get("body", ""), c.get("created_at"), status))
+                    c.get("author_type"), pr, alasan, c.get("body", ""), c.get("created_at"), status,
+                    json.dumps(c.get("images") or [])))
         # Owner membalas komentar pertanyaan bot (Q-<id>) → otomatis jadi jawaban di ingatan kantor.
         q = db.execute("SELECT question_id FROM notion_komentar_saya WHERE id=? AND question_id IS NOT NULL",
                        (c.get("parentId"),)).fetchone() if c.get("parentId") else None
@@ -198,10 +207,10 @@ def masuk(mem) -> dict:
         out.append({"komentar_id": r["id"], "record_id": r["record_id"], "dari": r["author_nama"], "peran": r["peran"],
                     "alasan": {"mention": "me-mention kamu", "balasan": "membalas komentarmu",
                                "kartu_sendiri": "di kartu milikmu"}[r["alasan"]],
-                    "isi": tampil(n, r["body"]), "membalas": induk, "waktu": r["created_at"],
+                    "isi": tampil(n, r["body"]), "gambar": json.loads(r["gambar"] or "[]"), "membalas": induk, "waktu": r["created_at"],
                     "aturan": ATURAN[r["peran"]]})
     return {"jumlah": len(out), "komentar": out,
-            "panduan": "SETIAP komentar WAJIB dijawab sebelum kerja lain (bot dibangunkan ulang tiap 5 menit selama masih ada yang belum dibalas). Tangani satu per satu: komentar_balas(komentar_id, isi) untuk menjawab di thread yang sama, "
+            "panduan": "Jika ada gambar, baca dengan kartu_gambar memakai record_id, nama, dan komentar_id. SETIAP komentar WAJIB dijawab sebelum kerja lain (bot dibangunkan ulang tiap 5 menit selama masih ada yang belum dibalas). Tangani satu per satu: komentar_balas(komentar_id, isi) untuk menjawab di thread yang sama, "
                        "atau komentar_tandai(komentar_id) kalau cukup dibaca (mis. ucapan terima kasih). Keputusan "
                        "owner atas kartu → tugas_putuskan(..., komentar_id=...)."}
 
