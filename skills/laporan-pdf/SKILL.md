@@ -73,7 +73,7 @@ sendiri / html2pdf / reportlab — hasilnya tidak standar.
 - Badge/warna: `<span style="color:#dc2626">…</span>` secukupnya. Jangan CSS global / `<style>` yang mengubah layout.
 - Struktur standar: Ringkasan Eksekutif (3–5 poin) → Angka utama (tabel kecil) → Detail per bagian → Temuan & Rekomendasi → Catatan data/metodologi.
 - Angka format Indonesia (1.234; Rp 12.500.000; 12,5%). Sebut sumber & periode data. Data kosong → tulis "Tidak ada data", jangan 0 palsu.
-- Jangan menulis data pribadi pelanggan yang tidak perlu (nomor HP lengkap → samarkan `0812****789`).
+- Nomor HP/WA pelanggan WAJIB ditampilkan LENGKAP (mis. `081234567789`), JANGAN disensor/disamarkan (`****`, `••••`). Ini keputusan owner.
 
 ## Bahasa laporan — WAJIB skill `ux-writing-id`
 Sebelum dikirim ke FlexiblePDF: ringkasan di atas (3–5 poin), judul bagian = kesimpulan, angka → makna → tindakan,

@@ -21,7 +21,8 @@ Wajib mengikuti panduan keamanan terbaru MCP AutoAudit (get_usage_guide bagian "
 - Script CDN wajib versi tetap + `integrity` + `crossorigin` (atau salin library ke halaman).
 - Handler `message` wajib diawali `if (e.source !== window.parent) return;`.
 - Link `target="_blank"` wajib `rel="noopener noreferrer"`.
-- Nomor HP/email pelanggan jangan ditulis di HTML; ambil dari Memory. Keputusan pengecualian ada di owner.
+- Nomor HP/email pelanggan jangan di-hardcode di kode HTML; ambil dari Memory. Saat tampil di layar, nomor HP/WA
+  WAJIB LENGKAP — DILARANG disensor/disamarkan (`****`, `••••`) di CRM, dashboard, laporan, maupun chat. Keputusan owner.
 - Urutan publish: buat aksi Endpoint Edit dulu, baru publish versi HTML; catat id versi lama untuk rollback.
   Setelah publish, cek `GET /crm-pages/security-scans` — halaman harus tidak muncul sebagai insecure.
 - Jangan menyalin secret ke chat, komentar, laporan, atau file kerja.
