@@ -1,6 +1,6 @@
 ---
 name: dashboard-crm-html
-description: Pondasi UI bawaan untuk membuat CRM, dashboard, atau dashboard HTML satu file (CRM Page AutoAudit di iframe): Tailwind v4, shadcn/Radix, Lucide, Tremor-style KPI, Recharts, TanStack Table, Motion, Sonner, Instrument Sans + token warna; starter teruji + aturan iframe (liftFrame untuk modal/drawer, scroll, toast) + alat uji. Pakai setiap kali diminta dashboard, CRM, papan, tabel interaktif, atau halaman HTML data.
+description: Pondasi UI bawaan (tema terang latar #fff, acuan visual UIstacks.dev, cek RYUX wajib) untuk membuat CRM, dashboard, atau dashboard HTML satu file (CRM Page AutoAudit di iframe): Tailwind v4, shadcn/Radix, Lucide, Tremor-style KPI, Recharts, TanStack Table, Motion, Sonner, Instrument Sans + token warna; starter teruji + aturan iframe (liftFrame untuk modal/drawer, scroll, toast) + alat uji. Pakai setiap kali diminta dashboard, CRM, papan, tabel interaktif, atau halaman HTML data.
 ---
 
 # Dashboard / CRM / HTML satu file — pondasi UI bawaan
@@ -8,6 +8,33 @@ description: Pondasi UI bawaan untuk membuat CRM, dashboard, atau dashboard HTML
 Arahan PM (27 Nov 2026): setiap membuat **CRM, dashboard, atau dashboard HTML satu file**, pondasinya adalah
 tumpukan library dan token di bawah ini. Hasil akan dipasang di **iframe CRM Page AutoAudit**, jadi aturan
 iframe (scroll, modal, popup) WAJIB diikuti dan diuji.
+
+## Arahan PM terbaru (3 Des 2026) — MENGALAHKAN bagian lain yang bertentangan
+1. **Tema terang, latar halaman `#fff`** (bukan `#F9FAFB`). Kartu putih dibedakan dengan garis tipis +
+   bayangan berlapis halus (`box-shadow: 0 0 0 1px rgb(15 23 42/.07), 0 1px 2px …, 0 4px 12px -4px …`), bukan latar abu.
+2. **Acuan visual: https://uistacks.dev** (lihat komponen Stat card, Run card, Data display, Charts). Itu library
+   React berbayar sebagian — **tiru gayanya, jangan salin kodenya**: tulis ulang dengan Tailwind/CSS di halaman.
+   Ciri: abu netral (`#0F172A` teks, `#64748B` redup, `#EEF0F3` garis), tombol utama gelap `#0F172A`,
+   chip/segmented putih bergaris, radius 12–16px, animasi masuk halus + `prefers-reduced-motion`.
+3. **Warna merek klien dipertahankan** (logo, garis merek, gradient kartu utama/hero milik klien). Lapisan UIstacks
+   hanya merapikan sekitarnya.
+4. **Yang penting di atas.** Urutan halaman utama: ringkasan "hari ini" yang ringkas → peringatan (hot lead
+   terabaikan, terlambat) → daftar Priority. Kartu dekoratif (ulang tahun, janji, statistik bulan) di kolom
+   samping / setelah Priority di HP. Baris hot diberi penanda kuat (garis merah 5px + latar merah tipis).
+5. **Filter/periode ringkas:** satu baris di desktop, terlipat ("Atur") di HP; kalimat penjelasan panjang
+   jangan memakan tempat.
+6. **Teks minimal 12px**, nomor HP/WA tampil lengkap (tidak disensor).
+7. **Cek RYUX wajib sebelum serah/publish:** `bash tools/cek_desain.sh hasil.html` → harus `0 fail`;
+   perbaiki semua warn yang bisa, sisanya sebut di laporan. (RYUX = skill desain
+   github.com/ryuxdsgn/design-intelligence: tanya konteks dulu, jangan mengarang harga/kebijakan, rancang
+   kondisi kosong/error/loading.)
+
+### Merapikan CRM klien yang SUDAH ADA (replika 1:1)
+Jangan tulis ulang logika. Ambil HTML terbit (`GET /crm-pages/{id}/html`), **sisipkan lapisan CSS sebelum
+`</style>`**: `assets/lapisan-uistacks.css` (token + komponen umum), lalu penyesuaian tata letak seperti contoh
+`assets/contoh-vhl-prioritas.css` (CRM Vision Happy Life). Markup & JS tidak diubah. Uji dengan screenshot
+desktop 1280 + HP 390 (`chromium --headless=new --screenshot`) dan `cek_desain.sh`, tunjukkan sebelum/sesudah
+ke owner, baru publish (catat id versi lama untuk rollback).
 
 ## Hubungan dengan skill AutoAudit lain
 - **Kontrak data tetap dari skill AutoAudit:** `dashboard-auto-audit` (payload `window.__CRM_PAGE_DATA__`, event
@@ -34,10 +61,10 @@ offline, tanpa MCP/website. `python3 tools/markas.py cari|ambil|template|tema --
 |---|---|
 | Font | **Instrument Sans** (Fontsource variable) |
 | Ikon | **Lucide**, 20px, stroke 1.75, satu set saja |
-| Latar halaman | `#F9FAFB` |
+| Latar halaman | **`#fff`** (arahan 3 Des 2026) |
 | Kartu | putih, border `#E5E7EB`, radius **12px**, shadow sangat lembut |
 | Aksen | `#3B82F6` (biru); soft `#EFF6FF` |
-| Kartu utama (hero KPI) | gradient amber `#F59E0B → #FBBF24`, teks putih |
+| Kartu utama (hero KPI) | gradient merek klien bila ada; kalau tidak, gradient amber `#F59E0B → #FBBF24`, teks putih |
 | Grafik | biru `#3B82F6` + amber `#F59E0B`, grid `#E5E7EB`, sumbu `#6B7280` |
 | Animasi | `calm-pulse` (notifikasi tenang), `bellShake` (lonceng), count-up angka, kartu masuk bertahap |
 

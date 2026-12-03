@@ -1,0 +1,65 @@
+/* ===== Lapisan gaya UIstacks (tema terang, latar #fff). Logika & markup asli tidak diubah. ===== */
+:root{
+  --bg:#FFFFFF; --card:#FFFFFF; --fill:#F4F5F7; --fill-2:#ECEEF1; --sep:#EEF0F3;
+  --ink:#0F172A; --muted:#64748B; --faint:#64748B;
+  --navy:#0B5A82; --navy-ink:#073F5C; --sky:#EAF3F8;
+  --hot:#E11D48; --hot-bg:#FFF1F2; --warm:#D97706; --warm-bg:#FFFBEB;
+  --cold:#2563EB; --cold-bg:#EFF6FF; --ok:#059669; --ok-bg:#ECFDF5;
+  --r-xl:16px; --r-lg:14px; --r-md:12px; --r-sm:8px;
+  --sh-1:0 0 0 1px rgb(15 23 42/.07),0 1px 2px rgb(15 23 42/.04),0 4px 12px -4px rgb(15 23 42/.06);
+  --sh-2:0 0 0 1px rgb(15 23 42/.06),0 12px 32px -8px rgb(15 23 42/.18);
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+html,body{background:#fff}
+body{letter-spacing:-.005em}
+.top{border-bottom:1px solid var(--sep)}
+.top::after{height:2px;opacity:.9}
+.sync{background:#fff;box-shadow:0 0 0 1px var(--sep)}
+body:not([data-embedded]) .navbar{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--sep)}
+.seg{background:var(--fill);box-shadow:inset 0 0 0 1px var(--sep);border-radius:12px}
+.seg button{color:var(--muted);font-size:13.5px}
+.seg button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:var(--sh-1)}
+.seg .bdg{font-size:12px}
+.form-preview-note{background:#FAFAFB;border-bottom:1px solid var(--sep)}
+.lt h1{font-weight:700;letter-spacing:-.03em}
+.sh h2{font-size:17px;font-weight:700;letter-spacing:-.02em}
+.card,.list,.state,.alert,.stat,.ec,.kc{box-shadow:var(--sh-1)}
+.stat{transition:transform .15s,box-shadow .15s}
+.stat:hover,.ec:hover,.kc:hover{box-shadow:0 0 0 1px rgb(15 23 42/.10),0 8px 20px -8px rgb(15 23 42/.16);transform:translateY(-1px)}
+.stat .ic{border-radius:8px;box-shadow:inset 0 0 0 1px rgb(15 23 42/.05)}
+.stat b{font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tag{font-size:12px;font-weight:600;box-shadow:inset 0 0 0 1px rgb(15 23 42/.06)}
+.hero{box-shadow:0 12px 32px -12px rgb(0 58 87/.45)} /* gradient merek klien DIPERTAHANKAN */
+.hero::after{height:3px}
+.hero-n{font-weight:700;letter-spacing:-.04em}
+.hero-chips button{background:rgb(255 255 255/.08);box-shadow:inset 0 0 0 1px rgb(255 255 255/.12)}
+.prog-b{background:rgb(255 255 255/.12)}
+.prog-b i{background:linear-gradient(90deg,var(--leaf),#34D399)}
+.btn{border-radius:10px;font-weight:600}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.pri:hover{background:#1E293B}
+.btn.no{background:#fff;box-shadow:inset 0 0 0 1px var(--fill-2);color:var(--ink)}
+.ib{background:#fff;box-shadow:inset 0 0 0 1px var(--fill-2)}
+.ib:hover{background:var(--fill)}
+.ib.done{color:var(--ink)}
+.task:hover{background:#FAFAFB}
+.search input{background:#fff;box-shadow:inset 0 0 0 1px var(--fill-2)}
+.search input:focus{box-shadow:inset 0 0 0 1px var(--navy),0 0 0 3px var(--sky)}
+.chip{box-shadow:inset 0 0 0 1px var(--fill-2)}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff}
+.chip[aria-pressed="true"] .n{color:#CBD5E1}
+.col{background:#F8F9FA;box-shadow:inset 0 0 0 1px var(--sep)}
+.col.deal{background:#F2FBF6}
+.col-h .n{box-shadow:0 0 0 1px var(--sep)}
+.kc-task,.ec-m span,.quote{background:#F8F9FA;box-shadow:inset 0 0 0 1px var(--sep)}
+.drawer{background:#fff}
+.dr-hd{background:#fff;border-bottom:1px solid var(--sep)}
+.grp .box,.kv,.tl{box-shadow:inset 0 0 0 1px var(--sep)}
+.ov,.dlg-wrap{background:rgb(15 23 42/.32)}
+.toast{background:var(--ink);border-radius:10px}
+.fr .tr{background:var(--fill)}
+@media (prefers-reduced-motion:no-preference){
+  .view:not([hidden])>*{animation:uis-in .32s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes uis-in{from{opacity:.001;transform:translateY(6px)}}
+}
+@media (prefers-reduced-motion:reduce){.stat:hover,.ec:hover,.kc:hover{transform:none}}

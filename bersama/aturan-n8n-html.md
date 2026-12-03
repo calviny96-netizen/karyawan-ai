@@ -26,3 +26,10 @@ Wajib mengikuti panduan keamanan terbaru MCP AutoAudit (get_usage_guide bagian "
 - Urutan publish: buat aksi Endpoint Edit dulu, baru publish versi HTML; catat id versi lama untuk rollback.
   Setelah publish, cek `GET /crm-pages/security-scans` — halaman harus tidak muncul sebagai insecure.
 - Jangan menyalin secret ke chat, komentar, laporan, atau file kerja.
+
+## Desain dashboard / CRM HTML (arahan owner 3 Des 2026)
+- Wajib pakai skill `dashboard-crm-html`: tema terang, latar `#fff`, acuan visual **UIstacks.dev** (tiru gaya,
+  tulis ulang dengan CSS sendiri), warna/gradient merek klien dipertahankan.
+- Yang penting di atas: ringkasan hari ini → peringatan hot lead → Priority; kartu dekoratif di samping/bawah.
+- Sebelum serah atau publish: `bash tools/cek_desain.sh hasil.html` harus `0 fail`, plus screenshot desktop & HP.
+

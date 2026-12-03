@@ -1,0 +1,52 @@
+/* CONTOH NYATA: CRM Vision Happy Life (company 99, crm-page 193), 3 Des 2026.
+   = lapisan-uistacks.css + kartu periode ringkas + prioritas di atas. Disetujui owner. */
+/* Kartu Periode tampilan dibuat ringkas: satu baris di desktop */
+.period-panel{background:#fff;border:0;box-shadow:var(--sh-1);border-radius:14px;margin-bottom:16px}
+.period-panel.active{box-shadow:0 0 0 1px var(--navy),var(--sh-1)}
+.period-icon{width:32px;height:32px;border-radius:8px;border:0;box-shadow:inset 0 0 0 1px var(--sep);color:var(--ink)}
+.period-icon svg{width:18px;height:18px}
+.period-presets button,.period-form input,.period-toggle{border:0;box-shadow:inset 0 0 0 1px var(--fill-2);color:var(--ink)}
+.period-presets button[aria-pressed=true]{background:var(--ink);box-shadow:none;color:#fff}
+.period-apply{background:var(--ink);border-color:var(--ink)}
+.period-bottom{background:#FAFAFB;border-top:1px solid var(--sep)}
+@media (min-width:960px){
+  .period-panel{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+  .period-top{padding:10px 4px 10px 14px}
+  .period-heading{display:block}
+  .period-heading>span{display:block;margin-top:1px}
+  .period-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 14px 10px 8px;flex-wrap:wrap}
+  .period-presets{margin:0}
+  .period-presets button,.period-form input,.period-apply,.period-reset{min-height:36px}
+  .period-form{grid-template-columns:150px 14px 150px auto auto;gap:6px;align-items:center}
+  .period-form label{display:flex;flex-direction:column;gap:0;font-size:0}
+  .period-form label input{font-size:13px}
+  .period-arrow{padding:0}
+  .period-note{display:none}
+  .period-bottom{grid-column:1/-1;min-height:0;padding:6px 14px}
+}
+
+/* Prioritas di atas: hero ringkas, hot lead menonjol, kartu dekoratif diperkecil */
+.hero{padding:16px 20px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"l l" "n c" "p p";column-gap:20px;align-items:center}
+.hero-l{grid-area:l}
+.hero-n{grid-area:n;font-size:44px;margin:2px 0 0}
+.hero-chips{grid-area:c;margin:0;justify-content:flex-end}
+.prog{grid-area:p;margin-top:12px}
+.home-main{display:flex;flex-direction:column}
+.home-main .sh:has(+ .alert),.home-main .alert{order:-1}
+.home-main .alert{background:#FFF1F2;box-shadow:inset 0 0 0 1px #FECDD3}
+.home-main .alert .ic{background:#fff;color:var(--hot)}
+.task{grid-template-columns:5px minmax(0,1fr) auto}
+.task.s-hot{background:linear-gradient(90deg,#FFF1F2 0%,#fff 55%)}
+.task.s-hot:hover{background:linear-gradient(90deg,#FFE4E6 0%,#fff 55%)}
+.task.s-hot .nm{color:#9F1239}
+.home .context-tile{min-height:84px;padding:12px 14px}
+.home .context-tile strong{font-size:30px}
+.home .context-tile-art{scale:.8;transform-origin:bottom right}
+.home{display:grid}
+.home-main{order:1} .home-context{order:2} .home-side{order:3}
+@media (min-width:960px){
+  .home{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  .home .context-tile{padding:14px 16px;min-height:0}
+  .home .context-tile strong{font-size:34px}
+  .home-context{align-content:stretch}
+}
