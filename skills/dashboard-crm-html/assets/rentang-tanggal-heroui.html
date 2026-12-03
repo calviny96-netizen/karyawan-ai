@@ -50,6 +50,8 @@
 .drp-cepat{display:flex;gap:6px;flex-wrap:wrap}
 .drp-cepat button{all:unset;cursor:pointer;font-size:12px;font-weight:500;padding:6px 10px;border-radius:8px;background:#F4F4F5;color:#11181C}
 .drp-cepat button:hover{background:#E4E4E7}
+.drp-cepat button[aria-pressed=true]{background:#006FEE;color:#fff}
+.period-panel:has(.drp) .period-presets{display:none}
 .drp-cepat button:focus-visible{outline:2px solid #006FEE}
 @media (max-width:640px){
   .drp-pop{left:0;right:auto}
@@ -76,11 +78,22 @@
     const id="drp-"+form.dataset.periodForm;
     const w=document.createElement("div");w.className="drp";
     w.innerHTML='<button type="button" class="drp-field" aria-haspopup="dialog" aria-expanded="false" aria-controls="'+id+'"><span class="drp-txt"><small>Rentang tanggal</small><span></span></span>'+IKON+'</button>'+
-      '<div class="drp-pop" id="'+id+'" role="dialog" aria-label="Pilih rentang tanggal"><div class="drp-bulan"></div><div class="drp-kaki"><div class="drp-cepat"><button type="button" data-cepat="7">7 hari terakhir</button><button type="button" data-cepat="bulan">Bulan ini</button><button type="button" data-cepat="30">30 hari terakhir</button></div><p>Pilih tanggal awal, lalu tanggal akhir.</p></div></div>';
+      '<div class="drp-pop" id="'+id+'" role="dialog" aria-label="Pilih rentang tanggal"><div class="drp-bulan"></div><div class="drp-kaki"><div class="drp-cepat"><button type="button" data-cepat="hari">Hari ini</button><button type="button" data-cepat="bulan">Bulan ini</button><button type="button" data-cepat="minggulalu">Minggu lalu</button><button type="button" data-cepat="bulanlalu">Bulan lalu</button></div><p>Pilih tanggal awal, lalu tanggal akhir.</p></div></div>';
     form.prepend(w);
     const btn=w.querySelector(".drp-field"),teks=w.querySelector(".drp-txt span"),pop=w.querySelector(".drp-pop"),wadah=w.querySelector(".drp-bulan"),pesan=w.querySelector(".drp-kaki p");
     let lihat=null,awal="",akhir="",fokus="";
 
+    function rentangCepat(k){
+      const t=hariIni(),y=t.getFullYear(),m=t.getMonth();
+      if(k==="hari")return [keStr(t),keStr(t)];
+      if(k==="bulan")return [keStr(new Date(y,m,1)),keStr(new Date(y,m+1,0))];
+      if(k==="bulanlalu")return [keStr(new Date(y,m-1,1)),keStr(new Date(y,m,0))];
+      const senin=new Date(t);senin.setDate(t.getDate()-((t.getDay()+6)%7)-7);
+      const minggu=new Date(senin);minggu.setDate(senin.getDate()+6);return [keStr(senin),keStr(minggu)];
+    }
+    function tandaiCepat(){
+      pop.querySelectorAll("[data-cepat]").forEach(b=>{const [a,z]=rentangCepat(b.dataset.cepat);b.setAttribute("aria-pressed",String(inDari.value===a&&inSampai.value===z))});
+    }
     function segarkanTeks(){
       const a=inDari.value,b=inSampai.value;
       teks.classList.toggle("kosong",!a&&!b);
@@ -117,7 +130,7 @@
       awal=inDari.value;akhir=inSampai.value;fokus="";
       const d=dariStr(awal)||hariIni();lihat=new Date(d.getFullYear(),d.getMonth(),1);
       awal=akhir?awal:"";if(!inSampai.value){awal="";akhir=""}
-      gambar();pop.classList.add("buka");btn.setAttribute("aria-expanded","true");
+      gambar();tandaiCepat();pop.classList.add("buka");btn.setAttribute("aria-expanded","true");
       (pop.querySelector(".drp-d[tabindex='0']")||pop.querySelector(".drp-d")).focus({preventScroll:true});
     }
     function tutup(diam){pop.classList.remove("buka");btn.setAttribute("aria-expanded","false");if(!diam)btn.focus({preventScroll:true})}
@@ -126,7 +139,7 @@
       const nav=e.target.closest("[data-nav]");
       if(nav){lihat=new Date(lihat.getFullYear(),lihat.getMonth()+ +nav.dataset.nav,1);gambar();return}
       const c=e.target.closest("[data-cepat]");
-      if(c){const t=hariIni();let a=new Date(t);if(c.dataset.cepat==="bulan")a=new Date(t.getFullYear(),t.getMonth(),1);else a.setDate(a.getDate()-(+c.dataset.cepat-1));terapkan(keStr(a),keStr(t));return}
+      if(c){if(c.dataset.cepat==="hari"){const p=form.closest(".period-panel").querySelector("[data-period-preset=today]");if(p){tutup(true);p.click();return}}const [a,b]=rentangCepat(c.dataset.cepat);terapkan(a,b);return}
       const t=e.target.closest("[data-tgl]");if(!t)return;
       const s=t.dataset.tgl;
       if(!awal||akhir){awal=s;akhir="";fokus=s;gambar();pop.querySelector('[data-tgl="'+s+'"]').focus({preventScroll:true});return}

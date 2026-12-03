@@ -25,7 +25,7 @@ iframe (scroll, modal, popup) WAJIB diikuti dan diuji.
    jangan memakan tempat.
 6. **Filter tanggal = SATU pemilih rentang gaya HeroUI DateRangePicker** (bukan dua input tanggal
    terpisah): satu kolom "Rentang tanggal", kalender 2 bulan (1 bulan di HP), awal/akhir bulat biru, rentang
-   pita biru muda, pilihan cepat (7 hari, bulan ini, 30 hari), Escape & panah keyboard. HeroUI asli butuh React +
+   pita biru muda, tombol cepat Hari ini · Bulan ini · Minggu lalu (Sen–Min) · Bulan lalu, Escape & panah keyboard. HeroUI asli butuh React +
    build → di HTML satu file pakai `assets/rentang-tanggal-heroui.html` (vanilla, menempel ke input lama).
    Popover-nya menempel ke kolom (aman di iframe); wadah induk jangan `overflow:hidden`.
 7. **Teks minimal 12px**, nomor HP/WA tampil lengkap (tidak disensor).
