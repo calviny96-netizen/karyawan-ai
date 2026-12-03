@@ -1,0 +1,155 @@
+<!-- Pemilih rentang tanggal gaya HeroUI DateRangePicker, vanilla, tanpa library.
+     Tempel sebelum </body>. Otomatis menempel ke setiap <form data-period-form> yang punya
+     input[data-period-date=from] & [data-period-date=to]: kedua input disembunyikan (tetap ada),
+     nilainya diisi + event input + requestSubmit, jadi logika filter halaman tidak berubah.
+     Dipakai di CRM Vision Happy Life (crm-page 193, draft v24). -->
+<style>
+/* Pemilih rentang tanggal gaya HeroUI DateRangePicker (vanilla). Input asli tetap ada, disembunyikan. */
+.period-form[data-drp] > label,.period-form[data-drp] > .period-arrow,.period-form[data-drp] > .period-apply{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.period-form[data-drp]{display:flex!important;align-items:center;gap:6px;position:relative;max-width:none}
+.period-panel:has(.drp){overflow:visible;position:relative;z-index:5}
+.period-panel:has(.drp) .period-bottom{border-radius:0 0 14px 14px}
+.drp{position:relative;flex:1 1 280px;min-width:0}
+.drp-field{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 12px;border-radius:12px;background:#F4F4F5;transition:background .15s}
+.drp-field:hover{background:#E4E4E7}
+.drp-field:focus-visible{outline:2px solid #006FEE;outline-offset:2px}
+.drp-field[aria-expanded=true]{background:#E4E4E7}
+.drp-txt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.drp-txt small{font-size:12px;font-weight:500;color:#71717A}
+.drp-txt span{font-size:14px;color:#11181C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.drp-txt span.kosong{color:#71717A}
+.drp-ic{width:20px;height:20px;color:#71717A;flex:none}
+.drp-pop{position:absolute;z-index:40;top:calc(100% + 8px);right:0;background:#fff;border-radius:14px;box-shadow:0 0 0 1px rgb(15 23 42/.06),0 12px 32px -8px rgb(15 23 42/.22);padding:12px;display:none}
+.drp-pop.buka{display:block;animation:drp-in .16s ease-out}
+@keyframes drp-in{from{opacity:0;transform:translateY(-4px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){.drp-pop.buka{animation:none}}
+.drp-bulan{display:flex;gap:18px}
+.drp-kal{width:252px}
+.drp-kep{display:flex;align-items:center;justify-content:space-between;height:36px;margin-bottom:4px}
+.drp-kep b{font-size:14px;font-weight:600;color:#11181C}
+.drp-nav{all:unset;cursor:pointer;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#71717A}
+.drp-nav:hover{background:#F4F4F5;color:#11181C}
+.drp-nav:focus-visible{outline:2px solid #006FEE}
+.drp-nav[hidden]{visibility:hidden;display:grid}
+.drp-grid{display:grid;grid-template-columns:repeat(7,36px);row-gap:2px}
+.drp-hari{font-size:12px;color:#71717A;text-align:center;height:28px;line-height:28px}
+.drp-sel{position:relative;height:36px;display:grid;place-items:center}
+.drp-sel.antara{background:#E6F1FE}
+.drp-sel.awal.ada-akhir{background:linear-gradient(90deg,transparent 50%,#E6F1FE 50%)}
+.drp-sel.akhir.ada-awal{background:linear-gradient(90deg,#E6F1FE 50%,transparent 50%)}
+.drp-sel.antara:nth-child(7n+1),.drp-sel.antara.tgl1{border-radius:999px 0 0 999px}
+.drp-sel.antara:nth-child(7n),.drp-sel.antara.tglakhir{border-radius:0 999px 999px 0}
+.drp-d{all:unset;box-sizing:border-box;cursor:pointer;width:34px;height:34px;border-radius:999px;display:grid;place-items:center;font-size:14px;color:#11181C;font-variant-numeric:tabular-nums}
+.drp-d:hover{background:#F4F4F5}
+.drp-sel.antara .drp-d:hover{background:#CCE3FD}
+.drp-d:focus-visible{outline:2px solid #006FEE;outline-offset:1px}
+.drp-d.hariini{font-weight:700;color:#006FEE}
+.drp-sel.awal .drp-d,.drp-sel.akhir .drp-d{background:#006FEE;color:#fff;font-weight:600}
+.drp-kaki{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #F4F4F5}
+.drp-kaki p{margin:0;font-size:12px;color:#71717A}
+.drp-cepat{display:flex;gap:6px;flex-wrap:wrap}
+.drp-cepat button{all:unset;cursor:pointer;font-size:12px;font-weight:500;padding:6px 10px;border-radius:8px;background:#F4F4F5;color:#11181C}
+.drp-cepat button:hover{background:#E4E4E7}
+.drp-cepat button:focus-visible{outline:2px solid #006FEE}
+@media (max-width:640px){
+  .drp-pop{left:0;right:auto}
+  .drp-bulan .drp-kal:nth-child(2){display:none}
+  .drp-kaki{flex-direction:column;align-items:stretch}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  const BLN=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+  const HARI=["Sen","Sel","Rab","Kam","Jum","Sab","Min"];
+  const IKON='<svg class="drp-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>';
+  const pad=n=>String(n).padStart(2,"0");
+  const keStr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  const dariStr=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||"");return m?new Date(+m[1],m[2]-1,+m[3]):null};
+  const tampil=s=>{const d=dariStr(s);return d?d.getDate()+" "+BLN[d.getMonth()]+" "+d.getFullYear():""};
+  function hariIni(){const sim=document.getElementById("crm-preview-date");return dariStr(sim&&sim.value)||new Date(new Date().setHours(0,0,0,0))}
+
+  function pasang(form){
+    if(form.dataset.drp)return; form.dataset.drp="1";
+    const inDari=form.querySelector("[data-period-date=from]"),inSampai=form.querySelector("[data-period-date=to]");
+    const id="drp-"+form.dataset.periodForm;
+    const w=document.createElement("div");w.className="drp";
+    w.innerHTML='<button type="button" class="drp-field" aria-haspopup="dialog" aria-expanded="false" aria-controls="'+id+'"><span class="drp-txt"><small>Rentang tanggal</small><span></span></span>'+IKON+'</button>'+
+      '<div class="drp-pop" id="'+id+'" role="dialog" aria-label="Pilih rentang tanggal"><div class="drp-bulan"></div><div class="drp-kaki"><div class="drp-cepat"><button type="button" data-cepat="7">7 hari terakhir</button><button type="button" data-cepat="bulan">Bulan ini</button><button type="button" data-cepat="30">30 hari terakhir</button></div><p>Pilih tanggal awal, lalu tanggal akhir.</p></div></div>';
+    form.prepend(w);
+    const btn=w.querySelector(".drp-field"),teks=w.querySelector(".drp-txt span"),pop=w.querySelector(".drp-pop"),wadah=w.querySelector(".drp-bulan"),pesan=w.querySelector(".drp-kaki p");
+    let lihat=null,awal="",akhir="",fokus="";
+
+    function segarkanTeks(){
+      const a=inDari.value,b=inSampai.value;
+      teks.classList.toggle("kosong",!a&&!b);
+      teks.textContent=a||b?(tampil(a)||"…")+" – "+(tampil(b)||"…"):"Semua tanggal";
+    }
+    function terapkan(a,b){
+      inDari.value=a;inSampai.value=b;
+      inDari.dispatchEvent(new Event("input",{bubbles:true}));inSampai.dispatchEvent(new Event("input",{bubbles:true}));
+      tutup(true);form.requestSubmit?form.requestSubmit():form.querySelector("[type=submit]").click();
+    }
+    function kalender(th,bl,i){
+      const pertama=new Date(th,bl,1),geser=(pertama.getDay()+6)%7,jml=new Date(th,bl+1,0).getDate(),hi=keStr(hariIni());
+      let h='<div class="drp-kal"><div class="drp-kep"><button type="button" class="drp-nav" data-nav="-1" aria-label="Bulan sebelumnya"'+(i>0?' hidden':'')+'>‹</button><b>'+BULAN[bl]+" "+th+'</b><button type="button" class="drp-nav" data-nav="1" aria-label="Bulan berikutnya"'+(i===0&&wadah.dataset.dua==="1"?' hidden':'')+'>›</button></div><div class="drp-grid" role="grid">';
+      h+=HARI.map(x=>'<div class="drp-hari" role="columnheader">'+x+'</div>').join("");
+      for(let k=0;k<geser;k++)h+='<div></div>';
+      const b2=akhir||(awal&&fokus>awal?fokus:"");
+      for(let d=1;d<=jml;d++){
+        const s=th+"-"+pad(bl+1)+"-"+pad(d),c=["drp-sel"];
+        if(d===1)c.push("tgl1"); if(d===jml)c.push("tglakhir");
+        if(s===awal){c.push("awal");if(b2&&b2>awal)c.push("ada-akhir")}
+        if(b2&&s===b2){c.push("akhir");if(awal&&b2>awal)c.push("ada-awal")}
+        if(awal&&b2&&s>awal&&s<b2)c.push("antara");
+        h+='<div class="'+c.join(" ")+'" role="gridcell"><button type="button" class="drp-d'+(s===hi?' hariini':'')+'" data-tgl="'+s+'" tabindex="'+(s===(fokus||awal||hi)?0:-1)+'" aria-label="'+d+" "+BULAN[bl]+" "+th+'"'+(s===awal||s===b2?' aria-pressed="true"':'')+'>'+d+'</button></div>';
+      }
+      return h+'</div></div>';
+    }
+    function gambar(){
+      const dua=window.matchMedia("(min-width:641px)").matches;wadah.dataset.dua=dua?"1":"";
+      const n=new Date(lihat.getFullYear(),lihat.getMonth()+1,1);
+      wadah.innerHTML=kalender(lihat.getFullYear(),lihat.getMonth(),0)+(dua?kalender(n.getFullYear(),n.getMonth(),1):"");
+      pesan.textContent=awal&&!akhir?"Mulai "+tampil(awal)+". Pilih tanggal akhir.":"Pilih tanggal awal, lalu tanggal akhir.";
+    }
+    function buka(){
+      awal=inDari.value;akhir=inSampai.value;fokus="";
+      const d=dariStr(awal)||hariIni();lihat=new Date(d.getFullYear(),d.getMonth(),1);
+      awal=akhir?awal:"";if(!inSampai.value){awal="";akhir=""}
+      gambar();pop.classList.add("buka");btn.setAttribute("aria-expanded","true");
+      (pop.querySelector(".drp-d[tabindex='0']")||pop.querySelector(".drp-d")).focus({preventScroll:true});
+    }
+    function tutup(diam){pop.classList.remove("buka");btn.setAttribute("aria-expanded","false");if(!diam)btn.focus({preventScroll:true})}
+    btn.addEventListener("click",()=>pop.classList.contains("buka")?tutup():buka());
+    pop.addEventListener("click",e=>{
+      const nav=e.target.closest("[data-nav]");
+      if(nav){lihat=new Date(lihat.getFullYear(),lihat.getMonth()+ +nav.dataset.nav,1);gambar();return}
+      const c=e.target.closest("[data-cepat]");
+      if(c){const t=hariIni();let a=new Date(t);if(c.dataset.cepat==="bulan")a=new Date(t.getFullYear(),t.getMonth(),1);else a.setDate(a.getDate()-(+c.dataset.cepat-1));terapkan(keStr(a),keStr(t));return}
+      const t=e.target.closest("[data-tgl]");if(!t)return;
+      const s=t.dataset.tgl;
+      if(!awal||akhir){awal=s;akhir="";fokus=s;gambar();pop.querySelector('[data-tgl="'+s+'"]').focus({preventScroll:true});return}
+      if(s<awal){akhir=awal;awal=s}else akhir=s;
+      terapkan(awal,akhir);
+    });
+    pop.addEventListener("mouseover",e=>{const t=e.target.closest("[data-tgl]");if(t&&awal&&!akhir&&fokus!==t.dataset.tgl){fokus=t.dataset.tgl;const f=t.dataset.tgl;gambar();const n=pop.querySelector('[data-tgl="'+f+'"]');n&&n.focus({preventScroll:true})}});
+    pop.addEventListener("keydown",e=>{
+      if(e.key==="Escape"){e.stopPropagation();tutup();return}
+      const t=e.target.closest("[data-tgl]");if(!t)return;
+      const lang={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(!lang)return;
+      e.preventDefault();const d=dariStr(t.dataset.tgl);d.setDate(d.getDate()+lang);const s=keStr(d);
+      const akhirLihat=new Date(lihat.getFullYear(),lihat.getMonth()+(wadah.dataset.dua?2:1),0);
+      if(d<lihat||d>akhirLihat)lihat=new Date(d.getFullYear(),d.getMonth(),1);
+      fokus=s;gambar();pop.querySelector('[data-tgl="'+s+'"]').focus({preventScroll:true});
+    });
+    document.addEventListener("click",e=>{if(pop.classList.contains("buka")&&!e.composedPath().includes(w))tutup(true)});
+    const panel=form.closest(".period-panel");
+    new MutationObserver(segarkanTeks).observe(panel.querySelector(".period-range")||panel,{childList:true,characterData:true,subtree:true});
+    segarkanTeks();
+  }
+  function pindai(){document.querySelectorAll(".period-form[data-period-form]:not([data-drp])").forEach(pasang)}
+  new MutationObserver(pindai).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener("DOMContentLoaded",pindai);pindai();
+})();
+</script>

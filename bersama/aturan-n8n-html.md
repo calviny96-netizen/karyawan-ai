@@ -30,6 +30,8 @@ Wajib mengikuti panduan keamanan terbaru MCP AutoAudit (get_usage_guide bagian "
 ## Desain dashboard / CRM HTML (arahan owner 3 Des 2026)
 - Wajib pakai skill `dashboard-crm-html`: tema terang, latar `#fff`, acuan visual **UIstacks.dev** (tiru gaya,
   tulis ulang dengan CSS sendiri), warna/gradient merek klien dipertahankan.
+- Filter tanggal pakai satu pemilih rentang gaya HeroUI DateRangePicker (`assets/rentang-tanggal-heroui.html`),
+  bukan dua input tanggal terpisah.
 - Yang penting di atas: ringkasan hari ini → peringatan hot lead → Priority; kartu dekoratif di samping/bawah.
 - Sebelum serah atau publish: `bash tools/cek_desain.sh hasil.html` harus `0 fail`, plus screenshot desktop & HP.
 

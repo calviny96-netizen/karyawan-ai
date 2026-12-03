@@ -23,8 +23,13 @@ iframe (scroll, modal, popup) WAJIB diikuti dan diuji.
    samping / setelah Priority di HP. Baris hot diberi penanda kuat (garis merah 5px + latar merah tipis).
 5. **Filter/periode ringkas:** satu baris di desktop, terlipat ("Atur") di HP; kalimat penjelasan panjang
    jangan memakan tempat.
-6. **Teks minimal 12px**, nomor HP/WA tampil lengkap (tidak disensor).
-7. **Cek RYUX wajib sebelum serah/publish:** `bash tools/cek_desain.sh hasil.html` → harus `0 fail`;
+6. **Filter tanggal = SATU pemilih rentang gaya HeroUI DateRangePicker** (bukan dua input tanggal
+   terpisah): satu kolom "Rentang tanggal", kalender 2 bulan (1 bulan di HP), awal/akhir bulat biru, rentang
+   pita biru muda, pilihan cepat (7 hari, bulan ini, 30 hari), Escape & panah keyboard. HeroUI asli butuh React +
+   build → di HTML satu file pakai `assets/rentang-tanggal-heroui.html` (vanilla, menempel ke input lama).
+   Popover-nya menempel ke kolom (aman di iframe); wadah induk jangan `overflow:hidden`.
+7. **Teks minimal 12px**, nomor HP/WA tampil lengkap (tidak disensor).
+8. **Cek RYUX wajib sebelum serah/publish:** `bash tools/cek_desain.sh hasil.html` → harus `0 fail`;
    perbaiki semua warn yang bisa, sisanya sebut di laporan. (RYUX = skill desain
    github.com/ryuxdsgn/design-intelligence: tanya konteks dulu, jangan mengarang harga/kebijakan, rancang
    kondisi kosong/error/loading.)
