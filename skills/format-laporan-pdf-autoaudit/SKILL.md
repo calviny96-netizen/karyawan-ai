@@ -114,6 +114,9 @@ Contoh jadi (data rekaan): `contoh/a-visual/` dan `contoh/b-markdown/` (isi.md +
 
 **Mode langsung** (ikuti `laporan-pdf`):
 1. `spec.title` = `<Jenis laporan> — <Klien/Nama Sales>`; `dateStart`/`dateEnd` = rentang data; isi.md tanpa `#`.
+   `model` hanya yang diizinkan alat (z-ai/glm-5.3-flash, qwen/qwen3.7-plus, qwen/qwen3.8-omni-flash,
+   deepseek/deepseek-v4.1-flash-1017) dan `type` = sumber chat (`Private Chat` / `Group Chat` / `Private & Group Chat`);
+   nilai lain ditolak alat (lihat tabel field di `laporan-pdf`).
 2. Jalankan `reviewOnly: true`. Format A dengan tabel teks biasanya butuh **landscape**; Format B dengan sel pendek
    cukup portrait. Ikuti saran alat sampai semua `sudah_pas`, lalu ekspor.
 3. Lihat SEMUA PNG halaman: kartu satu baris, badge tidak terlipat, tidak ada kata terpotong di tengah ("Penawara n").
