@@ -1,6 +1,6 @@
 ---
 name: format-laporan-pdf-autoaudit
-description: Format baku laporan PDF dari data AutoAudit (chat WhatsApp, leads, funnel, follow-up, response time, fraud, komplain, performa sales). GUNAKAN setiap kali membuat laporan PDF untuk klien/owner, baik dibuat langsung lewat FlexiblePDF maupun ditulis sebagai prompt Continuous Audit yang output-nya PDF. Berisi cek kecocokan wajib sebelum memakai format, dua format baku (A visual = identitas + scorecard HTML + chart + tabel detail; B markdown = identitas + tabel ringkasan angka + tabel detail), aturan angka/tabel/insight, dan pelajaran dari 43 laporan Continuous Audit yang sudah berjalan di ±30 perusahaan.
+description: Dipanggil lewat `/laporan-pdf`. Format baku laporan PDF dari data AutoAudit (chat WhatsApp, leads, funnel, follow-up, response time, fraud, komplain, performa sales). GUNAKAN setiap kali membuat laporan PDF untuk klien/owner, baik dibuat langsung lewat FlexiblePDF maupun ditulis sebagai prompt Continuous Audit yang output-nya PDF. Berisi cek kecocokan wajib sebelum memakai format, dua format baku (A visual = identitas + scorecard HTML + chart + tabel detail; B markdown = identitas + tabel ringkasan angka + tabel detail), aturan angka/tabel/insight, dan pelajaran dari 43 laporan Continuous Audit yang sudah berjalan di ±30 perusahaan.
 ---
 
 # Format Laporan PDF AutoAudit

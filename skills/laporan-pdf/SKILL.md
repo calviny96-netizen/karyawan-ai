@@ -1,6 +1,6 @@
 ---
 name: laporan-pdf
-description: WAJIB untuk setiap laporan PDF (report klien, rekap, usulan, audit) — PDF selalu dibuat dengan FlexiblePDF AutoAudit (https://flexible-pdf.autoaudit.id/) lewat alat tools/flexpdf.mjs. Menjelaskan arti & cara mengisi setiap field (judul, generated on, model, periode, type, tokens, konten markdown, font, kertas, margin, footer, logo) dan aturan menulis markdown agar PDF rapi.
+description: Pemicu tunggal `/laporan-pdf` (atau kata "laporan pdf") untuk SEMUA laporan PDF — menjalankan alur lengkap standar kantor: format baku dari skill format-laporan-pdf-autoaudit → render FlexiblePDF → cek bahasa. WAJIB untuk setiap laporan PDF (report klien, rekap, usulan, audit) — PDF selalu dibuat dengan FlexiblePDF AutoAudit (https://flexible-pdf.autoaudit.id/) lewat alat tools/flexpdf.mjs. Menjelaskan arti & cara mengisi setiap field (judul, generated on, model, periode, type, tokens, konten markdown, font, kertas, margin, footer, logo) dan aturan menulis markdown agar PDF rapi.
 ---
 
 # Laporan PDF — wajib via FlexiblePDF
@@ -8,6 +8,15 @@ description: WAJIB untuk setiap laporan PDF (report klien, rekap, usulan, audit)
 **Aturan PM (27 Nov 2026):** semua PDF dibuat dengan **https://flexible-pdf.autoaudit.id/** (template resmi
 AutoAudit: logo, header judul, kartu info Model/Tokens/Tanggal/Type, footer). **Jangan** membuat PDF dari HTML
 sendiri / html2pdf / reportlab — hasilnya tidak standar.
+
+## Pemicu: `/laporan-pdf` — satu kata kunci untuk seluruh alur
+Saat diminta `/laporan-pdf` (atau "buat laporan PDF"), jalankan berurutan TANPA menunggu disuruh per langkah:
+1. **Baca skill `format-laporan-pdf-autoaudit`** (SKILL.md + reference yang relevan) → cek kecocokan 5 pertanyaan,
+   pilih Format A / B / lainnya, susun isi.md sesuai strukturnya.
+2. **Render** dengan bagian "Cara pakai" di bawah (FlexiblePDF, `reviewOnly` dulu, lihat semua PNG halaman).
+3. **Cek bahasa** (`ux-writing-id` + `tools/cek_bahasa.py`) dan checklist di `format-laporan-pdf-autoaudit`.
+4. Ekspor PDF, kirim/simpan hasil, laporkan singkat.
+Argumen setelah kata kunci = brief (klien, jenis laporan, periode). Kalau brief kurang, tanya satu kali saja.
 
 **Standar format (arahan owner 4 Des 2026):** BENTUK laporan dari data AutoAudit (identitas, scorecard/ringkasan,
 chart, tabel detail, insight) WAJIB mengikuti skill **`format-laporan-pdf-autoaudit`** — baca dulu sebelum menulis
