@@ -1,0 +1,22 @@
+{
+ "output": "/path/absolut/laporan.pdf",
+ "preview": "/path/absolut/hal.png",
+ "reviewOnly": true,
+ "title": "Daily Leads Status — Contoh Format A (Visual)",
+ "generatedAt": "2026-12-02T16:00",
+ "model": "anthropic/claude-opus-5.5",
+ "dateStart": "2026-12-01",
+ "dateEnd": "2026-12-01",
+ "type": "Contoh data rekaan",
+ "tokens": null,
+ "markdownFile": "isi.md",
+ "font": "Inter",
+ "fontSize": 10,
+ "paper": "A4",
+ "orientation": "landscape",
+ "autoOrientation": true,
+ "margin": 1.5,
+ "footer": true,
+ "logo": null,
+ "pageOverrides": null
+}

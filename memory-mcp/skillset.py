@@ -36,7 +36,7 @@ def tautkan_semua() -> int:
                 tautkan(d, link)
                 n += 1
     return n
-PROTECTED = {"kantor-prompt-engineer", "sqlite-data-whatsapp", "laporan-pdf", "dashboard-crm-html", "markasui-lokal", "ux-writing-id"}  # inti: ubah hanya atas arahan PM
+PROTECTED = {"kantor-prompt-engineer", "sqlite-data-whatsapp", "laporan-pdf", "format-laporan-pdf-autoaudit", "dashboard-crm-html", "markasui-lokal", "ux-writing-id"}  # inti: ubah hanya atas arahan PM
 
 
 def _git(*a):

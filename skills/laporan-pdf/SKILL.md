@@ -9,6 +9,10 @@ description: WAJIB untuk setiap laporan PDF (report klien, rekap, usulan, audit)
 AutoAudit: logo, header judul, kartu info Model/Tokens/Tanggal/Type, footer). **Jangan** membuat PDF dari HTML
 sendiri / html2pdf / reportlab — hasilnya tidak standar.
 
+**Standar format (arahan owner 4 Des 2026):** BENTUK laporan dari data AutoAudit (identitas, scorecard/ringkasan,
+chart, tabel detail, insight) WAJIB mengikuti skill **`format-laporan-pdf-autoaudit`** — baca dulu sebelum menulis
+isi.md. Skill ini (`laporan-pdf`) mengatur cara render-nya.
+
 ## Cara pakai (otomatis, ±5 detik)
 1. Tulis isi laporan sebagai **Markdown** → `isi.md` (lihat aturan di bawah).
 2. Buat `spec.json` (contoh: `node "/Users/calvin/Documents/Karyawan AI/tools/flexpdf.mjs" --contoh`):

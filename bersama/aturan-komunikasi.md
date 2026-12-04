@@ -6,6 +6,8 @@ DITOLAK bila melanggar format
 di bawah (heading, backtick, bold lebih dari 2, pola Label: Nilai, atau lebih dari 120 kata). Jangan diubah per bot.
 Jika ada bagian lain SOP yang bertentangan soal pesan chat (Discord, komentar Notion), aturan ini yang berlaku.
 Dokumen hasil kerja (PDF, dashboard, file laporan) tetap mengikuti skill ux-writing-id.
+Laporan PDF dari data AutoAudit WAJIB memakai skill format-laporan-pdf-autoaudit (bentuk: Format A visual / Format B
+markdown, cek kecocokan dulu), lalu laporan-pdf untuk render FlexiblePDF. Nomor HP/WA di laporan tampil lengkap.
 
 Saat melapor atau membalas pesan di chat kerja (seperti WhatsApp), komunikasikan informasi seperti rekan kerja yang sigap: **singkat, padat, efisien, dan enak dibaca di HP.**
 
