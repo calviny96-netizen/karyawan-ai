@@ -5,8 +5,8 @@
 //   node tools/flexpdf.mjs --contoh             → cetak contoh spec.json
 //
 // Cara kerja: membuka situs di BrowserOS neo headless (profil sementara), membuka akses ke `state`
-// aplikasi, mengisi field persis seperti form di situs, menunggu preview ter-render, lalu memanggil
-// tombol Save to PDF milik situs dan menangkap file PDF-nya. Tanpa dependensi (Node ≥ 22, WebSocket bawaan).
+// aplikasi, mengisi field persis seperti form di situs, menunggu preview ter-render, lalu mencetak
+// PDF dengan aturan ukuran halaman milik situs. Tanpa dependensi (Node ≥ 22, WebSocket bawaan).
 
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
@@ -14,9 +14,15 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname, extname } from 'node:path';
 
 const URL_APP = process.env.FLEXPDF_URL || 'https://flexible-pdf.autoaudit.id/';
-const BIN = process.env.FLEXPDF_BROWSER || ['/Applications/BrowserOS neo.app/Contents/MacOS/BrowserOS neo',
-  '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'].find((p) => existsSync(p))
-  || '/Applications/BrowserOS neo.app/Contents/MacOS/BrowserOS neo';
+const BIN = process.env.FLEXPDF_BROWSER || [
+  ...[process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA]
+    .filter(Boolean).flatMap((root) => [
+      join(root, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+      join(root, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+    ]),
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/BrowserOS neo.app/Contents/MacOS/BrowserOS neo',
+  '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome'].find((p) => existsSync(p));
 
 const CONTOH = {
   output: '/path/absolut/laporan.pdf',
@@ -79,8 +85,8 @@ let acak = 0;
 for (let i = 0; i < hari; i++) acak += 1500 + Math.floor(Math.random() * 1501);
 spec.tokens = (typeof spec.tokens === 'number' && spec.tokens >= minToken) ? Math.round(spec.tokens) : acak;
 // ── Type = SUMBER data chat (aturan PM, 1 Des 2026). Hanya 3 nilai; teks lain ditolak. ──
-//   private chat → pilihan "Private" · group chat → Custom "Group" · keduanya → Custom "Private & Group"
-const TYPE_SUMBER = { private: 'Private', group: 'Group', campuran: 'Private & Group' };
+//   private chat → "Private" · group chat → "Group" · keduanya → "Semua" (situs terbaru tidak punya isian Custom lagi)
+const TYPE_SUMBER = { private: 'Private', group: 'Group', campuran: 'Semua' };
 const t = norm(spec.type || spec.sumber).replace(/chat/g, '');
 const typeKey = t === 'private' ? 'private' : t === 'group' ? 'group'
   : ['private&group', 'privategroup', 'privatedangroup', 'groupprivate'].includes(t.replace(/and/g, '&').replace(/dan/g, '&')) ? 'campuran' : null;
@@ -99,6 +105,7 @@ if (spec.logo) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+if (!BIN) throw new Error('Browser tidak ditemukan. Isi FLEXPDF_BROWSER dengan path Chromium.');
 const prof = mkdtempSync(join(tmpdir(), 'flexpdf-'));
 const chrome = spawn(BIN, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
   '--remote-debugging-port=0', `--user-data-dir=${prof}`, '--window-size=1600,1200', 'about:blank'],
@@ -138,17 +145,17 @@ async function main() {
     const { requestId } = m.params;
     const body = await cdp('Fetch.getResponseBody', { requestId });
     let src = body.base64Encoded ? Buffer.from(body.body, 'base64').toString('utf8') : body.body;
-    src += '\nwindow.__fx = { state, render, applyDateRange, exportPdf, renderModelList, updateModelPickerButton, get models() { return allModelsFlat; } };\n';
+    src += '\nwindow.__fx = { state, render, applyDateRange, waitForImages, updateModelPickerButton, get models() { return allModelsFlat; } };\n';
     await cdp('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'application/javascript; charset=utf-8' }], body: Buffer.from(src).toString('base64') });
   });
   await cdp('Page.enable');
   await cdp('Runtime.enable');
   await cdp('Page.navigate', { url: URL_APP });
   for (let i = 0; i < 100; i++) {
-    if (await evaluate('!!(window.__fx && window.jspdf && document.fonts.status === "loaded" && /dimuat|bawaan/.test(document.getElementById("model-status").textContent))').catch(() => false)) break;
+    if (await evaluate('!!(window.__fx && window.__fx.models.length && document.fonts.status === "loaded" && /dimuat|bawaan/.test(document.getElementById("model-status").textContent))').catch(() => false)) break;
     await sleep(200);
   }
-  if (!(await evaluate('!!window.__fx'))) throw new Error('Aplikasi FlexiblePDF tidak termuat');
+  if (!(await evaluate('!!window.__fx?.models.length'))) throw new Error('Aplikasi FlexiblePDF tidak termuat');
 
   const payload = JSON.stringify({ ...spec, markdown, logoDataUrl, fontFamily: FONTS[spec.font] || spec.font });
   const info = await evaluate(`(async () => {
@@ -165,13 +172,12 @@ async function main() {
       fx.updateModelPickerButton();
     }
     if (s.dateStart && s.dateEnd) fx.applyDateRange(new Date(s.dateStart + 'T00:00'), new Date(s.dateEnd + 'T00:00'));
-    if (s.type) { const known = ['Private', 'Public', 'Internal']; if (known.includes(s.type)) { $('f-type').value = s.type; $('f-type-custom').hidden = true; }
-      else { $('f-type').value = '__custom'; $('f-type-custom').hidden = false; $('f-type-custom').value = s.type; } st.type = s.type; }
+    if (s.type) { const sel = $('f-type'); if (sel) sel.value = s.type; st.type = s.type; }
     st.tokenOverride = (typeof s.tokens === 'number') ? s.tokens : null;
     st.markdown = s.markdown; st.columnWidths = {}; set('f-markdown', s.markdown);
     if (s.fontFamily) { st.fontFamily = s.fontFamily; set('f-font', s.fontFamily); }
     if (s.fontSize) { st.fontSizePt = Number(s.fontSize); set('f-font-size', s.fontSize); }
-    if (s.paper) { st.paperSize = s.paper; set('f-paper-size', s.paper); $('custom-size-row').hidden = s.paper !== 'Custom'; }
+    if (s.paper) { st.paperSize = s.paper; set('f-paper-size', s.paper); const csr = $('custom-size-row'); if (csr) csr.hidden = s.paper !== 'Custom'; }
     if (s.paperW) { st.paperW = Number(s.paperW); set('f-paper-w', s.paperW); }
     if (s.paperH) { st.paperH = Number(s.paperH); set('f-paper-h', s.paperH); }
     if (s.orientation) { st.orientation = s.orientation; document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.orientation === s.orientation)); }
@@ -189,7 +195,7 @@ async function main() {
       st.logoUrl = c.toDataURL('image/png'); const fit = Math.min(88 / c.width, 52 / c.height); st.logoSize = [c.width * fit, c.height * fit];
     }
     fx.render();
-    await document.fonts.ready; await new Promise((r) => setTimeout(r, 400)); fx.render();
+    await document.fonts.ready; await fx.waitForImages(); fx.render(); await fx.waitForImages();
     const sheets = [...document.querySelectorAll('.page-sheet')];
     // ---- Review layout per tabel: berapa lebar "nyaman" yang dibutuhkan vs lebar halaman ----
     const PX_PER_CM = 37.7952755905512, COL_MAX_PX = 230, COL_MIN_PX = 48;
@@ -228,6 +234,8 @@ async function main() {
     });
     return { pages: sheets.length, model: modelNote, tokens: $('f-tokens').value,
              overflow: sheets.map((sh, i) => (sh.scrollWidth > sh.clientWidth + 2 ? i + 1 : 0)).filter(Boolean),
+             ukur: sheets.map((sh) => { const pc = sh.querySelector('.page-content'); const r = sh.getBoundingClientRect(); const q = pc ? pc.getBoundingClientRect() : null;
+               return { isi_px: q ? Math.round(q.height) : 0, atas_px: q ? Math.round(q.top - r.top) : 0, halaman_px: Math.round(r.height) }; }),
              tables, pageOverrides };
   })()`);
 
@@ -247,21 +255,14 @@ async function main() {
       : butuhUbah ? 'Ada tabel yang lebih nyaman landscape/custom. Salin saran_pageOverrides ke spec.pageOverrides (atau set orientation/paper), lalu jalankan ulang tanpa reviewOnly.'
       : 'Semua tabel sudah pas di ukuran halamannya.' };
   if (spec.reviewOnly) {
-    console.log(JSON.stringify({ ok: true, mode: 'review', model: spec.model, token: infoToken, halaman: info.pages, halaman_melebar: info.overflow, preview: previews, review }, null, 1));
+    console.log(JSON.stringify({ ok: true, mode: 'review', model: spec.model, token: infoToken, halaman: info.pages, halaman_melebar: info.overflow, ukur: info.ukur, preview: previews, review }, null, 1));
     ws.close(); return;
   }
 
-  // Tangkap hasil tombol "Save to PDF" milik situs (doc.save → simpan ke variabel, bukan download).
-  await evaluate(`(() => { const api = window.jspdf.jsPDF.API; api.save = function (name) { window.__pdfName = name; window.__pdfOut = this.output('datauristring'); return this; }; })()`);
-  await evaluate('document.getElementById("btn-save-pdf").click()');
-  let out = null;
-  for (let i = 0; i < 600 && !out; i++) {
-    out = await evaluate('window.__pdfOut || (/Gagal/.test(document.getElementById("export-status").textContent) ? "ERR:" + document.getElementById("export-status").textContent : null)');
-    if (!out) await sleep(250);
-  }
-  if (!out) throw new Error('Timeout menunggu PDF');
-  if (out.startsWith('ERR:')) throw new Error(out.slice(4));
-  writeFileSync(spec.output, Buffer.from(out.split(',')[1], 'base64'));
+  // Situs terbaru: tombol "Save to PDF" memanggil window.print() (PDF teks asli, @page per lembar).
+  // Di headless kita cetak langsung lewat CDP dengan ukuran @page situs (preferCSSPageSize).
+  const printed = await cdp('Page.printToPDF', { preferCSSPageSize: true, printBackground: true, marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0 });
+  writeFileSync(spec.output, Buffer.from(printed.data, 'base64'));
   console.log(JSON.stringify({ ok: true, pdf: spec.output, preview: previews, halaman: info.pages,
     model: spec.model, token: infoToken, tokens: info.tokens, halaman_melebar: info.overflow, review }, null, 1));
   ws.close();
