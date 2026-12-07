@@ -118,6 +118,7 @@ def notion(b: dict) -> "kantor.Notion":
     n.db, n.k, n.st = kantor.CFG["notion"]["database"], kantor.CFG["notion"]["kolom"], kantor.CFG["notion"]["status"]
     n.me = {"handled_by": b["notion_handled_by"], "person_id": b["notion_person_id"]}
     n.assigned_by, n._users = b.get("assigned_by"), None
+    n.pemberi = [x for x in [n.assigned_by, *(b.get("assigned_by_tambahan") or [])] if x]
     return n
 
 

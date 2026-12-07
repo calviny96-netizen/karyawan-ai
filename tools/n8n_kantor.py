@@ -30,7 +30,10 @@ def nilai() -> dict:
         "KANTOR_AGEN_JSON": json.dumps([{"slug": a["slug"], "nama": a["nama"], "pid": a.get("notion_person_id", ""),
                                          "handled_by": a.get("notion_handled_by", ""),
                                          "role": a.get("discord_role") or cfg.get("roles", {}).get(a["nama"], ""),
-                                         "hook": instansi.webhook(a["slug"], e)} for a in agen]),
+                                         "hook": instansi.webhook(a["slug"], e),
+                                         "ab": [x for x in [a.get("assigned_by") or (d.get("notion") or {}).get("assigned_by"),
+                                                            *(a.get("assigned_by_tambahan") or [])] if x]}
+                                        for a in agen]),
         "KANTOR_OWNER_JSON": json.dumps({"user": o["discord_id"], "role": role_owner or None,
                                          "mention": f"<@&{role_owner}>" if role_owner else f"<@{o['discord_id']}>"}),
         "KANTOR_ASSIGNED_BY_JSON": json.dumps((d.get("notion") or {}).get("assigned_by")),

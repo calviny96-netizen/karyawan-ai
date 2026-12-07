@@ -78,7 +78,19 @@ class Notion:
         # Kunci per owner: hanya kartu yang "Assigned By" orang ini (kolom person ATAU select lama "(Notion)").
         # Bot boleh punya pemberi tugas sendiri (mis. Rusdi → Faiz); kalau tidak, ikut kunci instalasi.
         self.assigned_by = a.get("assigned_by") or instansi.assigned_by()
+        # Pemberi tugas tambahan per bot (mis. Rina: Wahyu & Admin selain Devina). Kartu dari mereka ikut dikerjakan
+        # dan komentar mereka diperlakukan setara owner kartu.
+        self.pemberi = [x for x in [self.assigned_by, *(a.get("assigned_by_tambahan") or [])] if x]
         self._users = None
+
+    @property
+    def pemberi(self) -> list[dict]:
+        """Semua pemberi tugas yang diizinkan (utama + tambahan). Objek yang dibuat tanpa __init__ ikut kunci utama."""
+        return self.__dict__.get("_pemberi") or [x for x in [getattr(self, "assigned_by", None)] if x]
+
+    @pemberi.setter
+    def pemberi(self, v: list[dict]) -> None:
+        self._pemberi = v
 
     def rpc(self, method: str, body: dict, *, gambar=False):
         req = urllib.request.Request(f"{self.base}/api/rpc/{method}", method="POST",
@@ -133,11 +145,11 @@ class Notion:
 
     def dari_pemberi_tugas(self, rec: dict) -> bool:
         """True jika kartu ditugaskan oleh orang yang dikunci di instansi.json (atau tanpa kunci)."""
-        ab = self.assigned_by
-        if not ab:
+        if not self.pemberi:
             return True
         f = rec.get("fields") or {}
-        kunci = {str(x).strip().lower() for x in (ab.get("person_id"), ab.get("username"), ab.get("nama")) if x}
+        kunci = {str(x).strip().lower() for ab in self.pemberi
+                 for x in (ab.get("person_id"), ab.get("username"), ab.get("nama")) if x}
         for kol in (self.k.get("assigned_by", "Assigned By"), self.k.get("assigned_by_lama", "Assigned By (Notion)")):
             v = f.get(kol)
             for x in (v if isinstance(v, list) else [v]):
@@ -150,7 +162,8 @@ class Notion:
     def get(self, rid: str) -> dict:
         rec = self.rpc("records.get", {"id": rid})
         if not self.mine(rec):
-            sebab = ("bukan ditugaskan oleh " + (self.assigned_by or {}).get("nama", "?")) if not self.dari_pemberi_tugas(rec) \
+            sebab = ("bukan ditugaskan oleh " + " / ".join(x.get("nama", "?") for x in self.pemberi)) \
+                if not self.dari_pemberi_tugas(rec) \
                 else f"bukan Handled By {self.agent}"
             raise NotionError(403, "bukan_tugasmu", f"Tugas {rec.get('task_ref')} {sebab}")
         return rec
@@ -205,12 +218,16 @@ class Notion:
         return f"@[user:{u['id']}]"
 
     def owner_id(self, rec: dict | None = None) -> str | None:
-        """UUID owner kartu = Assigned By yang dikunci (kalau ada di kartu), atau Assigned By pertama di kartu."""
+        """UUID owner kartu = pemberi tugas yang tercantum di kartu, lalu Assigned By utama, lalu Assigned By pertama."""
+        v = ((rec or {}).get("fields") or {}).get(self.k.get("assigned_by", "Assigned By"))
+        v = v if isinstance(v, list) else [v]
+        izin = [x.get("person_id") for x in self.pemberi if x.get("person_id")]
+        hit = next((x for x in izin if x in v), None)
+        if hit:
+            return hit
         ab = self.assigned_by or {}
         if ab.get("person_id"):
             return ab["person_id"]
-        v = ((rec or {}).get("fields") or {}).get(self.k.get("assigned_by", "Assigned By"))
-        v = v if isinstance(v, list) else [v]
         return next((x for x in v if isinstance(x, str) and len(x) == 36), None)
 
     def komentar(self, record_id: str, body: str, parent_id: str | None = None) -> dict:

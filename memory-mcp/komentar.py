@@ -78,7 +78,8 @@ def tim() -> dict:
 
 
 def owner_ids(n: "kantor.Notion") -> set[str]:
-    out = {x for x in [(n.assigned_by or {}).get("person_id"), instansi.owner().get("notion_person_id")] if x}
+    out = {x for x in [*(ab.get("person_id") for ab in getattr(n, "pemberi", None) or [n.assigned_by or {}]),
+                       instansi.owner().get("notion_person_id")] if x}
     return out | admin_ids()
 
 
